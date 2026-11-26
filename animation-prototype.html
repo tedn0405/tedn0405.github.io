@@ -70,7 +70,8 @@ a{color:inherit} button{min-height:44px}
    nav toggle only shows/hides it, as plain text behind a hairline divider. */
 .topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line)}
 .topbar-in{display:flex;align-items:center;gap:36px;min-height:64px;padding-top:10px;padding-bottom:10px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.16em;font-size:13.5px;text-transform:uppercase;white-space:nowrap;line-height:1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.16em;font-size:13.5px;text-transform:uppercase;white-space:nowrap;line-height:1;text-decoration:none;color:inherit;cursor:pointer;padding:10px 0;min-height:44px}
+.brand:hover{color:var(--ink)}
 .brand .b-sep{width:4px;height:4px;border-radius:50%;background:var(--pink);flex:none}
 .brand .b-role{color:var(--muted);font-weight:600}
 .navlinks{display:flex;align-items:center;gap:30px;margin-left:auto;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
@@ -428,7 +429,7 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <div class="sb-group"><span class="sb-label">Path to P.Eng.</span><span class="sb-track" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></span><span class="sb-facts">NPPE passed · CBA submitted Nov 2026 · 4 of 6 steps · Under PEO review</span></div>
 <div class="sb-group sb-side"><span class="sb-goal">Still an E.I.T. — P.Eng. is the goal.</span><a class="sb-link" href="#research">See credentials <span class="arr" aria-hidden="true">↓</span></a></div>
 </div></div>
-<div class="wrap topbar-in"><div class="brand">Ted Ngui <span class="b-sep" aria-hidden="true"></span><span class="b-role">E.I.T.</span></div>
+<div class="wrap topbar-in"><a class="brand" href="#hero" id="brandHome" aria-label="Ted Ngui — back to the top (hero)">Ted Ngui <span class="b-sep" aria-hidden="true"></span><span class="b-role">E.I.T.</span></a>
 <nav class="navlinks" id="primaryNav" aria-label="Sections"><a href="#skills">SKILLS</a><a href="#experience">EXPERIENCE</a><a href="#work">WORK</a><button type="button" data-goto="lab">MODELS</button><a href="#research">RESEARCH</a><a href="#contact">CONTACT</a></nav>
 <button type="button" class="peng-badge" id="pengToggle" aria-expanded="true" aria-controls="pengPanel"><span class="pdot" aria-hidden="true"></span>P.Eng.</button>
 <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="primaryNav"><span class="mb-bars" aria-hidden="true"><i></i><i></i><i></i></span>MENU</button>
@@ -1931,6 +1932,19 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  }
  document.querySelectorAll('[data-goto]').forEach(function(b){
   b.addEventListener('click',function(){show(b.getAttribute('data-goto'))});
+ });
+ /* Brand (name, top-left) always brings you to the hero: on the main page
+    it smooth-scrolls to the very top; from the models page the capture-phase
+    anchor handler below switches views first and lands at the hero (top). */
+ var brandHome=document.getElementById('brandHome');
+ if(brandHome)brandHome.addEventListener('click',function(e){
+  e.preventDefault();
+  var tb=document.getElementById('topbar'); if(tb)tb.classList.remove('nav-open');
+  var mb=document.getElementById('menuBtn'); if(mb)mb.setAttribute('aria-expanded','false');
+  if(!vl.hidden){show('main');}
+  else{window.scrollTo({top:0,behavior:isReduced()?'auto':'smooth'});}
+  if(window.history&&history.replaceState)history.replaceState(null,'','#hero');
+  if(brandHome.blur)brandHome.blur();
  });
  document.addEventListener('click',function(e){
   if(vl.hidden)return;
