@@ -1559,6 +1559,7 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  }
  function updateReadouts(){
   var D=+durS.value;
+  if(!running&&tMin===0)curI=designPeakI(); /* at rest the readout must match the current picker/slider, not the last storm run */
   el('rcClock').textContent='Storm clock: '+fmt(tMin)+' min';
   el('rcPhase').textContent=ended?'Storm passed':(!running&&tMin===0?'Ready':(tMin<D?'Rain falling':(tMin<D+20?'Rain stopped — runoff receding':'Pond draining through the orifice')));
   el('rcS1').textContent=stormName()+' · intensity now '+Math.round(curI)+' mm/h — the hyetograph value at this point on the storm clock (the slider sets the design intensity; the hyetograph varies it over the storm) · runoff coefficient C = '+C().toFixed(2)+' · 9.5 ha site';
