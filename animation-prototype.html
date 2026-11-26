@@ -1747,6 +1747,7 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  window.__anchorNav=function(){return navActive};
  function endNav(){navActive=false;document.documentElement.classList.remove('anchor-nav')}
  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  if(a.id==='brandHome')return; /* the brand is owned by the two-page script below: it must also switch views, so this generic glide must not also fire on it */
   a.addEventListener('click',function(e){
    var id=a.getAttribute('href'); if(!id||id.length<2)return;
    var t=document.querySelector(id); if(!t)return;
@@ -1921,6 +1922,35 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
   if(window.requestAnimationFrame)requestAnimationFrame(function(){scrollTopNow();requestAnimationFrame(scrollTopNow);});
   setTimeout(function(){if(window.ScrollTrigger)ScrollTrigger.refresh();scrollTopNow();},80);
  }
+ /* Instant jump to an arbitrary offset, with the stylesheet's smooth
+    behaviour suspended the same way scrollTopNow suspends it. */
+ function instantScrollTo(y){
+  var root=document.documentElement,prev=root.style.scrollBehavior;
+  root.style.scrollBehavior='auto';
+  window.scrollTo(0,y);
+  try{window.scrollTo({top:y,left:0,behavior:'instant'});}catch(err){window.scrollTo(0,y);}
+  root.style.scrollBehavior=prev;
+ }
+ function elTopY(el){
+  var header=document.querySelector('.topbar');
+  return Math.max(0,el.getBoundingClientRect().top+window.scrollY-((header?header.offsetHeight:0)+14));
+ }
+ /* Land on an element after a view swap, and stay there: jump instantly,
+    re-assert after layout settles, and re-assert once more after the
+    ScrollTrigger refresh. A smooth glide across the swap does not survive:
+    the refresh scheduled after it cancels the glide mid-flight, which left
+    cross-view links (the brand included) stranded at the models page's
+    scroll depth on the main page instead of on their target. */
+ function scrollToElSettled(el){
+  function go(){instantScrollTo(elTopY(el));}
+  go();
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){go();requestAnimationFrame(go);});
+  setTimeout(function(){if(window.ScrollTrigger)ScrollTrigger.refresh();go();},80);
+ }
+ function closeMenu(){
+  var tb=document.getElementById('topbar'); if(tb)tb.classList.remove('nav-open');
+  var mb=document.getElementById('menuBtn'); if(mb)mb.setAttribute('aria-expanded','false');
+ }
  function show(which){
   var lab=(which==='lab');
   var ae=document.activeElement;
@@ -1935,12 +1965,13 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  });
  /* Brand (name, top-left) always brings you to the hero: on the main page
     it smooth-scrolls to the very top; from the models page the capture-phase
-    anchor handler below switches views first and lands at the hero (top). */
+    anchor handler below intercepts it first, switches views, and lands at
+    the very top via scrollTopSettled. This is the brand's only handler —
+    the generic anchor glide above skips #brandHome. */
  var brandHome=document.getElementById('brandHome');
  if(brandHome)brandHome.addEventListener('click',function(e){
   e.preventDefault();
-  var tb=document.getElementById('topbar'); if(tb)tb.classList.remove('nav-open');
-  var mb=document.getElementById('menuBtn'); if(mb)mb.setAttribute('aria-expanded','false');
+  closeMenu();
   if(!vl.hidden){show('main');}
   else{window.scrollTo({top:0,behavior:isReduced()?'auto':'smooth'});}
   if(window.history&&history.replaceState)history.replaceState(null,'','#hero');
@@ -1954,14 +1985,13 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
   var el=document.getElementById(id);
   if(el&&vm.contains(el)){
    e.preventDefault(); e.stopPropagation();
+   closeMenu();
    vl.hidden=true; vm.hidden=false; document.title=MAIN_TITLE;
    if(el.classList.contains('reveal'))el.classList.add('in');
    el.querySelectorAll('.reveal').forEach(function(r){r.classList.add('in')});
-   var header=document.querySelector('.topbar');
-   var y=Math.max(0,el.getBoundingClientRect().top+window.scrollY-((header?header.offsetHeight:0)+14));
-   window.scrollTo({top:y,behavior:isReduced()?'auto':'smooth'});
    if(window.history&&history.replaceState)history.replaceState(null,'','#'+id);
-   if(window.ScrollTrigger)setTimeout(function(){ScrollTrigger.refresh()},80);
+   if(id==='hero')scrollTopSettled(); else scrollToElSettled(el);
+   if(a.blur)a.blur();
   }
  },true);
  var ttl=document.getElementById('toTopLab');
