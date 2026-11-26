@@ -880,7 +880,7 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <div class="label" style="margin-bottom:8px">Design storm — city IDF</div>
 <p class="note" style="margin:0 0 10px">Pick a city, a return period and a storm type — the rainfall comes from that city’s official IDF curve. Moving the intensity slider instead switches to a custom storm.</p>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
-<div><label for="rcCity" style="font-size:13px">City</label><select class="mn-sel" id="rcCity"><option value="custom" selected>Custom — slider</option><option value="toronto">Toronto</option><option value="mississauga">Mississauga</option><option value="hamilton">Hamilton</option><option value="ottawa">Ottawa</option></select></div>
+<div><label for="rcCity" style="font-size:13px">City</label><select class="mn-sel" id="rcCity"><option value="custom" selected>Custom — slider</option><option value="toronto">Toronto</option><option value="mississauga">Mississauga</option><option value="hamilton">Hamilton</option></select></div>
 <div><label for="rcRP" style="font-size:13px">Return period</label><select class="mn-sel" id="rcRP"><option value="0">2-year</option><option value="1" selected>5-year</option><option value="2">10-year</option><option value="3">25-year</option><option value="4">50-year</option><option value="5">100-year</option></select></div>
 <div><label for="rcType" style="font-size:13px">Storm type</label><select class="mn-sel" id="rcType"></select></div>
 </div>
@@ -1358,8 +1358,8 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  /* ---------- City IDF design storms ----------
     Parameters verified against each city's published check intensities
     (Toronto 10-min: 88.2 → 250.3 mm/h across return periods; Hamilton
-    5-year 103.0 mm/h at 10 min; Ottawa within 0.4% of SDG002 Table 5.1).
-    Toronto publishes I = A·T^C (T in hours); the other three publish
+    5-year 103.0 mm/h at 10 min).
+    Toronto publishes I = A·T^C (T in hours); the other two publish
     I = a/(t+b)^c (t in minutes). Chicago storms (Keifer & Chu, 1957) are
     built from the same a/b/c and read as 10-minute block averages; the
     SCS Type II storm uses the published TR-55 cumulative ordinates. */
@@ -1367,10 +1367,8 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  var IDF={
   toronto:{name:'Toronto',minTc:10,form:'hours',eq:'I = A·T^C — T in hours',cite:'City of Toronto, Wet Weather Flow Management Guidelines (November 2006), §3.1',params:[[21.8,-0.78],[32.0,-0.79],[38.7,-0.80],[45.2,-0.80],[53.5,-0.80],[59.7,-0.80]],derivedA:[531.4,812.6,1023.8,1195.8,1415.4,1579.4],types:['constant']},
   mississauga:{name:'Mississauga',minTc:15,form:'abc',eq:'I = a/(t + b)^c — t in minutes',cite:'City of Mississauga, Development Requirements Manual, §8 (April 2025); IDF per Standard Drawing 2111.010 (Pearson Airport data)',params:[[610,4.6,0.78],[820,4.6,0.78],[1010,4.6,0.78],[1160,4.6,0.78],[1300,4.7,0.78],[1450,4.9,0.78]],types:['constant','chicago','scs']},
-  hamilton:{name:'Hamilton',minTc:10,form:'abc',eq:'I = A/(t + B)^C — t in minutes',cite:'City of Hamilton council report, “Binbrook Sanitary and Stormwater Systems Performance” (September 20, 2012), Table 2.1',params:[[646,6,0.781],[1049.5,8,0.803],[1343.7,9,0.814],[1719.5,10,0.823],[1954.8,10,0.836],[2317.4,11,0.836]],types:['constant','chicago','scs','erosion']},
-  ottawa:{name:'Ottawa',minTc:10,form:'abc',eq:'I = A/(t + B)^C — t in minutes',cite:'City of Ottawa, Ottawa Sewer Design Guidelines (SDG002, October 2012), §5.4.2',params:[[732.951,6.199,0.810],[998.071,6.053,0.814],[1174.184,6.014,0.816],[1402.884,6.018,0.819],[1569.580,6.014,0.820],[1735.688,6.014,0.820]],types:['constant','chicago','scs','stress']}
+  hamilton:{name:'Hamilton',minTc:10,form:'abc',eq:'I = A/(t + B)^C — t in minutes',cite:'City of Hamilton council report, “Binbrook Sanitary and Stormwater Systems Performance” (September 20, 2012), Table 2.1',params:[[646,6,0.781],[1049.5,8,0.803],[1343.7,9,0.814],[1719.5,10,0.823],[1954.8,10,0.836],[2317.4,11,0.836]],types:['constant','chicago','scs','erosion']}
  };
- var OTT_STRESS=[2082.820,5.890,0.824];
  /* SCS Type II cumulative ordinates at 0.5 h steps, spot-checked against the
     published TR-55 table (2 h = 0.022–0.023, 6 h = 0.080, 11.5 h = 0.283,
     12 h = 0.663, 15 h = 0.854–0.856, 18 h = 0.922, 24 h = 1.000) and sampled
@@ -1378,7 +1376,7 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  var SCSII=[0,.005,.011,.017,.023,.029,.035,.041,.048,.056,.064,.072,.080,.090,.100,.110,.120,.133,.147,.163,.181,.203,.236,.283,.663,.735,.776,.804,.825,.842,.856,.869,.881,.893,.903,.913,.922,.930,.938,.946,.953,.959,.965,.971,.977,.983,.989,.995,1];
  var cityS=el('rcCity'),rpS=el('rcRP'),typeS=el('rcType');
  var mode='custom',hyeto=null;
- function idfI(ck,rp,tMin){var c=IDF[ck];if(ck==='ottawa'&&typeS.value==='stress'){var s=OTT_STRESS;return s[0]/Math.pow(tMin+s[1],s[2]);}var p=c.params[rp];if(c.form==='hours')return p[0]*Math.pow(Math.max(tMin,1)/60,p[1]);return p[0]/Math.pow(tMin+p[1],p[2]);}
+ function idfI(ck,rp,tMin){var c=IDF[ck];var p=c.params[rp];if(c.form==='hours')return p[0]*Math.pow(Math.max(tMin,1)/60,p[1]);return p[0]/Math.pow(tMin+p[1],p[2]);}
  function abcOf(ck,rp){var c=IDF[ck];if(c.form==='hours'){var p=c.params[rp];return [c.derivedA[rp],0,-p[1]];}var q=c.params[rp];return [q[0],q[1],q[2]];}
  function chiCum(t,D,r,a,b,c){function I(d){return a/Math.pow(Math.max(d,0.05)+b,c);}if(t<=0)return 0;if(t>=D)return D*I(D)/60;var tp=r*D;if(t<tp){var s=(tp-t)/r;return r*(D*I(D)-s*I(s))/60;}var sp=(t-tp)/(1-r);return (r*D*I(D)+(1-r)*sp*I(sp))/60;}
  function chiBlock(t,D,r,a,b,c){var t1=Math.max(0,t-5),t2=Math.min(D,t+5);if(t2-t1<0.5)return 0;return (chiCum(t2,D,r,a,b,c)-chiCum(t1,D,r,a,b,c))/(t2-t1)*60;}
@@ -1387,16 +1385,14 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  function hyetoI(t){if(!hyeto)return 0;if(hyeto.kind==='scs')return scsBlock(t,hyeto.P);return chiBlock(t,hyeto.D,hyeto.r,hyeto.a,hyeto.b,hyeto.c);}
  function hyetoPeak(){if(!hyeto)return 0;var pk=0;for(var t=0;t<=hyeto.D;t+=2){var v=hyetoI(t);if(v>pk)pk=v;}return pk;}
  function designPeakI(){if(mode==='idf'){if(hyeto)return hyeto.peak||hyetoPeak();return idfI(cityS.value,+rpS.value,+durS.value);}return +intS.value;}
- function typeLabel(ck,tp){if(tp==='constant')return 'Constant intensity';if(tp==='chicago')return ck==='ottawa'?'Chicago storm — 3-hour, r = 0.3 (published)':'Chicago storm (r = 0.33 — modelling assumption)';if(tp==='scs')return 'SCS Type II, 24-hour';if(tp==='erosion')return '25 mm · 4-hour Chicago (erosion control)';if(tp==='stress')return '100-year +20% climate stress test';return tp;}
- function stormName(){if(mode!=='idf')return 'Custom storm';var ck=cityS.value;if(typeS.value==='stress')return 'Ottawa · '+typeLabel(ck,'stress');return IDF[ck].name+' '+RPS[+rpS.value]+' · '+typeLabel(ck,typeS.value);}
+ function typeLabel(ck,tp){if(tp==='constant')return 'Constant intensity';if(tp==='chicago')return 'Chicago storm (r = 0.33 — modelling assumption)';if(tp==='scs')return 'SCS Type II, 24-hour';if(tp==='erosion')return '25 mm · 4-hour Chicago (erosion control)';return tp;}
+ function stormName(){if(mode!=='idf')return 'Custom storm';var ck=cityS.value;return IDF[ck].name+' '+RPS[+rpS.value]+' · '+typeLabel(ck,typeS.value);}
  function buildTypes(){var ck=cityS.value,cur=typeS.value;if(ck==='custom'){typeS.innerHTML='<option value="custom">Custom storm</option>';typeS.disabled=true;rpS.disabled=true;return;}typeS.disabled=false;rpS.disabled=false;typeS.innerHTML='';IDF[ck].types.forEach(function(tp){var o=document.createElement('option');o.value=tp;o.textContent=typeLabel(ck,tp);typeS.appendChild(o);});if(IDF[ck].types.indexOf(cur)>=0)typeS.value=cur;}
  function idfNote(){
   var n=el('rcIdfNote');
   if(mode!=='idf'){n.textContent='Custom storm — the intensity slider sets the rain directly; no city IDF is applied. Choose a city, return period and storm type above to use official IDF values.';return;}
   var ck=cityS.value,c=IDF[ck],rp=+rpS.value,tp=typeS.value,D=+durS.value;
   if(tp==='constant')n.textContent=c.name+' '+RPS[rp]+' — '+c.eq+': I at '+D+' min = '+idfI(ck,rp,D).toFixed(1)+' mm/h. '+c.cite+'. The minimum Tc of '+c.minTc+' min is enforced on the duration slider.';
-  else if(tp==='stress')n.textContent='Ottawa climate stress test — SDG002 requires design storms to be stress-tested with a 20% increase: A = 2082.820, B = 5.890, C = 0.824, giving I at '+D+' min = '+idfI(ck,rp,D).toFixed(1)+' mm/h. '+c.cite+'.';
-  else if(tp==='chicago'&&ck==='ottawa')n.textContent='Ottawa '+RPS[rp]+' — Chicago storm, 3-hour, time-to-peak ratio r = 0.3 (both published in Ottawa design criteria), built from the SDG002 IDF (Keifer & Chu, 1957). Peak 10-minute intensity '+(hyeto?hyeto.peak||0:0).toFixed(0)+' mm/h. '+c.cite+'.';
   else if(tp==='chicago')n.textContent=c.name+' '+RPS[rp]+' — Chicago storm (Keifer & Chu, 1957) built from the city IDF; duration from the slider. The manual specifies Chicago storms but publishes no time-to-peak ratio — r = 0.33 is a modelling assumption, not a city parameter. '+c.cite+'.';
   else if(tp==='scs')n.textContent=c.name+' '+RPS[rp]+' — SCS Type II distribution over 24 hours; total depth '+(hyeto?hyeto.P:0).toFixed(1)+' mm from the city IDF at 24 h. '+(ck==='mississauga'?'The manual specifies SCS storms for undeveloped watersheds; the 24-hour Type II distribution is the Ontario standard. ':'')+c.cite+'.';
   else if(tp==='erosion')n.textContent='Hamilton erosion-control storm — 25 mm over 4 hours with a Chicago distribution (r = 0.33, a modelling assumption), scaled to 25 mm total. Specified in the City’s subdivision approval conditions; not return-period based.';
@@ -1406,17 +1402,15 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
   var ck=cityS.value,c=IDF[ck],rp=+rpS.value,rows='';
   var cells=c.form==='hours'?'<th>Return period</th><th>A</th><th>C</th><th>a (minute form, derived)</th>':'<th>Return period</th><th>a / A</th><th>b / B</th><th>c / C</th>';
   c.params.forEach(function(p,i){rows+='<tr'+(i===rp?' class="sel"':'')+'><td>'+RPS[i]+'</td><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+(c.form==='hours'?c.derivedA[i]:p[2])+'</td></tr>';});
-  var extra=ck==='toronto'?'<p class="note" style="margin:8px 0 0">Toronto publishes I = A·T^C with T in hours; the minute-form a values are derived by exact unit conversion (a = A·60^|C|, b = 0), not published values.</p>':(ck==='ottawa'?'<p class="note" style="margin:8px 0 0">Climate stress test (SDG002): 100-year +20% — A = 2082.820, B = 5.890, C = 0.824.</p>':'');
+  var extra=ck==='toronto'?'<p class="note" style="margin:8px 0 0">Toronto publishes I = A·T^C with T in hours; the minute-form a values are derived by exact unit conversion (a = A·60^|C|, b = 0), not published values.</p>':'';
   el('rcIdfPanel').innerHTML='<div class="label" style="margin-bottom:6px">'+c.name+' IDF — '+c.eq+'</div><table class="idf-table"><thead><tr>'+cells+'</tr></thead><tbody>'+rows+'</tbody></table>'+extra+'<p class="note" style="margin:8px 0 0">Source: '+c.cite+'. Check at 10 min: '+idfI(ck,0,10).toFixed(1)+' mm/h (2-year) to '+idfI(ck,5,10).toFixed(1)+' mm/h (100-year).</p>';
  }
  function applyIdf(soft){
   if(cityS.value==='custom'){setCustom();return;}
   mode='idf';var ck=cityS.value,c=IDF[ck],rp=+rpS.value,tp=typeS.value;
-  rpS.disabled=(tp==='stress');
   hyeto=null;
   if(tp==='scs'){hyeto={kind:'scs',D:1440,P:idfI(ck,rp,1440)*24};durS.disabled=true;durS.value=1440;}
   else if(tp==='erosion'){var pr=c.params[rp];hyeto={kind:'chicago',D:240,r:0.33,a:6.25*Math.pow(240+pr[1],pr[2]),b:pr[1],c:pr[2]};durS.disabled=true;durS.value=240;}
-  else if(tp==='chicago'&&ck==='ottawa'){var ab=abcOf(ck,rp);hyeto={kind:'chicago',D:180,r:0.3,a:ab[0],b:ab[1],c:ab[2]};durS.disabled=true;durS.value=180;}
   else if(tp==='chicago'){durS.disabled=false;durS.min=c.minTc;durS.max=360;if(+durS.value<c.minTc)durS.value=c.minTc;var ab2=abcOf(ck,rp);hyeto={kind:'chicago',D:+durS.value,r:0.33,a:ab2[0],b:ab2[1],c:ab2[2]};}
   else{durS.disabled=false;durS.min=c.minTc;durS.max=120;if(+durS.value>120)durS.value=120;if(+durS.value<c.minTc)durS.value=c.minTc;var I=idfI(ck,rp,+durS.value);intS.max=Math.max(200,Math.ceil(I/10)*10);intS.value=Math.round(I);}
   if(hyeto){hyeto.peak=hyetoPeak();intS.max=Math.max(200,Math.ceil(hyeto.peak/10)*10);intS.value=Math.round(hyeto.peak);}
