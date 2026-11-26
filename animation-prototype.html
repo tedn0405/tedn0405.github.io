@@ -433,14 +433,14 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <div class="label fade-item"><span class="dot"></span>Ted Ngui, E.I.T. · Stormwater &amp; water resources · Ontario</div>
 <h1><span class="line"><span class="inner">Hi, I’m Ted.</span></span><span class="line"><span class="inner">I design how</span></span><span class="line"><span class="inner">water moves.</span></span></h1>
 <p class="lede fade-item d1">I design <strong>stormwater, grading and servicing</strong> for land development across Ontario, with a background in water resources — and I take sites from concept through municipal and Conservation Authority approval.</p>
-<div class="cta-row fade-item d2"><button type="button" class="btn" data-goto="lab">Try the interactive models</button><a class="textlink" href="#duffins">Duffins Creek flood study ↓</a></div>
+<div class="cta-row fade-item d2"><a class="textlink" href="#duffins">Duffins Creek flood study ↓</a></div>
 </div>
 </div></div>
 
 <!-- HOOK — the interactive models live on their own page; this is the doorway, right after the hero -->
 <section style="padding:64px 0 4px"><div class="wrap">
 <div class="hook-card reveal">
-<div><div class="label">Interactive models</div><h2 style="font-size:clamp(26px,3vw,36px)">Want to see the storm, not just read about it?</h2><p class="sub" style="font-size:16.5px">The pond animation, the size-it-yourself pond demo, the rain-to-creek model and both design tools live on their own page — so this one stays a showcase.</p></div>
+<div><div class="label">Interactive models</div><h2 style="font-size:clamp(26px,3vw,36px)">Want to see the storm, not just read about it?</h2><p class="sub" style="font-size:16.5px">Two sections live on their own page — so this one stays a showcase. First, one storm followed from rain to creek, with the pond and all its parts in it. Then the sizing tools: size a pond yourself, and check the pipes and channels that feed it.</p></div>
 <div style="flex:1 1 320px;min-width:min(320px,100%)">
 <svg class="hook-mini" viewBox="0 0 360 132" role="img" aria-label="Glimpse of the rain-to-creek model: rain falls on the lots, runoff runs to the pond, and the pond releases it slowly to the creek">
 <g class="sb" stroke-width="2" stroke-linecap="round" opacity=".7"><line x1="26" y1="8" x2="20" y2="20"/><line x1="52" y1="8" x2="46" y2="20"/><line x1="78" y1="8" x2="72" y2="20"/></g>
@@ -739,164 +739,29 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <button type="button" class="linkbtn" data-goto="main">← Back to the main site</button>
 <div class="label" style="margin-top:30px"><span class="dot"></span>Interactive models · Demo examples only</div>
 <h2>Interactive stormwater models</h2>
-<p class="sub">Everything hands-on lives on this page: how a pond works, a pond you can size and drain yourself, one storm run from rain to creek, and the two free design tools. The pond figures are a demo example only — 9.5 ha site, 65 units, 150 mm orifice, 6,400 m³ of storage — not a real project.</p>
+<p class="sub">Everything hands-on lives on this page, in two sections. First, one storm followed start to finish — rain to creek, with the pond and all its parts in it. Then the sizing tools: a pond you can size and drain yourself, plus the pipe-flow calculator and the Manning’s simulator. The pond figures are a demo example only — 9.5 ha site, 65 units, 150 mm orifice, 6,400 m³ of storage — not a real project.</p>
 </div></div>
 
 <!-- BRIDGE — what SWM is, in one short paragraph; the system itself is shown next, not taught twice -->
 <section id="swm" style="padding:72px 0"><div class="wrap">
 <div class="reveal"><div class="label">Stormwater, in plain English</div>
-<p class="sub" style="max-width:64ch;font-size:19px;line-height:1.6;color:var(--ink)">SWM — stormwater management — is deciding where rain goes after it lands on a neighbourhood, so streets stay dry and creeks don’t flood. Roofs, roads and driveways can’t soak rain up, so a storm that once soaked into fields now runs off in minutes, all at once. The system that handles it is a chain: grading sheds the water to catchbasins, storm pipes carry it to a pond, and the pond holds the surge and lets it back out slowly, at the rate the creek downstream can take. Everything below walks that chain — how a pond works, a pond you can size and drain yourself, and one storm run through the whole system.</p>
+<p class="sub" style="max-width:64ch;font-size:19px;line-height:1.6;color:var(--ink)">SWM — stormwater management — is deciding where rain goes after it lands on a neighbourhood, so streets stay dry and creeks don’t flood. Roofs, roads and driveways can’t soak rain up, so a storm that once soaked into fields now runs off in minutes, all at once. The system that handles it is a chain: grading sheds the water to catchbasins, storm pipes carry it to a pond, and the pond holds the surge and lets it back out slowly, at the rate the creek downstream can take. Everything below walks that chain in two sections — one storm run through the whole system, pond included, then the tools to size it yourself.</p>
 <p class="sources">Sources: Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a> · Ontario.ca, <a href="https://www.ontario.ca/page/understanding-stormwater-management-introduction-stormwater-management-planning-and-design" target="_blank" rel="noopener">Understanding stormwater management: an introduction to stormwater management planning and design</a></p></div>
-</div></section>
-<!-- PINNED pond -->
-<section><div class="wrap">
-<div class="reveal"><div class="label">01 — How a pond works</div><h2>The diagram stays. The storm passes.</h2><p class="sub">One storm, on a loop — inflow rushes in, the level rises, and the orifice lets it back out slowly. That level <em>is</em> the explanation.</p></div>
-<div class="pin-wrap" id="pinWrap">
-<div class="pin-visual reveal"><div class="mono label" style="display:flex;justify-content:space-between"><span>SWM Pond — Section A–A</span><span id="pinLabel">Step 1 / 3</span></div><svg class="pond-svg" id="pinSvg" viewBox="0 0 400 240" role="img" aria-label="Animated cross-section of the pond through one storm: runoff streams in from the left, the water level rises smoothly, then drains slowly out through the orifice on the right" style="margin-top:16px">
-<defs><clipPath id="pinClip"><polygon points="30,20 92,220 308,220 370,20"/></clipPath></defs>
-<path d="M0 20 L30 20 L92 220 L308 220 L370 20 L400 20 L400 240 L0 240 Z" fill="color-mix(in srgb, var(--line) 40%, transparent)"/>
-<polygon points="30,20 92,220 308,220 370,20" fill="var(--bg)"/>
-<g clip-path="url(#pinClip)"><rect id="pinWaterRect" x="20" y="150" width="360" height="70" fill="var(--blue)" opacity=".88"/></g>
-<polygon points="30,20 92,220 308,220 370,20" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
-<polygon points="72,127 196,147 200,157 72,139" fill="var(--blue)" opacity=".16"/>
-<rect x="0" y="126" width="72" height="12" fill="var(--muted)" opacity=".85"/>
-<path id="pinInPath" d="M72 132 C110 136,150 144,195 152" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 5" opacity=".65"/>
-<rect x="330" y="196" width="14" height="24" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
-<circle cx="337" cy="212" r="3.5" class="fp"/>
-<path id="pinOutPath" d="M344 212 L398 212" fill="none" stroke="var(--muted)" stroke-width="5" opacity=".6"/>
-<g id="pinInDots"></g><g id="pinOutDots"></g>
-<text x="6" y="118" font-size="9.5" font-weight="700" fill="currentColor" opacity=".8">INFLOW</text>
-<text x="394" y="204" font-size="9.5" font-weight="700" fill="currentColor" text-anchor="end" opacity=".8">OUTFLOW</text>
-</svg>
-<svg class="pin-hydro" id="pinHydro" viewBox="0 0 400 92" role="img" aria-label="Hydrograph drawn as the storm runs: inflow spikes early, outflow stays low and flat">
-<line x1="30" y1="76" x2="388" y2="76" stroke="currentColor" opacity=".2"/><line x1="30" y1="8" x2="30" y2="76" stroke="currentColor" opacity=".2"/>
-<path id="pinInCurve" d="M30 76 C90 72,120 18,168 12 C220 6,250 60,388 76" fill="none" class="sp" stroke-width="2.5" stroke-linecap="round"/>
-<path id="pinOutCurve" d="M30 76 C110 70,180 62,240 64 C310 66,350 72,388 76" fill="none" class="sb" stroke-width="2.5" stroke-linecap="round"/>
-<text x="330" y="20" class="fp" font-size="10" font-weight="700">— Inflow</text>
-<text x="330" y="36" class="fb" font-size="10" font-weight="700">— Outflow</text>
-</svg><p class="note" style="margin:14px 0 0" id="pinCaption">Empty pond, pre-storm. Permanent pool sits low.</p></div>
-<div class="pin-steps">
-<div class="step reveal"><b>1. Before the storm</b><p>The pond is mostly empty — that empty space <em>is</em> the design. It’s storage waiting to be used.</p></div>
-<div class="step reveal"><b>2. Storm hits</b><p>Runoff rushes in and the pond fills — the creek downstream is spared the spike.</p></div>
-<div class="step reveal"><b>3. Slow release</b><p>Same total water, spread out over time — downstream never sees the peak.</p></div>
-</div></div>
-<div class="reveal" style="margin-top:56px"><div class="label">Anatomy — the same pond, labelled</div><h3 style="font-size:26px;letter-spacing:-.03em;margin:10px 0 8px">Every part of a wet pond, in flow order</h3><p class="sub" style="font-size:16.5px">The animation above is this section in motion. Water enters at the left, is held in the middle, and leaves through one small opening at the right — these are the parts it passes, and what each one is for.</p></div>
-<div class="swm-card reveal" style="margin-top:28px">
-<svg class="anatomy" viewBox="0 0 640 300" role="img" aria-label="Longitudinal section of a wet stormwater pond in flow order: inlet pipe discharging into a flat-bottomed sediment forebay, a flat-topped submerged berm, the flat-bottomed main cell with permanent pool and extended detention storage above it, an outlet control structure with an orifice at its base discharging through an outlet pipe, and a flat-bottomed emergency spillway over the top of bank">
-<defs><clipPath id="pondClip"><polygon points="78,72 168,234 430,234 470,178 492,178 520,72"/></clipPath></defs>
-<path d="M0 72 L78 72 L168 234 L430 234 L470 178 L492 178 L520 72 L640 72 L640 300 L0 300 Z" fill="color-mix(in srgb, var(--line) 40%, transparent)"/>
-<polygon points="78,72 168,234 430,234 470,178 492,178 520,72" fill="var(--bg)"/>
-<g clip-path="url(#pondClip)">
-<rect x="60" y="110" width="480" height="68" class="fb" opacity=".26"/>
-<rect x="60" y="178" width="480" height="60" class="fb" opacity=".85"/>
-<rect x="176" y="222" width="44" height="12" fill="var(--muted)" opacity=".28"/>
-<rect x="280" y="226" width="140" height="8" fill="var(--muted)" opacity=".18"/>
-</g>
-<polygon points="222,234 234,196 252,196 264,234" fill="var(--sand)" stroke="currentColor" stroke-width="1" opacity=".95"/>
-<polygon points="78,72 168,234 430,234 470,178 492,178 520,72" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
-<line x1="100" y1="110" x2="498" y2="110" class="sb" stroke-width="1.4" stroke-dasharray="5 4"/>
-<line x1="137" y1="178" x2="470" y2="178" stroke="#fff" stroke-width="1.3" stroke-dasharray="5 4" opacity=".85"/>
-<rect x="0" y="146" width="118" height="14" fill="var(--muted)" opacity=".85"/>
-<path d="M118 146 L134 153 L118 160 Z" fill="var(--muted)" opacity=".85"/>
-<path d="M132 164 C146 168,156 176,164 188" fill="none" class="sb" stroke-width="1.6"/>
-<polygon points="120,155 170,184 174,192 122,164" class="fb" opacity=".16"/>
-<rect x="438" y="96" width="24" height="138" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>
-<line x1="438" y1="120" x2="462" y2="120" stroke="currentColor" stroke-width="1" opacity=".5"/>
-<circle cx="450" cy="220" r="5.5" class="fp" stroke="#fff" stroke-width="1.4"/>
-<rect x="462" y="214" width="120" height="12" fill="var(--muted)" opacity=".85"/>
-<path d="M582 214 L598 220 L582 226 Z" fill="var(--muted)" opacity=".85"/>
-<line x1="0" y1="72" x2="78" y2="72" class="sp" stroke-width="2.4"/>
-<line x1="520" y1="72" x2="556" y2="72" class="sp" stroke-width="2.4"/>
-<path d="M556 72 L574 80 L612 80 L626 72 L640 72" fill="none" class="sp" stroke-width="2.4"/>
-<path d="M566 62 q14 -8 28 0" fill="none" stroke="var(--ok)" stroke-width="1.6"/><path d="M594 62 l-2 -7 M594 62 l6 -5" stroke="var(--ok)" stroke-width="1.6"/>
-<g font-size="10.5" font-weight="700" fill="currentColor">
-<text x="6" y="58">TOP OF BANK</text>
-<text x="6" y="138" opacity=".85">INLET PIPE</text>
-<text x="88" y="262">SEDIMENT FOREBAY</text>
-<text x="243" y="262" text-anchor="middle">BERM</text>
-<text x="330" y="262" text-anchor="middle">PERMANENT POOL</text>
-<text x="330" y="98" text-anchor="middle">EXTENDED DETENTION</text>
-<text x="330" y="124" text-anchor="middle" font-size="9.5" opacity=".75">MAX. WATER LEVEL</text>
-<text x="478" y="164" font-size="9.5">SAFETY BENCH</text>
-<text x="450" y="86" text-anchor="middle">OUTLET</text>
-<text x="450" y="262" text-anchor="middle">↑ ORIFICE</text>
-<text x="500" y="206" font-size="10">OUTLET PIPE →</text>
-<text x="594" y="104" text-anchor="middle">EMERGENCY</text>
-<text x="594" y="117" text-anchor="middle">SPILLWAY</text>
-<text x="528" y="58" text-anchor="end" class="fp">FREEBOARD ↑</text>
-</g>
-<g font-size="10" font-weight="800" fill="#fff" text-anchor="middle">
-<circle cx="150" cy="150" r="9" class="fb"/><text x="150" y="154">1</text>
-<circle cx="340" cy="205" r="9" class="fb"/><text x="340" y="209">2</text>
-<circle cx="392" cy="142" r="9" class="fb"/><text x="392" y="146">3</text>
-<circle cx="450" cy="150" r="9" class="fb"/><text x="450" y="154">4</text>
-<circle cx="594" cy="140" r="9" class="fb"/><text x="594" y="144">5</text>
-</g>
-</svg>
-<div class="anat-list">
-<div><b><span class="anat-num">1</span>Sediment forebay — the first stop</b><p>Runoff enters here first. The forebay is a separate, shallower cell at the inlet where flow slows and the coarsest sediment and grit drop out, so it can be cleaned out on its own without disturbing the rest of the pond. A berm separates it from the main cell.</p></div>
-<div><b><span class="anat-num">2</span>Permanent pool — the cleaning part</b><p>Water that is always there, held between storms. Suspended sediment settles to the bottom here instead of washing into the creek — that is <button class="term" data-term="quality">quality</button> control. Around its edge sits the safety bench: a shallow, planted shelf at pool level that stabilises the bank and keeps the deep water set back from the slope.</p></div>
-<div><b><span class="anat-num">3</span>Extended detention storage — the holding part</b><p>The empty room above the permanent pool, up to the maximum water level. It only fills during a storm, then drains down slowly over the following day or two — that is <button class="term" data-term="quantity">quantity</button> control. Above it, the dry gap to the top of bank is the <button class="term" data-term="freeboard">freeboard</button>: spare room for the storm bigger than planned. The pond’s side slopes and bench are graded so the banks stay stable wet or dry.</p></div>
-<div><b><span class="anat-num">4</span>Outlet control structure &amp; <button class="term" data-term="orifice">orifice</button> — the small drain</b><p>All stored water leaves through one structure at the deep end. A small opening — the orifice, in a plate at the base of the structure at permanent-pool level — meters the release into the outlet pipe, so water rushes in but only trickles out, at the rate the creek downstream can take.</p></div>
-<div><b><span class="anat-num">5</span>Emergency spillway — the safety route</b><p>A grassed channel over the top of bank, set below the surrounding grade. If a storm exceeds the design event, or the outlet is blocked, water leaves by this controlled route instead of overtopping the bank wherever it happens to be weakest.</p></div>
-</div>
-<p class="sources" style="margin-top:14px">Component arrangement per Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>, §4.1.2 — end-of-pipe wet facilities. Section is schematic, not to scale.</p>
-</div>
-<p class="sources reveal">Source: Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>, §4.1.2 — end-of-pipe wet facilities: permanent pool, extended detention and orifice-controlled release.</p>
-</div></section>
-<!-- POND LAB -->
-<section id="pond-lab"><div class="wrap">
-<div class="reveal"><div class="label">02 — Pond demo</div><h2>Size a stormwater pond yourself — demo</h2><p class="sub">A worked example, not a real project. Site area and peak inflow set the storage you need — push it too far and the demo pond fails. That moment teaches more than any paragraph.</p></div>
-<div class="lab reveal"><div class="lab-grid">
-<div>
-<label for="area">Site area — <span id="areaVal">9.5 ha</span></label><input type="range" id="area" min="2" max="20" step="0.5" value="9.5">
-<label for="flow" style="margin-top:10px">Peak inflow to the demo pond — <span id="flowVal">2.5 m³/s</span></label><input type="range" id="flow" min="0.8" max="5" step="0.1" value="2.5">
-<div class="readout"><span class="chip" id="reqChip">Required: 5,850 m³</span><span class="chip" id="fillChip">Stored: 0 m³ · 0% of 6,400 m³</span><span class="chip" id="statusChip">✓ Within 6,400 m³ design</span></div>
-<svg class="lab-svg" id="labSvg" viewBox="0 0 400 196" role="img" aria-label="Section of the demo pond during the routed storm: runoff streams in from the left, the water level rises, and water visibly flows out through the orifice and outlet pipe on the right at a rate set by the head on the orifice">
-<defs><clipPath id="labClip"><polygon points="28,14 90,178 286,178 322,120 340,120 368,14"/></clipPath></defs>
-<path d="M0 14 L28 14 L90 178 L286 178 L322 120 L340 120 L368 14 L400 14 L400 196 L0 196 Z" fill="color-mix(in srgb, var(--line) 40%, transparent)"/>
-<polygon points="28,14 90,178 286,178 322,120 340,120 368,14" fill="var(--bg)"/>
-<g clip-path="url(#labClip)"><rect id="labWaterRect" x="20" y="124" width="360" height="54" fill="var(--blue)" opacity=".88"/></g>
-<polygon points="28,14 90,178 286,178 322,120 340,120 368,14" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
-<line x1="96" y1="124" x2="330" y2="124" stroke="#fff" stroke-width="1.1" stroke-dasharray="5 4" opacity=".8"/>
-<polygon points="70,93 172,120 176,131 70,105" fill="var(--blue)" opacity=".16"/>
-<rect x="0" y="92" width="70" height="11" fill="var(--muted)" opacity=".85"/>
-<path id="labInPath" d="M70 98 C104 102,134 112,170 126" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 5" opacity=".6"/>
-<rect x="292" y="140" width="15" height="38" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
-<circle cx="299.5" cy="168" r="3.5" class="fp"/>
-<path id="labOutPath" d="M307 168 L398 168" fill="none" stroke="var(--muted)" stroke-width="6" opacity=".55"/>
-<path id="labSpillPath" d="M336 116 C352 108,368 118,382 140" fill="none" class="sb" stroke-width="4" stroke-dasharray="7 6" opacity="0"/>
-<g id="labInDots"></g><g id="labOutDots"></g>
-<text x="4" y="84" font-size="9.5" font-weight="700" fill="currentColor" opacity=".8">INFLOW</text>
-<text x="396" y="158" font-size="9.5" font-weight="700" fill="currentColor" text-anchor="end" opacity=".8">OUTFLOW →</text>
-<text x="200" y="192" font-size="9.5" font-weight="700" class="fb" text-anchor="middle" id="labDepthLabel">Permanent pool only · stored 0 m³</text>
-</svg>
-<label for="orif" style="margin-top:12px">Orifice diameter — <span id="orifVal">150 mm</span></label><input type="range" id="orif" min="100" max="300" step="25" value="150" aria-label="Orifice diameter in millimetres">
-<div class="readout"><span class="chip" id="labHeadChip">Head on orifice h: 0.00 m</span><span class="chip" id="labQChip">Outflow Q: 0.000 m³/s</span><span class="chip" id="labClockChip">Storm clock: 0 min</span></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="btn" id="labRun" type="button">Run the storm</button><button class="pill" id="labReset" type="button">Reset</button></div>
-<div class="formula-note"><b>Why the outflow is not a guess.</b> Water leaves only through the orifice, and its rate follows the orifice equation <span class="mono">Q = C<sub>d</sub>·A·√(2·g·h)</span> — C<sub>d</sub> = 0.62, A = the area of the opening, g = 9.81 m/s², and h = the head: the depth of stored water above the orifice. Watch the chips as it runs: the pond fills, h climbs, and the outflow grows — then the rain stops, h falls, and the outflow fades with √h. The pond drains asymptotically, quickly at first, then slower and slower — it never empties in one rush. At the default 150 mm and h = 2.21 m (pond full), Q = 0.072 m³/s against a 2.5 m³/s inflow peak: that ratio is the whole design.</div>
-<p class="note">Push past ~10.4 ha or ~2.7 m³/s and the routed storm runs the demo pond out of room — the emergency spillway takes the rest. A smaller orifice holds the peak lower but drains slower; a bigger one does the opposite.</p>
-</div>
-<div><p class="mono label" style="margin:0 0 10px">Live hydrograph — inflow vs routed outflow</p><svg class="chart" viewBox="0 0 400 220" role="img" aria-label="Hydrograph chart"><line x1="36" y1="190" x2="380" y2="190" stroke="currentColor" opacity=".2"/><line x1="36" y1="20" x2="36" y2="190" stroke="currentColor" opacity=".2"/><path id="inPath" class="sp" fill="none" stroke-width="3" stroke-linecap="round"/><path id="outPath" class="sb" fill="none" stroke-width="3" stroke-linecap="round"/><text x="300" y="36" class="fp" font-size="12" font-weight="700">— Inflow</text><text x="300" y="54" class="fb" font-size="12" font-weight="700">— Outflow</text></svg>
-<p class="note">Both curves are computed live by routing the inflow through storage, minute by minute — the outflow curve is the orifice equation responding to the rising and falling head, not a drawn shape.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="pill" onclick="preset(9.5,2.5)">Reset: demo defaults</button><button class="pill" onclick="preset(18,4.6)">Stress test: 18 ha</button></div>
-</div></div></div>
-
-<p class="sources reveal">Source: demo method — orifice-controlled release (Q = C<sub>d</sub>·A·√(2·g·h)) and storage sizing — follows the Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>. Demo example only — not a real project. Time is compressed, and compresses further once the rain stops: the real drain-down takes 24–48 hours.</p>
 </div></section>
 <!-- RAIN TO CREEK — the whole system, live: rain → catchbasins → pipes → pond → creek -->
 <section id="rain-to-creek"><div class="wrap">
-<div class="reveal"><div class="label">03 — Rain to creek</div><h2>One storm, the whole system.</h2><p class="sub">The pond demo, widened to the whole site. Rain falls on the graded lots, runs overland to the catchbasins, through the storm pipe to the pond, and out the small orifice to the creek — with the real methods running underneath: the Rational Method at the catchbasins, Manning’s equation in the pipe, orifice routing in the pond. Same demo site as the pond demo above: 9.5 ha, 65 units, 150 mm orifice, 6,400 m³ of storage. Press <strong>Run storm</strong>, then push the sliders until something fails — that failure is the lesson.</p></div>
+<div class="reveal"><div class="label">01 — The storm, start to finish</div><h2>One storm, the whole system.</h2><p class="sub">One storm, followed all the way through. Rain falls on the graded lots, runs overland to the catchbasins, through the storm pipe to the pond, and out the small orifice to the creek — with the real methods running underneath: the Rational Method at the catchbasins, Manning’s equation in the pipe, orifice routing in the pond. The pond in the middle is labelled with all its parts — sediment forebay, permanent pool, extended detention, orifice, freeboard and safety bench — and the list below the model explains each one in flow order. Same demo site as the pond tool in §02: 9.5 ha, 65 units, 150 mm orifice, 6,400 m³ of storage. Press <strong>Run storm</strong>, then push the sliders until something fails — that failure is the lesson.</p></div>
 <div class="lab reveal">
-<svg class="rc-scene" id="rcScene" viewBox="0 0 880 380" role="img" aria-label="Cross-section of the demo subdivision in a storm: rain falls on graded lots and houses, runoff flows overland to two catchbasins on the street, through an underground storm pipe to the stormwater pond, and out through the orifice and outlet pipe to the creek">
+<svg class="rc-scene" id="rcScene" viewBox="0 0 880 380" role="img" aria-label="Cross-section of the demo subdivision in a storm: rain falls on graded lots and houses, runoff flows overland to two catchbasins on the street, through an underground storm pipe to the stormwater pond, and out through the orifice and outlet pipe to the creek. The pond is labelled with its parts: sediment forebay, permanent pool, extended detention, orifice, freeboard and safety bench">
 <polygon points="0,196 290,210 430,210 520,218 548,218 592,344 716,344 760,218 806,226 828,318 880,308 880,380 0,380" fill="var(--earth)"/>
-<rect id="rcCreekWater" x="820" y="310" width="60" height="6" class="fb" opacity=".8"/>
+<path id="rcCreekWater" d="M818 310 L882 310 L882 322 L818 322 Z" class="fb" opacity=".8"/>
 <g id="rcRain"></g>
 <g stroke="currentColor" stroke-width="1.3" fill="var(--surface)" opacity=".9">
 <rect x="78" y="168" width="54" height="32"/><polygon points="72,168 105,146 138,168" fill="var(--sand)"/>
 <rect x="192" y="174" width="54" height="32"/><polygon points="186,174 219,152 252,174" fill="var(--sand)"/>
 </g>
-<path d="M14 190 L292 204" fill="none" class="sb" stroke-width="2.4" stroke-dasharray="7 9" id="rcOverland" opacity=".8"/>
+<path d="M14 190 L292 204" fill="none" class="sb" stroke-width="2.6" stroke-linecap="round" id="rcOverland" opacity=".8"/>
+<path d="M14 190 L292 204" fill="none" stroke="#fff" stroke-width="1.1" stroke-dasharray="9 13" stroke-linecap="round" id="rcOverlandHl" opacity="0"/>
 <polygon points="290,210 430,210 430,219 290,219" fill="var(--muted)" opacity=".45"/>
 <path d="M0 196 L290 210 L430 210 L520 218 L548 218 L592 344 L716 344 L760 218 L806 226 L828 318 L880 308" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
 <line x1="331" y1="211" x2="331" y2="250" stroke="var(--muted)" stroke-width="3"/>
@@ -906,31 +771,37 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <ellipse id="rcSurch1" cx="331" cy="205" rx="0" ry="5" class="fb" opacity=".55"/>
 <ellipse id="rcSurch2" cx="413" cy="205" rx="0" ry="5" class="fb" opacity=".55"/>
 <path id="rcPipePath" d="M331 250 L413 257 L596 284" fill="none" stroke="var(--muted)" stroke-width="10" opacity=".5" stroke-linecap="round"/>
+<path id="rcPipeFlow" d="M331 250 L413 257 L596 284" fill="none" stroke="url(#rcPipeGrad)" stroke-width="6" opacity="0" stroke-linecap="round"/>
+<path id="rcPipeFlowHl" d="M331 250 L413 257 L596 284" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="12 16" stroke-linecap="round" opacity="0"/>
 <rect x="588" y="276" width="14" height="16" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
-<defs><clipPath id="rcPondClip"><polygon points="548,218 592,344 716,344 760,218"/></clipPath></defs>
+<defs><clipPath id="rcPondClip"><polygon points="548,218 592,344 716,344 760,218"/></clipPath><linearGradient id="rcPipeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient><filter id="rcSoft" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></defs>
 <g clip-path="url(#rcPondClip)">
-<rect id="rcPondWater" x="540" y="293" width="228" height="0" class="fb" opacity=".8"/>
+<path id="rcPondWater" d="M540 293 L768 293 L768 346 L540 346 Z" class="fb" opacity=".8"/>
+<ellipse id="rcPlume" cx="610" cy="297" rx="10" ry="4" fill="var(--sky)" opacity="0"/>
+<ellipse id="rcRip1" cx="612" cy="294" rx="4" ry="1.4" fill="none" stroke="#fff" stroke-width="1.3" opacity="0"/>
+<ellipse id="rcRip2" cx="612" cy="294" rx="4" ry="1.4" fill="none" stroke="#fff" stroke-width="1.3" opacity="0"/>
 <rect x="540" y="293" width="228" height="51" class="fb" opacity=".95"/>
 <rect x="596" y="300" width="52" height="44" fill="var(--muted)" opacity=".25"/>
 </g>
 <polygon points="606,344 622,296 640,344" fill="var(--sand)" stroke="currentColor" stroke-width="1" opacity=".9"/>
-<line x1="560" y1="293" x2="748" y2="293" stroke="#fff" stroke-width="1.2" stroke-dasharray="5 4" opacity=".85"/>
+<line x1="560" y1="293" x2="748" y2="293" stroke="#fff" stroke-width="1.2" opacity=".45"/>
 <polygon points="548,218 592,344 716,344 760,218" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
 <rect x="722" y="246" width="20" height="98" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>
 <circle cx="732" cy="330" r="5.5" class="fp" stroke="#fff" stroke-width="1.4"/>
 <path id="rcOutletPath" d="M742 330 L838 318" fill="none" stroke="var(--muted)" stroke-width="8" opacity=".5" stroke-linecap="round"/>
-<path id="rcSpill" d="M758 214 C780 208,800 218,822 250 C836 272,842 292,846 306" fill="none" class="sb" stroke-width="5" stroke-dasharray="8 6" opacity="0"/>
+<path id="rcOutFlow" d="M742 330 L838 318" fill="none" stroke="url(#rcPipeGrad)" stroke-width="5" opacity="0" stroke-linecap="round"/>
+<path id="rcOutFlowHl" d="M742 330 L838 318" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="10 14" stroke-linecap="round" opacity="0"/>
+<path id="rcSpill" d="M758 214 C780 208,800 218,822 250 C836 272,842 292,846 306" fill="none" class="sb" stroke-width="5" stroke-linecap="round" opacity="0"/>
+<path id="rcSpillHl" d="M758 214 C780 208,800 218,822 250 C836 272,842 292,846 306" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="7 11" stroke-linecap="round" opacity="0"/>
 <line id="rcCreekFlow1" x1="826" y1="302" x2="876" y2="298" class="sb" stroke-width="2" stroke-dasharray="6 8" opacity="0"/>
 <line id="rcCreekFlow2" x1="830" y1="312" x2="878" y2="309" class="sb" stroke-width="2" stroke-dasharray="6 8" opacity="0"/>
-<g id="rcPipeDots"></g>
-<g id="rcOutDots"></g>
 <g font-size="10.5" font-weight="700" fill="currentColor">
 <text x="150" y="128" text-anchor="middle" opacity=".75">LOTS GRADED TO STREET</text>
 <text x="331" y="196" text-anchor="middle" class="fb">CB 1</text>
 <text x="413" y="196" text-anchor="middle" class="fb">CB 2</text>
-<text x="440" y="296">STORM PIPE · 1200 mm Ø · 1.2% GRADE</text>
+<text x="440" y="308">STORM PIPE · 1200 mm Ø · 1.2% GRADE</text>
 <text x="654" y="206" text-anchor="middle">SWM POND</text>
-<text x="618" y="288" font-size="9.5" opacity=".75">FOREBAY</text>
+<text x="622" y="312" font-size="8.5" font-weight="800" fill="#fff" text-anchor="middle">FOREBAY</text>
 <text x="732" y="238" text-anchor="middle">OUTLET</text>
 <text x="654" y="364" text-anchor="middle" class="fb" font-size="10" id="rcDepthLabel">Pond: 1.50 m deep · permanent pool</text>
 <text x="846" y="252" text-anchor="middle">CREEK</text>
@@ -947,6 +818,15 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <text x="318" y="186" font-size="10.5" font-weight="700" fill="currentColor">CATCHBASINS</text>
 <text x="488" y="316" font-size="10.5" font-weight="700" fill="currentColor">PIPE</text>
 <text x="598" y="204" font-size="10.5" font-weight="700" fill="currentColor">POND</text>
+<g font-weight="800">
+<line x1="560" y1="245" x2="706" y2="245" stroke="var(--blue)" stroke-width="1.2" stroke-dasharray="5 4" opacity=".8"/>
+<text x="665" y="268" font-size="10" text-anchor="middle" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">EXTENDED DETENTION</text>
+<text x="610" y="284" font-size="8.5" text-anchor="middle" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">SAFETY BENCH</text>
+<line x1="564" y1="293" x2="592" y2="293" stroke="var(--sand)" stroke-width="5"/>
+<text x="668" y="332" font-size="9.5" text-anchor="middle" fill="#fff">PERMANENT POOL</text>
+<line x1="792" y1="204" x2="762" y2="216" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
+<text x="812" y="198" font-size="9.5" text-anchor="middle" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:3px">FREEBOARD</text>
+</g>
 </svg>
 <div class="rc-status" id="rcStatus" hidden></div>
 <div class="formula-note"><b>Water out is physics, not a drawing.</b> The pond releases only through its orifice, at <span class="mono">Q = C<sub>d</sub>·A·√(2·g·h)</span> — C<sub>d</sub> = 0.62, A = area of the Ø150 mm opening (0.0177 m²), g = 9.81 m/s², h = head of stored water above the orifice. Stage 4 below reports h and stage 5 the resulting outflow, live: as the pond fills the release grows with √h, and as it drains the release fades — the long tail on the hydrograph is that √h decay. At full storage (h = 2.21 m) the orifice passes just 0.072 m³/s.</div>
@@ -984,11 +864,63 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 </div>
 </div>
 </div>
+<div class="reveal" style="margin-top:44px"><div class="label">The pond, part by part</div><h3 style="font-size:26px;letter-spacing:-.03em;margin:10px 0 8px">Every part of the pond in the system, in flow order</h3><p class="sub" style="font-size:16.5px">The labels on the pond above are these parts, where the water actually meets them. What each one is for:</p></div>
+<div class="swm-card reveal" style="margin-top:24px">
+<div class="anat-list">
+<div><b><span class="anat-num">1</span>Sediment forebay — the first stop</b><p>Runoff enters here first. The forebay is a separate, shallower cell at the inlet where flow slows and the coarsest sediment and grit drop out, so it can be cleaned out on its own without disturbing the rest of the pond. A berm separates it from the main cell.</p></div>
+<div><b><span class="anat-num">2</span>Permanent pool — the cleaning part</b><p>Water that is always there, held between storms. Suspended sediment settles to the bottom here instead of washing into the creek — that is <button class="term" data-term="quality">quality</button> control. Around its edge sits the safety bench: a shallow, planted shelf at pool level that stabilises the bank and keeps the deep water set back from the slope.</p></div>
+<div><b><span class="anat-num">3</span>Extended detention storage — the holding part</b><p>The empty room above the permanent pool, up to the maximum water level. It only fills during a storm, then drains down slowly over the following day or two — that is <button class="term" data-term="quantity">quantity</button> control. Above it, the dry gap to the top of bank is the <button class="term" data-term="freeboard">freeboard</button>: spare room for the storm bigger than planned. The pond’s side slopes and bench are graded so the banks stay stable wet or dry.</p></div>
+<div><b><span class="anat-num">4</span>Outlet control structure &amp; <button class="term" data-term="orifice">orifice</button> — the small drain</b><p>All stored water leaves through one structure at the deep end. A small opening — the orifice, in a plate at the base of the structure at permanent-pool level — meters the release into the outlet pipe, so water rushes in but only trickles out, at the rate the creek downstream can take.</p></div>
+<div><b><span class="anat-num">5</span>Emergency spillway — the safety route</b><p>A grassed channel over the top of bank, set below the surrounding grade. If a storm exceeds the design event, or the outlet is blocked, water leaves by this controlled route instead of overtopping the bank wherever it happens to be weakest.</p></div>
+</div>
+<p class="sources" style="margin-top:14px">Component arrangement per Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>, §4.1.2 — end-of-pipe wet facilities. Section is schematic, not to scale.</p>
+</div>
 <p class="sources reveal">Methods: Rational Method (Q = C·i·A), Manning’s equation for pipe capacity, and orifice-controlled pond routing, per the Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a> · Ontario.ca, <a href="https://www.ontario.ca/page/understanding-stormwater-management-introduction-stormwater-management-planning-and-design" target="_blank" rel="noopener">Understanding stormwater management</a>. Limits, honestly: time is compressed — a real pond drains over 24–48 hours; this model runs the storm plus six hours. The site, storm and pipe are a demo example only — not a real design, not any municipality’s IDF data, and not a submission. Any storm size implied here is an illustrative label for the demo, not a design standard.</p>
 </div></section>
-<!-- TOOLS -->
-<section id="tools"><div class="wrap">
-<div class="reveal"><div class="label">04 — Free tools</div><h2>Pipe flow and velocity calculator</h2><p class="sub">Tool 01 · Storm and sanitary sewers. Full-flow capacity and velocity of a circular pipe from Manning’s equation, plus the depth and velocity at your design flow, checked against the velocity and depth limits you set.</p></div>
+<!-- SIZE IT YOURSELF — pond demo + pipe-flow calculator + Manning simulator -->
+<section id="size-it"><div class="wrap">
+<div class="reveal"><div class="label">02 — Size it yourself</div><h2>Size it yourself</h2><p class="sub">Three sizing tools, in the order you would reach for them: size the pond that holds the storm, check a pipe with the calculator, then test pipe and channel sections live in the Manning’s simulator. The pond tool uses the same demo site as §01 — 9.5 ha, 65 units, 150 mm orifice, 6,400 m³ of storage — demo example only, not a real project.</p></div>
+<div class="reveal" style="margin-top:48px"><div class="label">Tool 01 · Pond demo</div><h3 style="font-size:26px;letter-spacing:-.03em;margin:10px 0 8px">Size a stormwater pond yourself — demo</h3><p class="sub" style="font-size:16.5px">A worked example, not a real project. Site area and peak inflow set the storage you need — push it too far and the demo pond fails. That moment teaches more than any paragraph.</p></div>
+<div class="lab reveal"><div class="lab-grid">
+<div>
+<label for="area">Site area — <span id="areaVal">9.5 ha</span></label><input type="range" id="area" min="2" max="20" step="0.5" value="9.5">
+<label for="flow" style="margin-top:10px">Peak inflow to the demo pond — <span id="flowVal">2.5 m³/s</span></label><input type="range" id="flow" min="0.8" max="5" step="0.1" value="2.5">
+<div class="readout"><span class="chip" id="reqChip">Required: 5,850 m³</span><span class="chip" id="fillChip">Stored: 0 m³ · 0% of 6,400 m³</span><span class="chip" id="statusChip">✓ Within 6,400 m³ design</span></div>
+<svg class="lab-svg" id="labSvg" viewBox="0 0 400 196" role="img" aria-label="Section of the demo pond during the routed storm: runoff streams in from the left, the water level rises, and water visibly flows out through the orifice and outlet pipe on the right at a rate set by the head on the orifice">
+<defs><clipPath id="labClip"><polygon points="28,14 90,178 286,178 322,120 340,120 368,14"/></clipPath><linearGradient id="labInGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient><linearGradient id="labOutGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--blue)"/></linearGradient><filter id="labSoft" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter></defs>
+<path d="M0 14 L28 14 L90 178 L286 178 L322 120 L340 120 L368 14 L400 14 L400 196 L0 196 Z" fill="color-mix(in srgb, var(--line) 40%, transparent)"/>
+<polygon points="28,14 90,178 286,178 322,120 340,120 368,14" fill="var(--bg)"/>
+<g clip-path="url(#labClip)"><path id="labWaterRect" d="M16 124 L384 124 L384 198 L16 198 Z" fill="var(--blue)" opacity=".88"/><ellipse id="labPlume" cx="174" cy="127" rx="9" ry="3.6" fill="var(--sky)" opacity="0"/><ellipse id="labRip1" cx="174" cy="125" rx="4" ry="1.3" fill="none" stroke="#fff" stroke-width="1.3" opacity="0"/><ellipse id="labRip2" cx="174" cy="125" rx="4" ry="1.3" fill="none" stroke="#fff" stroke-width="1.3" opacity="0"/></g>
+<polygon points="28,14 90,178 286,178 322,120 340,120 368,14" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+<line x1="96" y1="124" x2="330" y2="124" stroke="#fff" stroke-width="1.1" opacity=".45"/>
+<rect x="0" y="92" width="70" height="11" fill="var(--muted)" opacity=".85"/>
+<g filter="url(#labSoft)"><path id="labInSheet" d="M70 93 L170 118 C179 120,179 129,170 132 L70 105 Z" fill="url(#labInGrad)" opacity="0"/></g>
+<path id="labInFlow1" d="M72 97 C104 101,134 110,166 122" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="10 14" stroke-linecap="round" opacity="0"/>
+<path id="labInFlow2" d="M72 101 C104 105,134 114,166 126" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="10 14" stroke-linecap="round" opacity="0"/>
+<rect x="292" y="140" width="15" height="38" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+<circle cx="299.5" cy="168" r="3.5" class="fp"/>
+<path id="labOutPath" d="M307 168 L398 168" fill="none" stroke="var(--muted)" stroke-width="6" opacity=".55"/>
+<path id="labOutFlow" d="M307 168 L398 168" fill="none" stroke="url(#labOutGrad)" stroke-width="3.6" stroke-linecap="round" opacity="0"/>
+<path id="labOutFlowHl" d="M307 168 L398 168" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="9 13" stroke-linecap="round" opacity="0"/>
+<path id="labSpillPath" d="M336 116 C352 108,368 118,382 140" fill="none" class="sb" stroke-width="4.5" stroke-linecap="round" opacity="0"/>
+<path id="labSpillHl" d="M336 116 C352 108,368 118,382 140" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="6 10" stroke-linecap="round" opacity="0"/>
+<text x="4" y="84" font-size="9.5" font-weight="700" fill="currentColor" opacity=".8">INFLOW</text>
+<text x="396" y="158" font-size="9.5" font-weight="700" fill="currentColor" text-anchor="end" opacity=".8">OUTFLOW →</text>
+<text x="200" y="192" font-size="9.5" font-weight="700" class="fb" text-anchor="middle" id="labDepthLabel">Permanent pool only · stored 0 m³</text>
+</svg>
+<label for="orif" style="margin-top:12px">Orifice diameter — <span id="orifVal">150 mm</span></label><input type="range" id="orif" min="100" max="300" step="25" value="150" aria-label="Orifice diameter in millimetres">
+<div class="readout"><span class="chip" id="labHeadChip">Head on orifice h: 0.00 m</span><span class="chip" id="labQChip">Outflow Q: 0.000 m³/s</span><span class="chip" id="labClockChip">Storm clock: 0 min</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="btn" id="labRun" type="button">Run the storm</button><button class="pill" id="labReset" type="button">Reset</button></div>
+<div class="formula-note"><b>Why the outflow is not a guess.</b> Water leaves only through the orifice, and its rate follows the orifice equation <span class="mono">Q = C<sub>d</sub>·A·√(2·g·h)</span> — C<sub>d</sub> = 0.62, A = the area of the opening, g = 9.81 m/s², and h = the head: the depth of stored water above the orifice. Watch the chips as it runs: the pond fills, h climbs, and the outflow grows — then the rain stops, h falls, and the outflow fades with √h. The pond drains asymptotically, quickly at first, then slower and slower — it never empties in one rush. At the default 150 mm and h = 2.21 m (pond full), Q = 0.072 m³/s against a 2.5 m³/s inflow peak: that ratio is the whole design.</div>
+<p class="note">Push past ~10.4 ha or ~2.7 m³/s and the routed storm runs the demo pond out of room — the emergency spillway takes the rest. A smaller orifice holds the peak lower but drains slower; a bigger one does the opposite.</p>
+</div>
+<div><p class="mono label" style="margin:0 0 10px">Live hydrograph — inflow vs routed outflow</p><svg class="chart" viewBox="0 0 400 220" role="img" aria-label="Hydrograph chart"><line x1="36" y1="190" x2="380" y2="190" stroke="currentColor" opacity=".2"/><line x1="36" y1="20" x2="36" y2="190" stroke="currentColor" opacity=".2"/><path id="inPath" class="sp" fill="none" stroke-width="3" stroke-linecap="round"/><path id="outPath" class="sb" fill="none" stroke-width="3" stroke-linecap="round"/><text x="300" y="36" class="fp" font-size="12" font-weight="700">— Inflow</text><text x="300" y="54" class="fb" font-size="12" font-weight="700">— Outflow</text></svg>
+<p class="note">Both curves are computed live by routing the inflow through storage, minute by minute — the outflow curve is the orifice equation responding to the rising and falling head, not a drawn shape.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="pill" onclick="preset(9.5,2.5)">Reset: demo defaults</button><button class="pill" onclick="preset(18,4.6)">Stress test: 18 ha</button></div>
+</div></div></div>
+
+<p class="sources reveal">Source: demo method — orifice-controlled release (Q = C<sub>d</sub>·A·√(2·g·h)) and storage sizing — follows the Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>. Demo example only — not a real project. Time is compressed, and compresses further once the rain stops: the real drain-down takes 24–48 hours.</p>
+<div class="reveal" style="margin-top:56px"><div class="label">Tool 02 · Pipe-flow calculator</div><h3 style="font-size:26px;letter-spacing:-.03em;margin:10px 0 8px">Pipe flow and velocity calculator</h3><p class="sub" style="font-size:16.5px">Storm and sanitary sewers. Full-flow capacity and velocity of a circular pipe from Manning’s equation, plus the depth and velocity at your design flow, checked against the velocity and depth limits you set.</p></div>
 <div class="lab reveal" style="margin-top:44px">
 <p style="margin:0;color:var(--muted);font-size:16px">Manning’s equation in SI units: <span class="mono" style="color:var(--ink);font-size:14.5px">Q = (1/n) · A · R<sup>2/3</sup> · S<sup>1/2</sup></span>. The web version solves depth exactly; an Excel version runs the same checks with a pipe schedule tab for up to 30 runs and a partial-flow table — formulas only, no macros. Free under a Creative Commons Attribution 4.0 licence.</p>
 <div class="contactrow"><a class="btn" href="https://tedn0405.github.io/tools.html" target="_blank" rel="noopener">Open the tool ↗</a><a class="textlink" href="https://tedn0405.github.io/tools.html" target="_blank" rel="noopener" style="align-self:center">Get the Excel version ↗</a></div>
@@ -996,7 +928,7 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <p class="sources">Method source: Manning’s equation as applied in the Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>.</p>
 </div>
 <div class="lab reveal" style="margin-top:28px">
-<div class="label">Tool 02 · Manning’s equation simulator</div>
+<div class="label">Tool 03 · Manning’s equation simulator</div>
 <h3 style="font-size:24px;letter-spacing:-.03em;margin:10px 0 8px">Open channel or pipe — same equation, live</h3>
 <p style="margin:0 0 18px;color:var(--muted);font-size:16px">Manning’s equation, <span class="mono" style="color:var(--ink);font-size:14.5px">Q = (1/n) · A · R<sup>2/3</sup> · S<sup>1/2</sup></span>, is how a gravity pipe or channel is actually sized: A is the flow area, R the hydraulic radius (area ÷ wetted perimeter), S the slope, and n the roughness of the surface the water touches. Set the section, the slope and the roughness, then set the water depth — the flow, velocity and capacity update from the geometry, not from a lookup table. For a pipe, depth below the crown is solved with the circular-segment geometry surveyors use; the channel is a trapezoid. Enter a design flow and the simulator checks the section against it.</p>
 <div class="mn-modes" role="group" aria-label="Section type">
@@ -1039,10 +971,9 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <p class="note" style="margin-top:14px" id="mnNote"></p>
 </div>
 </div>
-<p class="sources">Method and standard roughness values: Manning’s equation as applied in the Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>. The pipe side solves the same full- and part-full circular geometry as Tool 01 above, in the same SI units, so the two agree: set Tool 02 to a full 600 mm concrete pipe at 1.00% and both give Q<sub>full</sub> ≈ 0.614 m³/s at 2.17 m/s. For checking and preliminary design — confirm against the governing municipal standard.</p>
+<p class="sources">Method and standard roughness values: Manning’s equation as applied in the Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>. The pipe side solves the same full- and part-full circular geometry as Tool 02 above, in the same SI units, so the two agree: set Tool 03 to a full 600 mm concrete pipe at 1.00% and both give Q<sub>full</sub> ≈ 0.614 m³/s at 2.17 m/s. For checking and preliminary design — confirm against the governing municipal standard.</p>
 </div>
 </div></section>
-
 <div class="wrap" style="padding:16px 0 0;text-align:center"><button type="button" class="btn" data-goto="main">← Back to the main site</button></div>
 <div class="to-top-row"><div class="wrap"><button type="button" class="pill" id="toTopLab" aria-label="Back to top of the models page">↑ Back to top</button></div></div>
 </div><!-- /viewLab -->
@@ -1161,16 +1092,21 @@ function labDrawChart(){
  function build(idx){if(labSeries.length<2)return '';var d='';for(var k=0;k<labSeries.length;k++){var x=36+(labSeries[k][0]/xMax)*344,y=190-(labSeries[k][idx]/yMax)*170;d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';}return d}
  $('inPath').setAttribute('d',build(1)); $('outPath').setAttribute('d',build(2));
 }
-var labInLen=0,labOutLen=0,labInDots=[],labOutDots=[];
-(function(){var NS='http://www.w3.org/2000/svg';
- function mk(gid,n,r){var g=$(gid),arr=[];for(var j=0;j<n;j++){var c=document.createElementNS(NS,'circle');c.setAttribute('r',r);c.setAttribute('fill','var(--sky)');c.setAttribute('stroke','var(--blue)');c.setAttribute('stroke-width','.6');c.setAttribute('opacity','0');g.appendChild(c);arr.push({el:c,s:j/n});}return arr}
- labInDots=mk('labInDots',6,3); labOutDots=mk('labOutDots',6,2.4);
-})();
+/* Continuous water rendering: tapered gradient sheets + moving highlights +
+   expanding ripples — no discrete particle dots anywhere. */
+var labAnimT=0,labFlowOff=0,labOutOff=0;
+function labWaterD(y,t){
+ var d='',x;
+ for(x=16;x<=384;x+=24){var yy=y+1.6*Math.sin(x*0.06+t*2.4)+0.7*Math.sin(x*0.023-t*1.3);d+=(x===16?'M':'L')+x+' '+yy.toFixed(1)+' ';}
+ return d+'L384 198 L16 198 Z';
+}
+function labRip(elm,u,op){elm.setAttribute('rx',(3+u*17).toFixed(1));elm.setAttribute('ry',(1.1+u*4).toFixed(1));elm.setAttribute('opacity',((1-u)*op).toFixed(2));}
 function labRender(dt){
  var frac=Math.min(1.04,labV/LAB.VCAP);
  var lvl=LAB.POOL+(1-LAB.POOL)*frac; /* fraction of basin depth: permanent pool + stored depth */
  var y=178-164*lvl;
- $('labWaterRect').setAttribute('y',y.toFixed(1)); $('labWaterRect').setAttribute('height',(178-y).toFixed(1));
+ labAnimT+=dt;
+ $('labWaterRect').setAttribute('d',labWaterD(y,labAnimT));
  var h=labV/LAB.PAREA;
  $('labHeadChip').textContent='Head on orifice h: '+h.toFixed(2)+' m';
  $('labQChip').textContent='Outflow Q: '+labQout.toFixed(3)+' m³/s'+(labQspill>0.004?' + spill '+labQspill.toFixed(3):'');
@@ -1178,13 +1114,21 @@ function labRender(dt){
  $('fillChip').textContent='Stored: '+Math.round(labV).toLocaleString('en-CA')+' m³ · '+Math.round(labV/LAB.VCAP*100)+'% of 6,400 m³';
  $('labDepthLabel').textContent=labV<1?'Permanent pool only · stored 0 m³':'Stored '+Math.round(labV).toLocaleString('en-CA')+' m³ · water '+(1.02+h).toFixed(2)+' m deep · peak so far '+Math.round(labPeakV).toLocaleString('en-CA')+' m³';
  var sp=$('labSpillPath'); sp.setAttribute('opacity',labQspill>0.004?'.9':'0');
- var ip=$('labInPath'),op=$('labOutPath');
- if(!labInLen){try{labInLen=ip.getTotalLength();labOutLen=op.getTotalLength();}catch(e){}}
- if(labInLen){
-  labInDots.forEach(function(d){d.s=(d.s+dt*0.5*Math.min(1,labQin/2.5+0.05))%1;var pt=ip.getPointAtLength(d.s*labInLen);d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);d.el.setAttribute('opacity',labQin>0.02?'1':'0');});
-  var qt=labQout+labQspill;
-  labOutDots.forEach(function(d){d.s=(d.s+dt*0.35*Math.min(1,qt/0.08))%1;var pt=op.getPointAtLength(d.s*labOutLen);d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);d.el.setAttribute('opacity',qt>0.002?'1':'0');});
- }
+ var sph=$('labSpillHl'); sph.setAttribute('opacity',labQspill>0.004?'.55':'0'); sph.style.strokeDashoffset=String(labFlowOff*0.7);
+ /* inflow: one tapered sheet whose opacity follows the inflow rate, with
+    flow highlights running inside it and ripples where it lands */
+ var inFrac=Math.min(1,labQin/2.5), qt=labQout+labQspill, oFrac=Math.min(1,qt/0.08);
+ labFlowOff-=dt*95*inFrac; labOutOff-=dt*42*oFrac;
+ $('labInSheet').setAttribute('opacity',(inFrac*0.95).toFixed(2));
+ ['labInFlow1','labInFlow2'].forEach(function(id){var e=$(id);e.style.strokeDashoffset=String(labFlowOff);e.setAttribute('opacity',(inFrac*0.65).toFixed(2));});
+ var ripY=Math.max(y,118)+1;
+ $('labRip1').setAttribute('cy',ripY.toFixed(1)); $('labRip2').setAttribute('cy',ripY.toFixed(1));
+ var u1=(labAnimT*0.5)%1,u2=(labAnimT*0.5+0.5)%1;
+ labRip($('labRip1'),u1,0.85*inFrac); labRip($('labRip2'),u2,0.85*inFrac);
+ var pl=$('labPlume'); pl.setAttribute('cy',(ripY+2).toFixed(1)); pl.setAttribute('rx',(7+11*inFrac+1.6*Math.sin(labAnimT*3)).toFixed(1)); pl.setAttribute('opacity',(inFrac*0.5).toFixed(2));
+ /* outflow: continuous fill inside the outlet pipe + moving highlight */
+ $('labOutFlow').setAttribute('opacity',qt>0.002?(0.3+0.7*oFrac).toFixed(2):'0');
+ var oh=$('labOutFlowHl'); oh.style.strokeDashoffset=String(labOutOff); oh.setAttribute('opacity',qt>0.002?'0.55':'0');
 }
 function labStep(dtMin){
  var remain=dtMin;
@@ -1338,10 +1282,20 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  /* rain drops */
  var rainG=el('rcRain'),drops=[];
  for(var i=0;i<36;i++){var ln=document.createElementNS(NS,'line');ln.setAttribute('stroke','var(--blue)');ln.setAttribute('stroke-width','1.6');ln.setAttribute('opacity','.5');rainG.appendChild(ln);drops.push({el:ln,x:Math.random()*870+5,y:Math.random()*170-16,f:.75+Math.random()*.5});}
- /* pipe + outlet particles */
- function makeDots(gid,n,r){var g=el(gid),arr=[];for(var j=0;j<n;j++){var c=document.createElementNS(NS,'circle');c.setAttribute('r',r);c.setAttribute('fill','var(--sky)');c.setAttribute('stroke','var(--blue)');c.setAttribute('stroke-width','.6');c.setAttribute('opacity','0');g.appendChild(c);arr.push({el:c,s:j/n});}return arr}
- var pipeDots=makeDots('rcPipeDots',14,3),outDots=makeDots('rcOutDots',6,2.4);
- var pipePath=el('rcPipePath'),outPath=el('rcOutletPath'),pipeLen=0,outLen=0;
+ /* Continuous water rendering: filled pipe flow + moving highlights,
+    tapered sheets, ripples and wavy surfaces — no particle dots. */
+ var pipeOff=0,rcOutOff=0,rcAnimT=0;
+ function rcPondD(topY,t){
+  var d='',x;
+  for(x=540;x<=768;x+=24){var yy=topY+1.5*Math.sin(x*0.07+t*2.6)+0.7*Math.sin(x*0.03-t*1.5);d+=(x===540?'M':'L')+x+' '+yy.toFixed(1)+' ';}
+  return d+'L768 346 L540 346 Z';
+ }
+ function rcCreekD(topY,t){
+  var d='',x;
+  for(x=818;x<=882;x+=12){var yy=topY+1.1*Math.sin(x*0.11+t*3);d+=(x===818?'M':'L')+x+' '+yy.toFixed(1)+' ';}
+  return d+'L882 322 L818 322 Z';
+ }
+ function rcRip(elm,u,op){elm.setAttribute('rx',(3+u*15).toFixed(1));elm.setAttribute('ry',(1+u*3.6).toFixed(1));elm.setAttribute('opacity',((1-u)*op).toFixed(2));}
  function sliderLabels(){
   el('rcIntVal').textContent=intS.value+' mm/h';
   el('rcImpVal').textContent=impS.value+'%';
@@ -1408,39 +1362,37 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
    if(!red&&running){d.y+=(130+inten*1.1)*d.f*dt;if(d.y>168){d.y=-16;d.x=Math.random()*870+5;}}
    d.el.setAttribute('x1',d.x);d.el.setAttribute('y1',d.y);d.el.setAttribute('x2',d.x-3);d.el.setAttribute('y2',d.y+13);
   });
-  /* overland flow dashes */
-  overOff-=Qin*dt*26; el('rcOverland').style.strokeDashoffset=String(overOff);
-  el('rcOverland').setAttribute('opacity',Qin>0.02?'.8':'0');
+  /* overland sheet flow: one solid sheet line, highlight moving inside it */
+  overOff-=Qin*dt*30; var ovh=el('rcOverlandHl'); ovh.style.strokeDashoffset=String(overOff); ovh.setAttribute('opacity',Qin>0.02?'0.55':'0');
+  el('rcOverland').setAttribute('opacity',Qin>0.02?'.85':'0');
   /* surcharge ponding at the grates */
   var rx=street>1?Math.min(48,10+street*0.06):0;
   el('rcSurch1').setAttribute('rx',rx); el('rcSurch2').setAttribute('rx',rx*0.9);
-  /* pipe particles */
-  if(!pipeLen){try{pipeLen=pipePath.getTotalLength();outLen=outPath.getTotalLength();}catch(e){}}
-  if(pipeLen){
-   pipeDots.forEach(function(p){
-    if(!red)p.s=(p.s+dt*0.22*(pipeFlow/QCAP))%1;
-    var pt=pipePath.getPointAtLength(p.s*pipeLen);
-    p.el.setAttribute('cx',pt.x);p.el.setAttribute('cy',pt.y);
-    p.el.setAttribute('opacity',pipeFlow>0.02?'1':'0');
-   });
-   outDots.forEach(function(p){
-    if(!red)p.s=(p.s+dt*0.3*Math.min(1,Qcreek/0.1+0.15))%1;
-    var pt=outPath.getPointAtLength(p.s*outLen);
-    p.el.setAttribute('cx',pt.x);p.el.setAttribute('cy',pt.y);
-    p.el.setAttribute('opacity',Qcreek>0.004?'1':'0');
-   });
-  }
-  /* pond level */
+  /* pipe + outlet: continuous water fill inside the pipe, highlight moving through it */
+  var edt=red?0:dt; rcAnimT+=edt;
+  pipeOff-=edt*80*(pipeFlow/QCAP); rcOutOff-=edt*60*Math.min(1,Qcreek/0.1+0.1);
+  var pf=el('rcPipeFlow'); pf.setAttribute('opacity',pipeFlow>0.02?'0.95':'0'); pf.setAttribute('stroke-width',(2+4.5*(pipeFlow/QCAP)).toFixed(1));
+  var ph=el('rcPipeFlowHl'); ph.style.strokeDashoffset=String(pipeOff); ph.setAttribute('opacity',pipeFlow>0.02?'0.5':'0');
+  var ofl=el('rcOutFlow'); ofl.setAttribute('opacity',Qcreek>0.004?'0.95':'0');
+  var oh2=el('rcOutFlowHl'); oh2.style.strokeDashoffset=String(rcOutOff); oh2.setAttribute('opacity',Qcreek>0.004?'0.5':'0');
+  /* pond level — sine-wave surface, not a flat rectangle */
   var f=Math.min(1.03,V/VCAP);
-  el('rcPondWater').setAttribute('y',(293-75*f).toFixed(1));
-  el('rcPondWater').setAttribute('height',(75*f).toFixed(1));
+  var topY=293-75*f;
+  el('rcPondWater').setAttribute('d',rcPondD(topY,rcAnimT));
   el('rcDepthLabel').textContent='Pond: '+(1.5+V/PAREA).toFixed(2)+' m deep · '+fmt(V)+' m³ stored';
-  /* spillway */
-  spillOff-=dt*30; var sp=el('rcSpill');
-  sp.setAttribute('opacity',Qspill>0.005?'.9':'0'); sp.style.strokeDashoffset=String(spillOff);
+  /* spreading plume + expanding ripples where the pipe discharges into the pond */
+  var pFrac=Math.min(1,pipeFlow/QCAP);
+  var pl=el('rcPlume'); pl.setAttribute('cy',(topY+4).toFixed(1)); pl.setAttribute('rx',(8+13*pFrac+1.6*Math.sin(rcAnimT*3)).toFixed(1)); pl.setAttribute('opacity',(pFrac*0.5).toFixed(2));
+  el('rcRip1').setAttribute('cy',(topY+1).toFixed(1)); el('rcRip2').setAttribute('cy',(topY+1).toFixed(1));
+  var ru1=(rcAnimT*0.5)%1,ru2=(rcAnimT*0.5+0.5)%1;
+  rcRip(el('rcRip1'),ru1,0.85*pFrac); rcRip(el('rcRip2'),ru2,0.85*pFrac);
+  /* spillway: continuous sheet over the bank, highlight moving inside it */
+  spillOff-=dt*34; var sp=el('rcSpill');
+  sp.setAttribute('opacity',Qspill>0.005?'.9':'0');
+  var sph=el('rcSpillHl'); sph.style.strokeDashoffset=String(spillOff); sph.setAttribute('opacity',Qspill>0.005?'0.55':'0');
   /* creek */
   var ch=3+27*Math.min(1,Qcreek/2.2);
-  var cw=el('rcCreekWater'); cw.setAttribute('y',(316-ch).toFixed(1)); cw.setAttribute('height',ch.toFixed(1));
+  var cw=el('rcCreekWater'); cw.setAttribute('d',rcCreekD(316-ch,rcAnimT));
   creekOff-=Qcreek*dt*46;
   [el('rcCreekFlow1'),el('rcCreekFlow2')].forEach(function(l){l.style.strokeDashoffset=String(creekOff);l.setAttribute('opacity',Qcreek>0.01?'.85':'0');});
  }
@@ -1481,12 +1433,17 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  function el(id){return document.getElementById(id)}
  var svg=el('pinSvg'); if(!svg)return;
  var water=el('pinWaterRect'),inCurve=el('pinInCurve'),outCurve=el('pinOutCurve');
- var inPath=el('pinInPath'),outPath=el('pinOutPath');
  var CAPS=['Empty pond, pre-storm. Permanent pool sits low.','Storm hits: inflow peaks, pond fills, orifice throttles the outflow.','After: pond drains down over 24–48 hrs, ready for the next storm.'];
- function makeDots(gid,n,r){var g=el(gid),arr=[];for(var j=0;j<n;j++){var c=document.createElementNS(NS,'circle');c.setAttribute('r',r);c.setAttribute('fill','var(--sky)');c.setAttribute('stroke','var(--blue)');c.setAttribute('stroke-width','.6');g.appendChild(c);arr.push({el:c,s:j/n});}return arr}
- var inDots=makeDots('pinInDots',6,3),outDots=makeDots('pinOutDots',4,2.2);
- var inLen=0,outLen=0,inCurveLen=0,outCurveLen=0;
- function measure(){try{inLen=inPath.getTotalLength();outLen=outPath.getTotalLength();inCurveLen=inCurve.getTotalLength();outCurveLen=outCurve.getTotalLength();}catch(e){}}
+ /* Continuous water rendering: tapered gradient inflow sheet, filled
+    outflow, ripples at the landing point, sine-wave pond surface. */
+ var inCurveLen=0,outCurveLen=0,pinT=0,pinFlowOff=0,pinOutOff=0;
+ function measure(){try{inCurveLen=inCurve.getTotalLength();outCurveLen=outCurve.getTotalLength();}catch(e){}}
+ function waterD(L,t){
+  var yb=220-200*L,d='',x;
+  for(x=16;x<=384;x+=24){var y=yb+1.7*Math.sin(x*0.055+t*2.3)+0.8*Math.sin(x*0.021-t*1.4);d+=(x===16?'M':'L')+x+' '+y.toFixed(1)+' ';}
+  return d+'L384 242 L16 242 Z';
+ }
+ function rip(elm,u,op){elm.setAttribute('rx',(3+u*19).toFixed(1));elm.setAttribute('ry',(1.2+u*4.5).toFixed(1));elm.setAttribute('opacity',((1-u)*op).toFixed(2));}
  function ss(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
  function level(p){ /* pond level as a fraction of basin depth — continuous everywhere */
   if(p<0.38)return 0.35+0.47*ss(p/0.38);
@@ -1497,8 +1454,8 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  function inRate(p){ if(p<0.42)return Math.sin(Math.PI*Math.min(1,p/0.42)); if(p<0.50)return 0.25; return 0; }
  function render(p,dt){
   var L=level(p);
-  water.setAttribute('y',(220-200*L).toFixed(1));
-  water.setAttribute('height',(200*L).toFixed(1));
+  pinT+=dt;
+  water.setAttribute('d',waterD(L,pinT));
   if(inCurveLen){
    inCurve.style.strokeDasharray=inCurveLen;
    inCurve.style.strokeDashoffset=(inCurveLen*(1-ss(p/0.50))).toFixed(1);
@@ -1506,25 +1463,29 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
    outCurve.style.strokeDashoffset=(outCurveLen*(1-ss(p/0.96))).toFixed(1);
   }
   var ri=inRate(p);
-  inDots.forEach(function(d){
-   d.s=(d.s+dt*0.55*ri)%1;
-   if(inLen){var pt=inPath.getPointAtLength(d.s*inLen);d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);}
-   d.el.setAttribute('opacity',ri>0.03?'1':'0');
-  });
+  /* inflow sheet: one continuous tapered stream, opacity follows the rate */
+  el('pinInSheet').setAttribute('opacity',(ri*0.95).toFixed(2));
+  pinFlowOff-=dt*95*ri;
+  ['pinInFlow1','pinInFlow2'].forEach(function(id){var e=el(id);e.style.strokeDashoffset=String(pinFlowOff);e.setAttribute('opacity',(ri*0.65).toFixed(2));});
+  /* plume + ripples where the sheet lands on the pond surface */
+  var surfY=220-200*L;
+  el('pinRip1').setAttribute('cy',(surfY+1).toFixed(1)); el('pinRip2').setAttribute('cy',(surfY+1).toFixed(1));
+  var u1=(pinT*0.5)%1,u2=(pinT*0.5+0.5)%1;
+  rip(el('pinRip1'),u1,0.85*ri); rip(el('pinRip2'),u2,0.85*ri);
+  var pl=el('pinPlume'); pl.setAttribute('cy',(surfY+3).toFixed(1)); pl.setAttribute('rx',(8+11*ri+1.6*Math.sin(pinT*3)).toFixed(1)); pl.setAttribute('opacity',(ri*0.5).toFixed(2));
+  /* outflow: continuous fill in the outlet pipe + moving highlight */
   var ro=L>0.37?1:0.35;
-  outDots.forEach(function(d){
-   d.s=(d.s+dt*0.16*ro)%1;
-   if(outLen){var pt=outPath.getPointAtLength(d.s*outLen);d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);}
-   d.el.setAttribute('opacity','1');
-  });
+  pinOutOff-=dt*38*ro;
+  el('pinOutFlow').setAttribute('opacity',(0.35+0.6*ro).toFixed(2));
+  var poh=el('pinOutFlowHl'); poh.style.strokeDashoffset=String(pinOutOff); poh.setAttribute('opacity','0.5');
   var step=p<0.15?1:(p<0.55?2:3);
   if(step!==render._step){render._step=step;el('pinLabel').textContent='Step '+step+' / 3';el('pinCaption').textContent=CAPS[step-1];}
  }
  if((typeof isReduced==='function'&&isReduced())){
   measure();
-  water.setAttribute('y',(220-200*0.44).toFixed(1)); water.setAttribute('height',(200*0.44).toFixed(1));
-  inDots.forEach(function(d){d.el.setAttribute('opacity','0')});
-  outDots.forEach(function(d){d.el.setAttribute('opacity','0')});
+  water.setAttribute('d',waterD(0.44,0));
+  el('pinInSheet').setAttribute('opacity','0');
+  el('pinOutFlow').setAttribute('opacity','.55');
   el('pinLabel').textContent='Step 3 / 3'; el('pinCaption').textContent=CAPS[2];
   return;
  }
