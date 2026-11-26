@@ -233,11 +233,6 @@ select.mn-sel,input.mn-num{width:100%;min-height:44px;border:1px solid var(--lin
 /* Plan drawings on the What I do cards — drafting-style figures, like the live site */
 .planfig{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin:14px 0 4px}
 .planfig text{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-/* Servicing plan structure tables — Ottawa C102-B pattern: data in tables, plan stays clean */
-.struct-tables{display:grid;grid-template-columns:1fr;gap:16px;margin-top:14px}
-table.struct{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
-table.struct th,table.struct td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
-table.struct th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bg);font-weight:700}
 /* Back to top — the very bottom of the page */
 .to-top-row{padding:6px 0 56px;text-align:center}
 .to-top-row .pill{min-height:48px;padding:12px 26px;font-size:15px}
@@ -473,7 +468,7 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <div class="reveal"><div class="label">01 — What I do</div><h2>Grading. Servicing. Stormwater.</h2><p class="sub">Three parts of the same site design. Stormwater management, including the modelling behind it, is where I am strongest.</p></div>
 <div class="grid3">
 <article class="card reveal"><div class="label">01</div><h3>Grading</h3><p>Site grading for residential, industrial and commercial developments — including Civil 3D alignment, corridor and earthwork work.</p>
-<svg class="planfig" viewBox="0 0 300 232" role="img" aria-label="Sample lot grading plan, split drainage, labelled sample and not for construction: finished floor elevation 100.57 sits 0.15 metres above the grade of 100.42 at the house. The front yard falls from 100.42 at the wall through 100.27 to 100.15 at the property line, then across the boulevard and sidewalk to the gutter at 99.95, with the catchbasin grate at 99.90 as the low point. The rear yard falls to a rear swale that runs 16 metres at 1.5 percent from 100.29 down to 100.05, then down a side swale at 2.0 percent to 99.94. The driveway falls at 4.0 percent. Spot elevations carry suffixes: top of curb, bottom of curb, sidewalk and grate, and one existing elevation marked EX.">
+<svg class="planfig" viewBox="0 0 300 232" role="img" aria-label="Sample lot grading plan, split drainage, labelled sample and not for construction. Only the key elevations are labelled: finished floor elevation 100.57 sits 0.15 metres above the grade of 100.42 at the front wall, the high point. The rear swale runs 16 metres at 1.5 percent from 100.29 down to 100.05, then down a side swale at 2.0 percent to 99.94. At the driveway, the top of curb is 100.10 and the bottom of curb is 99.95, and the catchbasin grate at 99.90 is the low point. One slope label per run: the front yard falls at 2.0 percent over its lower 6 metres, the rear yard falls from the house to the rear swale at 5.0 percent over 3 metres, and the driveway falls at 4.0 percent. Drainage arrows show the rest.">
 <rect x="30" y="18" width="192" height="122" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="7 4" opacity=".6"/>
 <line x1="36" y1="25" x2="212" y2="25" class="sb" stroke-width="1.6"/>
 <line x1="215" y1="25" x2="215" y2="134" class="sb" stroke-width="1.6"/>
@@ -502,38 +497,25 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <line x1="152" y1="25" x2="183" y2="25" class="sb" stroke-width="1.6"/><path d="M190 25 l-7 -4 v8 Z" class="fb"/>
 <line x1="215" y1="50" x2="215" y2="73" class="sb" stroke-width="1.6"/><path d="M215 80 l-4.5 -7 h9 Z" class="fb"/>
 <line x1="215" y1="94" x2="215" y2="117" class="sb" stroke-width="1.6"/><path d="M215 124 l-4.5 -7 h9 Z" class="fb"/>
-<text x="157" y="109" font-size="8" font-weight="700" class="fb">3.0m @ 5.0%</text>
 <text x="157" y="137" font-size="8" font-weight="700" class="fb">6.0m @ 2.0%</text>
 <text x="136" y="47" font-size="8" font-weight="700" class="fb">3.0m @ 5.0%</text>
-<text x="136" y="33" font-size="8" font-weight="700" class="fb">5.0m @ 2.0%</text>
 <text x="130" y="11" font-size="8" font-weight="700" class="fb" text-anchor="middle">REAR SWALE 16.0m @ 1.5%</text>
 <text transform="rotate(-90 207 84)" x="207" y="84" font-size="8" font-weight="700" class="fb" text-anchor="middle">SIDE SWALE @ 2.0%</text>
 <text transform="rotate(-90 81 131)" x="81" y="131" font-size="8" font-weight="700" class="fb" text-anchor="middle">DRIVEWAY @ 4.0%</text>
 <text x="40" y="20" font-size="8.5" font-weight="700" class="fb">100.29</text>
-<text x="130" y="20" font-size="8.5" font-weight="700" class="fb" text-anchor="middle">100.17</text>
 <text x="206" y="20" font-size="8.5" font-weight="700" class="fb" text-anchor="end">100.05</text>
-<text x="124" y="38" font-size="8.5" font-weight="700" class="fb" text-anchor="end">100.27</text>
-<text x="78" y="50" font-size="8.5" font-weight="700" class="fb" text-anchor="end">100.42</text>
-<text x="78" y="102" font-size="8.5" font-weight="700" class="fb" text-anchor="end">100.42</text>
-<text x="143" y="124" font-size="8.5" font-weight="700" class="fb" text-anchor="end">100.27</text>
-<text x="143" y="148" font-size="8.5" font-weight="700" class="fb" text-anchor="end">100.15</text>
-<text x="36" y="136" font-size="8.5" font-weight="700" class="fb">100.15</text>
+<text x="72" y="102" font-size="8.5" font-weight="700" class="fb" text-anchor="end">100.42</text>
 <text x="207" y="148" font-size="8.5" font-weight="700" class="fb" text-anchor="end">99.94</text>
-<text x="57" y="148" font-size="8" font-weight="700" class="fb" text-anchor="middle">100.17 (SW)</text>
-<text x="36" y="178" font-size="8" font-weight="700" class="fb">100.10 (TC)</text>
-<text x="140" y="178" font-size="8" font-weight="700" class="fb" text-anchor="middle">99.95 (BC)</text>
-<text x="120" y="102" font-size="8.5" font-weight="700" class="fb">100.35</text>
-<text x="120" y="133" font-size="8.5" font-weight="700" class="fb">100.13</text>
-<g stroke="currentColor" stroke-width="1.2" opacity=".5"><path d="M252 53 v10 M247 58 h10"/></g>
-<text x="252" y="70" font-size="8.5" font-weight="700" fill="currentColor" text-anchor="middle" opacity=".55">100.61 (EX)</text>
+<text x="96" y="178" font-size="8" font-weight="700" class="fb" text-anchor="middle">100.10 (TC)</text>
+<text x="150" y="178" font-size="8" font-weight="700" class="fb" text-anchor="middle">99.95 (BC)</text>
 <g><circle cx="272" cy="30" r="11" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M272 40 L272 22 M272 22 L267 30 M272 22 L277 30" stroke="currentColor" stroke-width="1.4" fill="none"/><text x="272" y="54" font-size="8.5" font-weight="700" fill="currentColor" text-anchor="middle">N</text></g>
 <line x1="0" y1="210" x2="300" y2="210" stroke="currentColor" stroke-width="1" opacity=".4"/>
 <text x="4" y="224" font-size="7.5" font-weight="700" fill="currentColor">SAMPLE GRADING PLAN</text>
 <text x="296" y="224" font-size="7.5" fill="currentColor" text-anchor="end" opacity=".7">SCALE 1:200 · SAMPLE — NOT FOR CONSTRUCTION</text>
 </svg>
-<p class="note" style="margin-top:10px">Sample lot grading plan — split drainage. The house is the high point: the front yard falls to the street, the rear yard to a rear swale, and every slope shown is exactly the drop between the two elevations it connects. Illustrative only.</p></article>
+<p class="note" style="margin-top:10px">Sample lot grading plan — split drainage. The house is the high point: the front yard falls to the street, the rear yard to a rear swale. Only the key elevations are labelled — the drainage arrows show the rest. Illustrative only.</p></article>
 <article class="card reveal" data-delay="1"><div class="label">02</div><h3>Servicing</h3><p>Storm and sanitary servicing design, from gravity sewers on individual sites to municipal water and wastewater infrastructure.</p>
-<svg class="planfig" viewBox="0 0 340 218" role="img" aria-label="Sample servicing plan, labelled sample and not for construction: a sanitary main runs in a rear-lot easement from manhole SAMH1 through SAMH2 to an existing manhole, inverts stepping down from 98.90 to 97.67 at 2.00 percent, and the house sanitary service connects to SAMH1. In the street, a 150 millimetre PVC DR18 watermain is shown as a pressure pipe with two valves and a hydrant and no inverts, and the house water service connects to it. A storm main runs from STMH1 through STMH2 to an existing manhole, inverts stepping down from 98.50 to 97.87 at 1.00 percent, and road catchbasin CB1 connects by a lead into STMH2. Every pipe connects structure to structure, every run carries a downstream flow arrow, and no pipe crosses another. Rim and invert data are in the structure tables below the plan.">
+<svg class="planfig" viewBox="0 0 340 218" role="img" aria-label="Sample servicing plan, labelled sample and not for construction: a sanitary main runs in a rear-lot easement from manhole SAMH1 through SAMH2 to an existing manhole, inverts stepping down from 98.90 to 97.67 at 2.00 percent, and the house sanitary service connects to SAMH1. In the street, a 150 millimetre PVC DR18 watermain is shown as a pressure pipe with two valves and a hydrant and no inverts, and the house water service connects to it. A storm main runs from STMH1 through STMH2 to an existing manhole, inverts stepping down from 98.50 to 97.87 at 1.00 percent, and road catchbasin CB1 connects by a lead into STMH2. Every pipe connects structure to structure, every run carries a downstream flow arrow, and no pipe crosses another. Inverts are labelled only at the start and end of each main: the sanitary falls from 98.90 to ±97.67, the storm from 98.50 to ±97.87.">
 <rect x="0" y="8" width="340" height="28" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4" opacity=".45"/>
 <rect x="55" y="48" width="70" height="36" fill="none" stroke="currentColor" stroke-width="1.4"/>
 <text x="90" y="69" font-size="8.5" font-weight="700" fill="currentColor" text-anchor="middle" opacity=".7">HOUSE</text>
@@ -547,6 +529,8 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <text x="30" y="44" font-size="7.5" font-weight="700" class="fp" text-anchor="end">SAMH1</text>
 <text x="177" y="16" font-size="7.5" font-weight="700" class="fp" text-anchor="end">SAMH2</text>
 <text x="312" y="44" font-size="7.5" font-weight="700" class="fp" text-anchor="middle">EX SAMH</text>
+<text x="68" y="17" font-size="7.5" font-weight="700" class="fp">INV 98.90</text>
+<text x="306" y="56" font-size="7.5" font-weight="700" class="fp" text-anchor="end">INV ±97.67</text>
 <line x1="0" y1="118" x2="340" y2="118" stroke="currentColor" stroke-width="1.1" stroke-dasharray="7 4" opacity=".55"/>
 <text x="336" y="114" font-size="7" fill="currentColor" text-anchor="end" opacity=".7">PROPERTY LINE</text>
 <text x="8" y="147" font-size="8.5" fill="currentColor" opacity=".7">STREET</text>
@@ -568,6 +552,8 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <text x="62" y="144" font-size="7.5" font-weight="700" class="fb" text-anchor="end">STMH1</text>
 <text x="182" y="169" font-size="7.5" font-weight="700" class="fb" text-anchor="end">STMH2</text>
 <text x="336" y="169" font-size="7.5" font-weight="700" class="fb" text-anchor="end">EX STMH</text>
+<text x="75" y="170" font-size="7.5" font-weight="700" class="fb" text-anchor="middle">INV 98.50</text>
+<text x="336" y="190" font-size="7.5" font-weight="700" class="fb" text-anchor="end">INV ±97.87</text>
 <line x1="195" y1="168" x2="195" y2="159" class="sb" stroke-width="1.8"/><path d="M195 158 l-3.5 6 h7 Z" class="fb"/>
 <g><rect x="187" y="168" width="16" height="12" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.6"/><line x1="192" y1="168" x2="192" y2="180" stroke="var(--blue)" stroke-width="1"/><line x1="197" y1="168" x2="197" y2="180" stroke="var(--blue)" stroke-width="1"/></g>
 <text x="195" y="190" font-size="7.5" font-weight="700" class="fb" text-anchor="middle">CB1</text>
@@ -577,21 +563,6 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <text x="4" y="210" font-size="7.5" font-weight="700" fill="currentColor">SAMPLE SERVICING PLAN</text>
 <text x="336" y="210" font-size="7.5" fill="currentColor" text-anchor="end" opacity=".7">SCALE 1:250 · SAMPLE — NOT FOR CONSTRUCTION</text>
 </svg>
-<div class="struct-tables">
-<div><p class="mono label" style="margin:0 0 6px">STM structure table</p>
-<table class="struct"><thead><tr><th>Name</th><th>Rim</th><th>Inv in</th><th>Inv out</th><th>Description</th></tr></thead><tbody>
-<tr><td>STMH1</td><td>100.20</td><td>—</td><td>98.50</td><td>1200mmØ MH · OPSD 701.010</td></tr>
-<tr><td>STMH2</td><td>100.10</td><td>98.20</td><td>98.17</td><td>1200mmØ MH · CB1 lead in at 98.25</td></tr>
-<tr><td>CB1</td><td>99.90</td><td>—</td><td>98.35</td><td>Road CB · 200mmØ lead @ 2.00%</td></tr>
-<tr><td>EX STMH</td><td>±100.00</td><td>±97.87</td><td>—</td><td>Existing · confirm in field</td></tr>
-</tbody></table></div>
-<div><p class="mono label" style="margin:0 0 6px">SAN structure table</p>
-<table class="struct"><thead><tr><th>Name</th><th>Rim</th><th>Inv in</th><th>Inv out</th><th>Description</th></tr></thead><tbody>
-<tr><td>SAMH1</td><td>100.42</td><td>99.05</td><td>98.90</td><td>1200mmØ MH · house service in</td></tr>
-<tr><td>SAMH2</td><td>100.30</td><td>98.30</td><td>98.27</td><td>1200mmØ MH · OPSD 701.010</td></tr>
-<tr><td>EX SAMH</td><td>±100.10</td><td>±97.67</td><td>—</td><td>Existing · confirm in field</td></tr>
-</tbody></table></div>
-</div>
 <p class="note" style="margin-top:10px">Existing inverts are marked ± — contractor to confirm prior to construction. The watermain is a pressure pipe: labelled by size and material, with valves and a hydrant — never by invert. The sanitary main runs in a rear-lot easement.</p></article>
 <article class="card reveal" data-delay="2"><div class="label">03</div><h3>SWM design &amp; modelling</h3><p>Pond sizing and the modelling behind it — MIDUSS, HEC-HMS, HEC-RAS and ArcGIS, checked against the creek downstream.</p>
 <svg class="planfig" viewBox="0 0 300 190" role="img" aria-label="Sample modelling workflow diagram: rainfall on a catchment of roofs, lots and streets generates runoff by the Rational Method, the runoff is routed through stormwater pond storage, and a slow orifice-controlled release reaches the creek at the pre-development peak">
