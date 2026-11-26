@@ -447,7 +447,7 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <div class="label fade-item"><span class="dot"></span>Ted Ngui, E.I.T. · Stormwater &amp; water resources · Ontario</div>
 <h1><span class="line"><span class="inner">Hi, I’m Ted.</span></span><span class="line"><span class="inner">I design how</span></span><span class="line"><span class="inner">water moves.</span></span></h1>
 <p class="lede fade-item d1">I design <strong>stormwater, grading and servicing</strong> for land development across Ontario, with a background in water resources — and I take sites from concept through municipal and Conservation Authority approval.</p>
-<div class="cta-row fade-item d2"><button type="button" class="btn" data-goto="lab">Open the interactive models →</button><a class="textlink" href="#duffins">Duffins Creek flood study ↓</a></div>
+<div class="cta-row fade-item d2"><a class="textlink" href="#duffins">Duffins Creek flood study ↓</a></div>
 </div>
 </div></div>
 
@@ -1900,13 +1900,35 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  if(!vm||!vl)return;
  var MAIN_TITLE='Ted Ngui \u2014 I design how water moves';
  function isReduced(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('force-reduced')}
+ /* A view switch must land at the top of the incoming page. The old reset —
+    window.scrollTo({top:0,behavior:'auto'}) — silently failed: 'auto' defers
+    to the stylesheet's scroll-behavior:smooth, so the "reset" became an
+    animated glide that the view swap (and ScrollTrigger.refresh) interrupted,
+    leaving the models page at the main page's scroll position. Force a truly
+    instant jump instead, and re-assert it after layout and after the
+    ScrollTrigger refresh so nothing can carry the old position back. */
+ if(window.history&&'scrollRestoration' in history)history.scrollRestoration='manual';
+ function scrollTopNow(){
+  var root=document.documentElement,prev=root.style.scrollBehavior;
+  root.style.scrollBehavior='auto';
+  window.scrollTo(0,0);
+  try{window.scrollTo({top:0,left:0,behavior:'instant'});}catch(err){window.scrollTo(0,0);}
+  root.scrollTop=0; if(document.body)document.body.scrollTop=0;
+  root.style.scrollBehavior=prev;
+ }
+ function scrollTopSettled(){
+  scrollTopNow();
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){scrollTopNow();requestAnimationFrame(scrollTopNow);});
+  setTimeout(function(){if(window.ScrollTrigger)ScrollTrigger.refresh();scrollTopNow();},80);
+ }
  function show(which){
   var lab=(which==='lab');
+  var ae=document.activeElement;
+  if(ae&&ae.blur&&(lab?vm:vl).contains(ae))ae.blur();
   vl.hidden=!lab; vm.hidden=lab;
   document.title=lab?'Interactive stormwater models \u2014 Ted Ngui':MAIN_TITLE;
   if(window.history&&history.replaceState)history.replaceState(null,'',lab?'#models':'#top');
-  window.scrollTo({top:0,behavior:'auto'});
-  if(window.ScrollTrigger)setTimeout(function(){ScrollTrigger.refresh()},60);
+  scrollTopSettled();
  }
  document.querySelectorAll('[data-goto]').forEach(function(b){
   b.addEventListener('click',function(){show(b.getAttribute('data-goto'))});
@@ -1926,11 +1948,12 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
    var y=Math.max(0,el.getBoundingClientRect().top+window.scrollY-((header?header.offsetHeight:0)+14));
    window.scrollTo({top:y,behavior:isReduced()?'auto':'smooth'});
    if(window.history&&history.replaceState)history.replaceState(null,'','#'+id);
+   if(window.ScrollTrigger)setTimeout(function(){ScrollTrigger.refresh()},80);
   }
  },true);
  var ttl=document.getElementById('toTopLab');
  if(ttl)ttl.addEventListener('click',function(){window.scrollTo({top:0,behavior:isReduced()?'auto':'smooth'});});
- if(location.hash==='#models')show('lab');
+ if(location.hash==='#models'){show('lab');window.addEventListener('load',scrollTopNow);}
 })();
 </script>
 </body>
