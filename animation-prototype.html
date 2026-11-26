@@ -895,11 +895,11 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <button type="button" class="pill" id="rcIdfToggle" aria-expanded="false" aria-controls="rcIdfPanel" style="margin-top:10px">Show IDF parameters</button>
 <div id="rcIdfPanel" hidden style="margin-top:10px"></div>
 <label for="rcInt" style="margin-top:16px">Rainfall intensity — <span id="rcIntVal">120 mm/h</span></label>
-<input type="range" id="rcInt" min="20" max="200" step="5" value="120" aria-label="Rainfall intensity in millimetres per hour">
+<input type="range" id="rcInt" min="20" max="200" step="1" value="120" aria-label="Rainfall intensity in millimetres per hour">
 <label for="rcImp" style="margin-top:10px">Impervious cover — <span id="rcImpVal">75%</span></label>
 <input type="range" id="rcImp" min="20" max="95" step="1" value="75" aria-label="Impervious cover percentage">
 <label for="rcDur" style="margin-top:10px">Storm duration — <span id="rcDurVal">60 min</span></label>
-<input type="range" id="rcDur" min="15" max="120" step="15" value="60" aria-label="Storm duration in minutes">
+<input type="range" id="rcDur" min="15" max="120" step="5" value="60" aria-label="Storm duration in minutes">
 <div class="readout"><span class="chip" id="rcPeakEst">Peak inflow (Rational Method): 2.49 m³/s</span><span class="chip" id="rcClock">Storm clock: 0 min</span><span class="chip" id="rcPhase">Ready</span></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
 <button class="btn" id="rcRun" type="button">Run storm</button>
@@ -985,7 +985,7 @@ html.force-reduced *,html.force-reduced *:before,html.force-reduced *:after{anim
 <div class="reveal" style="margin-top:56px"><div class="label">Tool 02 · Pipe-flow calculator</div><h3 style="font-size:26px;letter-spacing:-.03em;margin:10px 0 8px">Pipe flow and velocity calculator</h3><p class="sub" style="font-size:16.5px">Storm and sanitary sewers. Full-flow capacity and velocity of a circular pipe from Manning’s equation, plus the depth and velocity at your design flow, checked against the velocity and depth limits you set.</p></div>
 <div class="lab reveal" style="margin-top:44px">
 <p style="margin:0;color:var(--muted);font-size:16px">Manning’s equation in SI units: <span class="mono" style="color:var(--ink);font-size:14.5px">Q = (1/n) · A · R<sup>2/3</sup> · S<sup>1/2</sup></span>. The web version solves depth exactly; an Excel version runs the same checks with a pipe schedule tab for up to 30 runs and a partial-flow table — formulas only, no macros. Free under a Creative Commons Attribution 4.0 licence.</p>
-<div class="contactrow"><a class="btn" href="https://tedn0405.github.io/tools.html" target="_blank" rel="noopener">Open the tool ↗</a><a class="textlink" href="https://tedn0405.github.io/tools.html" target="_blank" rel="noopener" style="align-self:center">Get the Excel version ↗</a></div>
+<div class="contactrow"><a class="btn" href="https://tedn0405.github.io/tools.html" target="_blank" rel="noopener">Open the tool ↗</a><a class="textlink" href="https://tedn0405.github.io/downloads/pipe-flow-calculator.xlsx" target="_blank" rel="noopener" style="align-self:center">Get the Excel version ↗</a></div>
 <p class="note" style="margin-top:18px">For checking and preliminary design. Confirm every input and limit against the governing municipal standard — the tool does not replace engineering judgement or a design sealed by a licensed Professional Engineer.</p>
 <p class="sources">Method source: Manning’s equation as applied in the Ontario Ministry of the Environment, <a href="https://www.ontario.ca/document/stormwater-management-planning-and-design-manual-0" target="_blank" rel="noopener">Stormwater Management Planning and Design Manual (March 2003)</a>.</p>
 </div>
@@ -1522,7 +1522,7 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  }
  function reset(){
   running=false;ended=false;tMin=0;V=0;series=[];peakIn=0;peakOut=0;lastRec=-1;
-  Qin=0;pipeFlow=0;majorFlow=0;majorVis=0;curI=designPeakI();Qout=0;Qspill=0;Qcreek=0;surcharging=false;
+  Qin=0;pipeFlow=0;majorFlow=0;majorVis=0;curI=hyeto?hyetoI(0):designPeakI();Qout=0;Qspill=0;Qcreek=0;surcharging=false;
   el('rcRun').textContent='Run storm';
   drawChart();updateReadouts();updateScene(0);
  }
@@ -1532,6 +1532,7 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
   while(remain>0.0001){
    var h=Math.min(0.2,remain); remain-=h;
    if(hyeto){curI=hyetoI(tMin);Qin=C()*curI*A_HA/360;}
+   else if(mode==='idf'&&typeS.value==='constant'){curI=(tMin<D)?+intS.value:0;Qin=C()*curI*A_HA/360;}
    else{var sh=shape(tMin,D);Qin=qp*sh;curI=(+intS.value)*sh;}
    /* dual drainage: the pipe (minor system) takes what it can; the excess
       is the major system and runs overland — both arrive at the pond */
@@ -1559,7 +1560,7 @@ document.getElementById('mapReplay').addEventListener('click',function(){mapWrap
  }
  function updateReadouts(){
   var D=+durS.value;
-  if(!running&&tMin===0)curI=designPeakI(); /* at rest the readout must match the current picker/slider, not the last storm run */
+  if(!running&&tMin===0)curI=hyeto?hyetoI(tMin):designPeakI(); /* at rest show the hyetograph intensity at the current time (t=0), not the storm peak */
   el('rcClock').textContent='Storm clock: '+fmt(tMin)+' min';
   el('rcPhase').textContent=ended?'Storm passed':(!running&&tMin===0?'Ready':(tMin<D?'Rain falling':(tMin<D+20?'Rain stopped — runoff receding':'Pond draining through the orifice')));
   el('rcS1').textContent=stormName()+' · intensity now '+Math.round(curI)+' mm/h — the hyetograph value at this point on the storm clock (the slider sets the design intensity; the hyetograph varies it over the storm) · runoff coefficient C = '+C().toFixed(2)+' · 9.5 ha site';
