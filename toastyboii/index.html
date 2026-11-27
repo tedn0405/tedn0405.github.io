@@ -117,12 +117,24 @@
         border-radius: 6px;
       }
       .bubble {
-        position: absolute; left: 10px; top: 10px; max-width: 72%;
+        position: absolute; left: 10px; top: 10px; max-width: 62%;
         background: #fffdf4; border: 3px solid var(--wood); border-radius: 10px;
-        padding: 4px 12px 6px; font-size: 22px; line-height: 1.15;
+        padding: 4px 12px 6px; font-size: 20px; line-height: 1.15;
         box-shadow: 0 3px 0 rgba(63,39,18,.4);
-        pointer-events: none;
+        pointer-events: auto; cursor: pointer;
         white-space: pre-line;
+        transition: opacity .45s ease, visibility .45s;
+      }
+      .bubble.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+      /* Phones: the scene is short, so a wide, compact strip up top keeps
+         Toasty (lower centre) fully visible instead of burying him. */
+      @media (max-width: 560px) {
+        .bubble {
+          left: 6px; right: 6px; top: 6px; max-width: none;
+          font-size: 16.5px; line-height: 1.18;
+          padding: 3px 9px 5px; border-width: 2px; border-radius: 8px;
+        }
+        .bubble::after { left: 20px; }
       }
       .bubble::after {
         content: ""; position: absolute; left: 26px; bottom: -11px;
@@ -255,6 +267,27 @@
       }
       .log b { color: var(--ink); }
 
+      /* ---------- save / load ---------- */
+      .save-bar {
+        margin-top: 12px;
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        background: var(--parchment-deep);
+        border: 3px solid var(--wood); border-radius: 8px;
+        padding: 8px;
+      }
+      .save-bar .save-label {
+        font-family: "Press Start 2P", monospace; font-size: 11px; line-height: 1.5;
+        flex: 1 1 100%;
+      }
+      .save-bar .btn { flex: 1 1 auto; min-height: 44px; }
+      .save-bar .btn.armed { background: var(--accent); color: #fff; }
+      .save-status {
+        flex: 1 1 100%; margin: 2px 2px 0; font-size: 18px; line-height: 1.2;
+        color: var(--ink-soft); min-height: 22px;
+      }
+      .save-status b { color: var(--ink); }
+      .save-status.error { color: var(--accent); }
+
       /* ---------- pop panels (ritual / wardrobe / summary) ---------- */
       .pop h2 { font-size: 15px; margin-bottom: 10px; }
       .pop p { margin: 0 0 10px; }
@@ -371,6 +404,15 @@
           <button class="btn" id="btnPride" aria-pressed="false">Ghey Energy</button>
           <button class="btn" id="btnShop">Shop</button>
           <button class="btn primary" id="btnSleep">Sleep</button>
+        </div>
+
+        <div class="save-bar" aria-label="Save and load your game">
+          <span class="save-label">SAVE GAME</span>
+          <button class="btn primary" id="saveBtn" type="button">Save Game</button>
+          <button class="btn" id="loadBtn" type="button">Load Game</button>
+          <button class="btn" id="newGameBtn" type="button">New Game</button>
+          <input type="file" id="loadFile" accept=".json,application/json" hidden />
+          <p class="save-status" id="saveStatus">Save downloads a small file to your device. Load that file here any time to pick up right where Toasty left off.</p>
         </div>
 
         <p class="log" id="logLine">A big fluffy ragdoll is waiting for you — twelve years old, and he runs the whole crew. (It's a farm. He runs the farm.)</p>
@@ -542,7 +584,8 @@
     /* ============================================================
        TOASTYBOII PET GAME — a Stardew-style pet game about a real cat.
        All Toasty facts are Ted's own words. State lives in memory
-       for this session only.
+       while you play; Save Game downloads it as a file you keep,
+       and Load Game reads that file back in.
        ============================================================ */
 
     /* ---------------- pixel sprite helpers ---------------- */
@@ -1978,7 +2021,22 @@
     /* ---------------- actions ---------------- */
     let lastSayAt = Date.now();
     const _say = say;
-    say = function (t) { lastSayAt = Date.now(); _say(t); };
+    /* The bubble must never bury Toasty: every line shows, then fades
+       away on its own. Tapping the bubble dismisses it right away. */
+    let bubbleTimer = 0;
+    function hideBubble() { $("bubble").classList.add("gone"); }
+    function armBubbleHide() {
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(hideBubble, 6500);
+    }
+    say = function (t) {
+      lastSayAt = Date.now(); _say(t);
+      $("bubble").classList.remove("gone");
+      armBubbleHide();
+    };
+    $("bubble").addEventListener("click", () => { clearTimeout(bubbleTimer); hideBubble(); });
+    $("bubble").title = "Tap to dismiss";
+    armBubbleHide();
     function setMode(mode, ms) {
       S.mode = mode;
       S.modeUntil = ms ? Date.now() + ms : 0;
@@ -2732,6 +2790,209 @@
       }
       clampStats(); refreshHUD(); refreshShop();
     }
+
+    /* ---------------- save / load (a file you keep) ---------------- */
+    /* This page has no account or server, so a save is a small JSON file:
+       Save downloads it to the device, Load reads it back in. Nothing is
+       stored in the browser, so the file is the save — keep it somewhere
+       safe (Files, iCloud, Drive) and it survives cache clears and
+       home-screen reinstalls. */
+    const SAVE_KIND = "toastyboii-pet-game-save";
+    function setSaveStatus(html, isError) {
+      const el = $("saveStatus");
+      el.innerHTML = html;
+      el.classList.toggle("error", !!isError);
+    }
+    function collectSave() {
+      return {
+        kind: SAVE_KIND,
+        version: 1,
+        savedAt: new Date().toISOString(),
+        day: S.day,
+        minutes: S.minutes,
+        fullness: Math.round(S.fullness),
+        joy: Math.round(S.joy),
+        energy: Math.round(S.energy),
+        bond: S.bond,
+        coins: S.coins,
+        totalEarned: S.totalEarned,
+        postcards: S.postcards,
+        outfit: S.outfit,
+        scene: S.scene,
+        pride: !!S.pride,
+        soundOn: !!soundOn,
+        coldDone: !!S.coldDone,
+        ritualDone: !!S.ritualDone,
+        ritualCount: S.ritualCount,
+        ritualOpen: !$("ritualPanel").hidden,
+        fedBy: Object.assign({}, fedBy),
+        counters: Object.assign({}, S.counters)
+      };
+    }
+    function saveGame() {
+      ac();
+      S.lastInteraction = Date.now();
+      if (S.paused) {
+        setSaveStatus("<b>He's at work right now.</b> Welcome him back first (Resume), then save — a save can't be taken mid-shift.", true);
+        say("Can't save mid-shift — I'm at work, earning coin!\nWelcome me home first, then save and rejoin.");
+        return;
+      }
+      const data = collectSave();
+      const text = JSON.stringify(data, null, 2);
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "toastyboii-save-day-" + S.day + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      const when = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      setSaveStatus("<b>Saved — Day " + S.day + ", " + fmtTime(S.minutes) + "</b> at " + when + ". The file <b>toastyboii-save-day-" + S.day + ".json</b> is on your device now. Use <b>Load Game</b> with that file to continue from here.");
+      say("Saved! Day " + S.day + " is in the file, safe and sound —\ncoins, bond, outfit, the whole merry-go-round.");
+      log("<b>Game saved.</b> Day " + S.day + " — " + S.coins + " coins, Bond ♥ " + S.bond + ", " + S.postcards + " postcard" + (S.postcards === 1 ? "" : "s") + " — all packed into the save file on your device. It is the only copy, so don't delete it in a tidy-up round.");
+      pop();
+    }
+    function numOr(v, fallback, min, max) {
+      const n = Number(v);
+      if (!isFinite(n)) return fallback;
+      return Math.max(min, Math.min(max, n));
+    }
+    function applySave(data) {
+      if (!data || typeof data !== "object" || data.kind !== SAVE_KIND) {
+        setSaveStatus("<b>That file isn't a ToastyBoii save.</b> Pick the <b>toastyboii-save-day-….json</b> file that Save Game downloaded.", true);
+        return false;
+      }
+      /* clear anything transient so the loaded day starts clean */
+      if (S.work && S.work.timer) clearInterval(S.work.timer);
+      S.work = null; S.paused = false; S.prevOutfit = null;
+      S.event = null; S.bird = null; S.fight = null;
+      dayEnded = false;
+      hideEvent();
+      $("workOverlay").hidden = true;
+      $("summaryPanel").hidden = true;
+      $("shopPanel").hidden = true;
+      $("wardrobePanel").hidden = true;
+      $("pauseBtn").textContent = "Pause → Work";
+      $("pauseBtn").setAttribute("aria-pressed", "false");
+      setMode("idle", 0);
+      S.sleepDepth = 0; S.wakeAttempts = 0;
+      $("bubble").classList.remove("snoring");
+      S.zoomUntil = 0; S.returningUntil = 0;
+
+      S.day = Math.round(numOr(data.day, 1, 1, 9999));
+      S.minutes = Math.round(numOr(data.minutes, 6 * 60, 0, 22 * 60 - 1));
+      S.fullness = numOr(data.fullness, 55, 0, 100);
+      S.joy = numOr(data.joy, 70, 0, 100);
+      S.energy = numOr(data.energy, 85, 0, 100);
+      S.bond = Math.round(numOr(data.bond, 0, 0, 999999));
+      S.coins = Math.round(numOr(data.coins, 30, 0, 999999));
+      S.totalEarned = Math.round(numOr(data.totalEarned, 0, 0, 999999));
+      S.postcards = Math.round(numOr(data.postcards, 0, 0, 999999));
+      S.coldDone = !!data.coldDone;
+      S.scene = data.scene === "house" ? "house" : "yard";
+      $("btnYard").setAttribute("aria-pressed", S.scene === "yard" ? "true" : "false");
+      $("btnHouse").setAttribute("aria-pressed", S.scene === "house" ? "true" : "false");
+
+      resetCounters();
+      if (data.counters && typeof data.counters === "object") {
+        Object.keys(S.counters).forEach(k => {
+          S.counters[k] = Math.round(numOr(data.counters[k], S.counters[k], 0, 999999));
+        });
+      }
+
+      /* morning ritual progress */
+      S.ritualDone = !!data.ritualDone;
+      S.ritualCount = Math.round(numOr(data.ritualCount, 0, 0, 10));
+      PEOPLE.forEach(p => {
+        const fed = data.fedBy && typeof data.fedBy === "object"
+          ? Math.round(numOr(data.fedBy[p], 0, 0, 2)) : 0;
+        fedBy[p] = fed;
+        const b = $("person-" + p.replace(/ /g, "-"));
+        if (fed >= 2) { b.classList.add("done"); b.textContent = p + " — paid up ✓"; b.disabled = true; }
+        else { b.classList.remove("done"); b.disabled = false; b.textContent = p + " — give treats"; }
+      });
+      $("treatCount").textContent = "TREATS: " + S.ritualCount + " / 10";
+      $("ritualPanel").hidden = S.ritualDone ? true : !data.ritualOpen;
+
+      applyOutfit(OUTFITS[data.outfit] ? data.outfit : "none");
+
+      S.pride = !!data.pride;
+      document.body.classList.toggle("pride-on", S.pride);
+      $("btnPride").setAttribute("aria-pressed", S.pride ? "true" : "false");
+
+      soundOn = data.soundOn !== false;
+      $("soundBtn").textContent = "Sound: " + (soundOn ? "On" : "Off");
+      $("soundBtn").setAttribute("aria-pressed", soundOn ? "true" : "false");
+
+      const pc = $("postcardCount");
+      if (pc) pc.textContent = "POSTCARDS BROUGHT HOME IN-GAME: " + S.postcards;
+
+      S.lastInteraction = Date.now();
+      scheduleNext();
+      clampStats(); refreshHUD(); refreshShop();
+      return true;
+    }
+    function loadSaveFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        let data;
+        try { data = JSON.parse(String(reader.result)); }
+        catch (e) {
+          setSaveStatus("<b>That file couldn't be read as a save.</b> It may be damaged — try an earlier save file if you kept one.", true);
+          return;
+        }
+        if (!applySave(data)) return;
+        const when = data.savedAt ? new Date(data.savedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : null;
+        setSaveStatus("<b>Loaded — Day " + S.day + ", " + fmtTime(S.minutes) + ".</b>" + (when ? " Saved on " + when + "." : "") + " Toasty is right where you left him.");
+        say("I'm back! Day " + S.day + ", just like before —\nthe file remembered. Now: treats. And more.");
+        log("<b>Save loaded.</b> Day " + S.day + ", " + fmtTime(S.minutes) + " — " + S.coins + " coins in the tin, Bond ♥ " + S.bond + ", wearing the <b>" + OUTFITS[S.outfit].name + "</b> look, " + S.postcards + " Brooklyn postcard" + (S.postcards === 1 ? "" : "s") + " brought home so far. The king resumes his reign.");
+        jingle();
+      };
+      reader.onerror = () => setSaveStatus("<b>That file couldn't be opened.</b> Try picking it again.", true);
+      reader.readAsText(file);
+    }
+    $("saveBtn").addEventListener("click", saveGame);
+    $("loadBtn").addEventListener("click", () => { ac(); $("loadFile").click(); });
+    $("loadFile").addEventListener("change", e => {
+      loadSaveFile(e.target.files && e.target.files[0]);
+      e.target.value = ""; /* let the same file be picked again later */
+    });
+    /* New Game: two-tap confirm, in-page (no pop-up dialogs in this shell) */
+    let newGameArmed = false, newGameTimer = 0;
+    $("newGameBtn").addEventListener("click", () => {
+      ac();
+      const btn = $("newGameBtn");
+      if (!newGameArmed) {
+        newGameArmed = true;
+        btn.classList.add("armed");
+        btn.textContent = "Tap again — really start over?";
+        setSaveStatus("<b>Start over?</b> This wipes the game on this page back to Day 1 — coins, bond, postcards, all of it. Your downloaded save files are <b>not</b> touched, so Save first if this run matters.", true);
+        clearTimeout(newGameTimer);
+        newGameTimer = setTimeout(() => {
+          newGameArmed = false;
+          btn.classList.remove("armed");
+          btn.textContent = "New Game";
+        }, 5000);
+        return;
+      }
+      clearTimeout(newGameTimer);
+      newGameArmed = false;
+      btn.classList.remove("armed");
+      btn.textContent = "New Game";
+      applySave({
+        kind: SAVE_KIND, version: 1, day: 1, minutes: 6 * 60,
+        fullness: 55, joy: 70, energy: 85, bond: 0, coins: 30, totalEarned: 0,
+        postcards: 0, outfit: "none", scene: "yard", pride: false, soundOn: soundOn,
+        coldDone: false, ritualDone: false, ritualCount: 0, ritualOpen: true,
+        fedBy: {}, counters: {}
+      });
+      setSaveStatus("<b>New game started — Day 1.</b> Save any time with <b>Save Game</b> and the file is yours to keep.");
+      log("<b>Day 1.</b> 6:00 AM. Toasty is in the living room, crying for treats. This is not a drill — it happens each morning, it's simply the deal. Five people. Ten treats. Keep it real.");
+      startRitual();
+    });
 
     /* ---------------- go ---------------- */
     refreshHUD();
