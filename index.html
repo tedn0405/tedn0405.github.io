@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="/theme.js"></script>
 <title>Ted Ngui, E.I.T.</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f2f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1517" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tedn0405.github.io/">
+<meta property="og:title" content="Ted Ngui, E.I.T. | Land development and stormwater engineer">
+<meta property="og:description" content="Stormwater, grading and servicing for land development across Ontario.">
+<meta property="og:image" content="https://tedn0405.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Ted Ngui, E.I.T. Land development engineer in Ontario focused on stormwater management and water resources.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +32,7 @@
   --pipe: #1d5a9e;
   --flag: #d21f6a;       /* survey flagging tape, used sparingly */
   --flag-wash: #fbe3ed;
+  --flag-ink: #b0185a;   /* flag pink dark enough for small text on the wash */
   --water: #a7c8e6; --water-2: #cde0f1; --water-3: #e7f0f8; --earth: #e4e8e3;
 
   --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
@@ -33,14 +45,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #0f1517; --sheet: #141c1f; --ink: #e2e9e6; --ink-soft: #9fb0ad;
-    --line: #2b383c; --contour: #3c5a57; --pipe: #7fb2ee; --flag: #ff5c9b; --flag-wash: #3a1626;
+    --line: #2b383c; --contour: #3c5a57; --pipe: #7fb2ee; --flag: #ff5c9b; --flag-wash: #3a1626; --flag-ink: #ff5c9b;
     --water: #26507a; --water-2: #1c3b59; --water-3: #172b3e; --earth: #1a2326;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #0f1517; --sheet: #141c1f; --ink: #e2e9e6; --ink-soft: #9fb0ad;
-  --line: #2b383c; --contour: #3c5a57; --pipe: #7fb2ee; --flag: #ff5c9b; --flag-wash: #3a1626;
+  --line: #2b383c; --contour: #3c5a57; --pipe: #7fb2ee; --flag: #ff5c9b; --flag-wash: #3a1626; --flag-ink: #ff5c9b;
     --water: #26507a; --water-2: #1c3b59; --water-3: #172b3e; --earth: #1a2326;
   color-scheme: dark;
 }
@@ -83,7 +95,7 @@ p { margin: 0; }
 .topbar > .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-block: 12px; }
 .topbar nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .topbar nav a { color: var(--ink-soft); text-decoration: none; font-family: var(--f-note); font-size: var(--s-1); text-transform: uppercase; letter-spacing: 0.06em; }
-.topbar nav a:hover { color: var(--ink); }
+@media (hover: hover) { .topbar nav a:hover { color: var(--ink); } }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--sheet); }
@@ -111,16 +123,15 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
 .hero .lede { font-size: clamp(1.25rem, 2.4vw, 1.875rem); line-height: 1.35; max-width: 40rem; }
 .hero .lede-more { max-width: 38rem; color: var(--ink-soft); }
 @media (prefers-reduced-motion: no-preference) {
-  .hero .wrap > * { animation: hero-rise 0.8s cubic-bezier(.2,.7,.2,1) both; }
-  .hero .wrap > :nth-child(1) { animation-delay: 0.25s; }
-  .hero .wrap > :nth-child(2) { animation-delay: 0.4s; }
-  .hero .wrap > :nth-child(3) { animation-delay: 0.75s; }
-  .hero .wrap > :nth-child(4) { animation-delay: 1s; }
-  .hero .wrap > :nth-child(5) { animation-delay: 1.25s; }
-  .hero .wrap > :nth-child(6) { animation-delay: 1.45s; }
+  .hero .wrap > * { animation: hero-rise 0.5s cubic-bezier(.2,.7,.2,1) both; }
+  .hero .wrap > :nth-child(2) { animation-delay: 0.06s; }
+  .hero .wrap > :nth-child(3) { animation-delay: 0.14s; }
+  .hero .wrap > :nth-child(4) { animation-delay: 0.2s; }
+  .hero .wrap > :nth-child(5) { animation-delay: 0.26s; }
+  .hero .wrap > :nth-child(6) { animation-delay: 0.26s; }
   #plan { animation: hero-wipe 1.7s cubic-bezier(.65,0,.35,1) both; }
 }
-@keyframes hero-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes hero-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 
 /* What I do */
@@ -147,7 +158,9 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
 .onmap-count span { font-size: var(--s1); color: var(--ink-soft); }
 .onmap-ca { margin-top: 18px; }
 .groups { margin-top: 20px; display: grid; gap: 10px; }
-.grp { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 4px 14px; font-size: 0.9375rem; line-height: 1.35; color: var(--line); transition: color 0.3s; }
+.grp { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 4px 14px; font-size: 0.9375rem; line-height: 1.35; color: var(--ink); transition: color 0.3s; }
+.grp span { color: var(--ink-soft); }
+.js-grp .grp:not(.on), .js-grp .grp:not(.on) span { color: var(--line); }
 .grp b { font-family: var(--f-display); font-stretch: 85%; font-weight: 700; font-size: 1.0625rem; }
 .grp.on { color: var(--ink); }
 .grp.on span { color: var(--ink-soft); }
@@ -202,8 +215,8 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
 
 /* Case notes */
 .cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.case { background: var(--sheet); padding: 24px; display: grid; gap: 12px; grid-template-rows: auto auto 1fr auto; min-width: 0; }
-.case .result { font-weight: 600; border-left: 3px solid var(--flag); padding-left: 12px; }
+.case { background: var(--sheet); padding: 24px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.case .result { font-weight: 600; border-top: 1px solid var(--line); padding-top: 12px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tags li { list-style: none; font-family: var(--f-note); font-size: 0.75rem; padding: 2px 8px; border: 1px solid var(--line); border-radius: 2px; color: var(--ink-soft); }
 .tags { margin: 0; padding: 0; }
@@ -253,7 +266,7 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
 @media (min-width: 601px) { .steps strong { min-height: 2.4em; display: flex; align-items: flex-start; justify-content: center; } }
 .steps small { font-family: var(--f-note); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
 .steps .now small { color: var(--flag); }
-@media (prefers-reduced-motion: no-preference) { .steps .now .mh { animation: ping 2.4s ease-in-out infinite; } }
+@media (prefers-reduced-motion: no-preference) { .steps .now .mh { animation: ping 2.4s ease-in-out 3; } }
 @keyframes ping { 50% { box-shadow: 0 0 0 9px var(--flag-wash); } }
 @media (max-width: 600px) {
   .steps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -264,7 +277,7 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
   .steps li .mh { grid-row: span 2; }
 }
 
-.pub { display: grid; gap: 10px; justify-items: start; margin-top: 8px; padding: 16px; background: var(--sheet); border: 1px solid var(--line); border-left: 3px solid var(--pipe); }
+.pub { display: grid; gap: 10px; justify-items: start; margin-top: 8px; padding: 16px; background: var(--sheet); border: 1px solid var(--line); }
 .pub p { color: var(--ink-soft); }
 .pub .cite { color: var(--ink); font-size: 0.9375rem; }
 .pub .cite b { font-weight: 600; }
@@ -276,7 +289,7 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
 .fact .where { font-family: var(--f-display); font-stretch: 85%; font-weight: 700; font-size: 1.0625rem; }
 .fact p { max-width: 52rem; }
 .fact button { font: 500 var(--s-1)/1 var(--f-note); text-transform: uppercase; letter-spacing: 0.06em; padding: 9px 12px; border: 1.5px solid var(--line); background: transparent; color: var(--ink-soft); border-radius: 2px; cursor: pointer; white-space: nowrap; }
-.fact button:hover { border-color: var(--ink); color: var(--ink); }
+@media (hover: hover) { .fact button:hover { border-color: var(--ink); color: var(--ink); } }
 @media (max-width: 760px) { .fact .wrap { grid-template-columns: minmax(0, 1fr); } .fact button { justify-self: start; } }
 
 /* Wet pond section */
@@ -339,12 +352,12 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
   padding: 10px 14px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
   cursor: pointer; border-radius: 2px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
 }
-.btn:hover { background: var(--ink); color: var(--sheet); }
+@media (hover: hover) { .btn:hover { background: var(--ink); color: var(--sheet); } }
 .btn-solid { background: var(--ink); color: var(--sheet); }
-.btn-solid:hover { background: var(--flag); border-color: var(--flag); color: #fff; }
+@media (hover: hover) { .btn-solid:hover { background: var(--flag); border-color: var(--flag); color: #fff; } }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .topbar nav a.nav-cta { color: var(--ink); border: 1.5px solid var(--ink); padding: 5px 10px; border-radius: 2px; }
-.topbar nav a.nav-cta:hover { background: var(--ink); color: var(--sheet); }
+@media (hover: hover) { .topbar nav a.nav-cta:hover { background: var(--ink); color: var(--sheet); } }
 .topbar nav { align-items: center; }
 .to-top { margin: 24px 0 0; text-align: center; }
 .btn.copied { border-color: var(--flag); color: var(--flag); background: var(--flag-wash); }
@@ -366,10 +379,11 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
 .topbar { position: sticky; top: 0; z-index: 40; }
 html { scroll-padding-top: 76px; }
 .topbar-id { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.peng-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border: 1.5px solid var(--flag); border-radius: 999px; background: var(--flag-wash); color: var(--flag); font: 600 var(--s-1) var(--f-note); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
-.peng-pill:hover, .peng-pill[aria-expanded="true"] { background: var(--flag); color: #fff; }
+.peng-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border: 1.5px solid var(--flag); border-radius: 999px; background: var(--flag-wash); color: var(--flag-ink); font: 600 var(--s-1) var(--f-note); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+.peng-pill[aria-expanded="true"] { background: var(--flag); color: #fff; }
+@media (hover: hover) { .peng-pill:hover { background: var(--flag); color: #fff; } }
 .pp-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-@media (prefers-reduced-motion: no-preference) { .pp-dot { animation: ping 2.4s ease-in-out infinite; } }
+@media (prefers-reduced-motion: no-preference) { .pp-dot { animation: ping 2.4s ease-in-out 3; } }
 .peng-panel { border-top: 1px solid var(--line); background: var(--sheet); padding-block: 28px 32px; box-shadow: 0 18px 30px -18px rgba(0,0,0,0.35); max-height: calc(100vh - 70px); overflow: auto; }
 @media (max-width: 760px) { .topbar nav a:not(.nav-cta) { display: none; } .pp-long, .topbar-id .note { display: none; } .topbar > .wrap { flex-wrap: nowrap; padding-block: 8px; } html { scroll-padding-top: 60px; } }
 
@@ -384,7 +398,7 @@ html { scroll-padding-top: 76px; }
 .career .now .mh { border-color: var(--flag); box-shadow: 0 0 0 5px var(--flag-wash); }
 .career .now .mh::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--flag); }
 .career .now .note { color: var(--flag); }
-@media (prefers-reduced-motion: no-preference) { .career .now .mh { animation: ping 2.4s ease-in-out infinite; } }
+@media (prefers-reduced-motion: no-preference) { .career .now .mh { animation: ping 2.4s ease-in-out 3; } }
 .career strong { font-family: var(--f-display); font-stretch: 88%; font-size: 1.0625rem; line-height: 1.25; }
 .career .firm { color: var(--ink-soft); font-size: 0.9375rem; }
 .career p { font-size: 0.9375rem; line-height: 1.5; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -399,8 +413,8 @@ html { scroll-padding-top: 76px; }
 /* What I design: one section, two ponds */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 28px; }
 .tabs [role="tab"] { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; color: var(--ink); font: 500 var(--s-1) var(--f-note); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
-.tabs [role="tab"]:hover { border-color: var(--flag); color: var(--flag); }
-.tabs [aria-selected="true"], .tabs [aria-selected="true"]:hover { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+@media (hover: hover) { .tabs [role="tab"]:hover { border-color: var(--flag); color: var(--flag); } }
+.tabs [aria-selected="true"], .tabs [aria-selected="true"]:hover, .tabs [aria-selected="true"]:active { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .pond-panel .sec-head h3 { font-size: var(--s2); font-weight: 750; font-stretch: 80%; line-height: 1.1; }
 
 /* Contact: the tagline closes the story */
@@ -430,6 +444,17 @@ html { scroll-padding-top: 76px; }
 /* Contact fills the last screen, so the page ends clean */
 #contact { min-height: 100vh; min-height: calc(100svh - var(--foot, 0px)); display: grid; align-content: center; }
 @media (max-height: 860px) and (min-width: 801px) { #contact { padding-block: 32px; } .close-line { padding-bottom: 20px; } .close-line .tag-line { font-size: clamp(2.5rem, 6vw, 4.75rem); } }
+/* Buttons: short colour fades, a small give on press, room for a thumb on phones */
+.btn, .topbar nav a, .peng-pill, .tabs [role="tab"], .fact button {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.btn:active, .topbar nav a.nav-cta:active, .peng-pill:active, .tabs [role="tab"]:active, .fact button:active { transform: scale(0.97); }
+a.more { display: inline-block; padding: 12px 0; margin: -12px 0; }
+@media (max-width: 700px), (pointer: coarse) {
+  .btn, .peng-pill, .fact button { min-height: 44px; }
+  .topbar nav a.nav-cta { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .topbar nav a, .peng-pill, .tabs [role="tab"], .fact button { transition: none; } .btn:active, .topbar nav a.nav-cta:active, .peng-pill:active, .tabs [role="tab"]:active, .fact button:active { transform: none; } }
 </style>
 </head>
 <body>
@@ -921,7 +946,7 @@ html { scroll-padding-top: 76px; }
             <span class="note">Western University · 2020</span>
             <h3>Duffins Creek floodplain analysis and culvert design</h3>
             <p>Project lead. Built a HEC-HMS model of the watershed and ran flood risk assessments in HEC-RAS to recommend culvert design and river flow improvements.</p>
-            <p><a href="/projects/duffins-creek/">Read the story &rarr;</a></p>
+            <p><a class="more" href="/projects/duffins-creek/">Read the story &rarr;</a></p>
           </div>
         </div>
         <div>
@@ -1082,6 +1107,7 @@ html { scroll-padding-top: 76px; }
     var map = $(".onmap");
     if (map) {
       var pins = $$(".pin"), chips = $$(".grp[data-r]"), cnt = $("#cnt"), ca = $(".onmap-ca");
+      if (chips.length) chips[0].parentNode.classList.add("js-grp");
       var mapScene = function (p) {
         var t = p * 4.6, n = 0, lit = {};
         pins.forEach(function (el, i) {
