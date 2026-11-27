@@ -214,9 +214,16 @@ section { padding-block: clamp(48px, 7vw, 88px); border-bottom: 1px solid var(--
 }
 
 /* Case notes */
-.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.case { background: var(--sheet); padding: 24px; display: grid; gap: 12px; align-content: start; min-width: 0; }
-.case .result { font-weight: 600; border-top: 1px solid var(--line); padding-top: 12px; }
+.cases { display: grid; border-top: 2px solid var(--ink); }
+.case { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 40px; align-items: start; padding: 28px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.case-h, .case-r { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.case h3 { margin: 0; }
+.case > p { margin: 0; }
+.case .result { margin: 0; font-family: var(--f-display); font-stretch: 85%; font-weight: 700; font-size: 1.3125rem; line-height: 1.2; color: var(--ink); }
+@media (max-width: 800px) {
+  .case { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 24px 0; }
+  .case .result { font-size: 1.125rem; }
+}
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tags li { list-style: none; font-family: var(--f-note); font-size: 0.75rem; padding: 2px 8px; border: 1px solid var(--line); border-radius: 2px; color: var(--ink-soft); }
 .tags { margin: 0; padding: 0; }
@@ -610,46 +617,46 @@ a.more { display: inline-block; padding: 12px 0; margin: -12px 0; }
       </div>
       <div class="cases">
         <article class="case">
-          <span class="note">Candevcon · Corridor design</span>
-          <h3>Took a driveway from alignment to earthwork</h3>
-          <p>I designed a driveway end to end in Civil 3D, building the horizontal and vertical alignment and the corridor model, then ran a cut-and-fill earthwork analysis against the grading design.</p>
-          <p class="result">Full alignment, corridor and earthwork package delivered from concept to grading.</p>
-          <ul class="tags"><li>Civil 3D</li><li>Alignments &amp; corridors</li><li>Cut and fill</li></ul>
-        </article>
-        <article class="case">
-          <span class="note">Candevcon · Stormwater</span>
-          <h3>Split clean and treated runoff</h3>
-          <p>I designed the stormwater system segment by segment and separated the clean and treated runoff streams.</p>
-          <p class="result">Fewer treatment units and less required storage volume.</p>
-          <ul class="tags"><li>SWM</li><li>Water quality</li><li>Optimization</li></ul>
-        </article>
-        <article class="case">
-          <span class="note">Burnside · Stormwater</span>
-          <h3>Resized and relocated a constrained pond</h3>
-          <p>A site constraint meant the stormwater pond had to change. I ran hydrologic modelling in MIDUSS, with sewer network analysis and surcharge checks, to resize and relocate it.</p>
-          <p class="result">Pond resized and relocated to work within the site constraint.</p>
-          <ul class="tags"><li>SWM pond</li><li>MIDUSS</li><li>Hydrology</li></ul>
-        </article>
-        <article class="case">
-          <span class="note">Current role · Servicing</span>
-          <h3>Designed a gravity sewer, septic to sewer</h3>
-          <p>I designed a 200 mm gravity sanitary sewer to connect six homes on septic systems in Hamilton to municipal servicing, including the plan and profile drawings, design sheet and drainage area plan.</p>
-          <p class="result">The slopes and depths allowed a gravity connection, so no new lift station was needed.</p>
-          <ul class="tags"><li>Sanitary sewer</li><li>Gravity design</li><li>Servicing</li></ul>
-        </article>
-        <article class="case">
-          <span class="note">Current role · Servicing</span>
-          <h3>Cut the structure count by over 40%</h3>
+          <div class="case-h"><span class="note">Current role · Servicing</span>
+          <h3>Cut the structure count by over 40%</h3></div>
           <p>I optimized the servicing design on one project to reduce servicing costs, cutting the number of structures it needed.</p>
-          <p class="result">An estimated $50,000 saved.</p>
-          <ul class="tags"><li>Servicing</li><li>Cost estimating</li><li>Civil 3D</li></ul>
+          <div class="case-r"><p class="result">An estimated $50,000 saved.</p>
+          <ul class="tags"><li>Servicing</li><li>Cost estimating</li><li>Civil 3D</li></ul></div>
         </article>
         <article class="case">
-          <span class="note">Burnside · Approvals</span>
-          <h3>Waste plans approved with zero comments</h3>
+          <div class="case-h"><span class="note">Current role · Servicing</span>
+          <h3>Designed a gravity sewer, septic to sewer</h3></div>
+          <p>I designed a 200 mm gravity sanitary sewer to connect six homes on septic systems in Hamilton to municipal servicing, including the plan and profile drawings, design sheet and drainage area plan.</p>
+          <div class="case-r"><p class="result">The slopes and depths allowed a gravity connection, so no new lift station was needed.</p>
+          <ul class="tags"><li>Sanitary sewer</li><li>Gravity design</li><li>Servicing</li></ul></div>
+        </article>
+        <article class="case">
+          <div class="case-h"><span class="note">Burnside · Stormwater</span>
+          <h3>Resized and relocated a constrained pond</h3></div>
+          <p>A site constraint meant the stormwater pond had to change. I ran hydrologic modelling in MIDUSS, with sewer network analysis and surcharge checks, to resize and relocate it.</p>
+          <div class="case-r"><p class="result">Pond resized and relocated to work within the site constraint.</p>
+          <ul class="tags"><li>SWM pond</li><li>MIDUSS</li><li>Hydrology</li></ul></div>
+        </article>
+        <article class="case">
+          <div class="case-h"><span class="note">Candevcon · Corridor design</span>
+          <h3>Took a driveway from alignment to earthwork</h3></div>
+          <p>I designed a driveway end to end in Civil 3D, building the horizontal and vertical alignment and the corridor model, then ran a cut-and-fill earthwork analysis against the grading design.</p>
+          <div class="case-r"><p class="result">Full alignment, corridor and earthwork package delivered from concept to grading.</p>
+          <ul class="tags"><li>Civil 3D</li><li>Alignments &amp; corridors</li><li>Cut and fill</li></ul></div>
+        </article>
+        <article class="case">
+          <div class="case-h"><span class="note">Candevcon · Stormwater</span>
+          <h3>Split clean and treated runoff</h3></div>
+          <p>I designed the stormwater system segment by segment and separated the clean and treated runoff streams.</p>
+          <div class="case-r"><p class="result">Fewer treatment units and less required storage volume.</p>
+          <ul class="tags"><li>SWM</li><li>Water quality</li><li>Optimization</li></ul></div>
+        </article>
+        <article class="case">
+          <div class="case-h"><span class="note">Burnside · Approvals</span>
+          <h3>Waste plans approved with zero comments</h3></div>
           <p>I owned several solid waste management plans from concept to approval, working directly with architects and municipal and agency reviewers.</p>
-          <p class="result">Every submission came back with no review comments.</p>
-          <ul class="tags"><li>Solid waste</li><li>Agency coordination</li></ul>
+          <div class="case-r"><p class="result">Every submission came back with no review comments.</p>
+          <ul class="tags"><li>Solid waste</li><li>Agency coordination</li></ul></div>
         </article>
       </div>
     </div>
