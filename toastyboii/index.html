@@ -407,12 +407,12 @@
         </div>
 
         <div class="save-bar" aria-label="Save and load your game">
-          <span class="save-label">SAVE GAME</span>
-          <button class="btn primary" id="saveBtn" type="button">Save Game</button>
-          <button class="btn" id="loadBtn" type="button">Load Game</button>
+          <span class="save-label">AUTO-SAVE · ON — SAVES IN THIS BROWSER</span>
+          <button class="btn primary" id="saveBtn" type="button">Download Backup</button>
+          <button class="btn" id="loadBtn" type="button">Load Backup File</button>
           <button class="btn" id="newGameBtn" type="button">New Game</button>
           <input type="file" id="loadFile" accept=".json,application/json" hidden />
-          <p class="save-status" id="saveStatus">Save downloads a small file to your device. Load that file here any time to pick up right where Toasty left off.</p>
+          <p class="save-status" id="saveStatus">Your game saves automatically in this browser — just close it and come back, you'll be right where you left off. Download Backup is an extra copy you can keep as a file.</p>
         </div>
 
         <p class="log" id="logLine">A big fluffy ragdoll is waiting for you — twelve years old, and he runs the whole crew. (It's a farm. He runs the farm.)</p>
@@ -583,9 +583,10 @@
     "use strict";
     /* ============================================================
        TOASTYBOII PET GAME — a Stardew-style pet game about a real cat.
-       All Toasty facts are Ted's own words. State lives in memory
-       while you play; Save Game downloads it as a file you keep,
-       and Load Game reads that file back in.
+       All Toasty facts are Ted's own words. The game auto-saves in
+       the browser (localStorage) as you play and restores itself on
+       open; Download Backup also writes a file copy you can keep,
+       and Load Backup File reads one back in.
        ============================================================ */
 
     /* ---------------- pixel sprite helpers ---------------- */
@@ -1235,6 +1236,7 @@
         bar.classList.toggle("low", v < 25);
         $("num" + n).textContent = Math.round(v);
       });
+      if (typeof scheduleAutoSave === "function") scheduleAutoSave();
     }
     function addBond(n, why) {
       S.bond += n;
@@ -2791,13 +2793,17 @@
       clampStats(); refreshHUD(); refreshShop();
     }
 
-    /* ---------------- save / load (a file you keep) ---------------- */
-    /* This page has no account or server, so a save is a small JSON file:
-       Save downloads it to the device, Load reads it back in. Nothing is
-       stored in the browser, so the file is the save — keep it somewhere
-       safe (Files, iCloud, Drive) and it survives cache clears and
-       home-screen reinstalls. */
+    /* ---------------- auto-save (browser) + backup file ---------------- */
+    /* The game saves itself automatically in this browser (localStorage):
+       day, time, stats, coins, bond, outfit, postcards and morning-ritual
+       progress are written on every change and on a short timer, and loaded
+       back on open — no file needed. Download Backup is an extra copy you
+       can keep as a file; Load Backup File reads one back in. */
     const SAVE_KIND = "toastyboii-pet-game-save";
+    const AUTO_KEY = "toastyboii-pet-game-autosave-v1";
+    let autoSaveReady = false;
+    let autoSaveTimer = 0;
+    let lastAutoStatusAt = 0;
     function setSaveStatus(html, isError) {
       const el = $("saveStatus");
       el.innerHTML = html;
@@ -2829,6 +2835,26 @@
         counters: Object.assign({}, S.counters)
       };
     }
+    function autoSave(showStatus) {
+      if (!autoSaveReady) return;
+      if (S.paused || S.work) return; /* never snapshot mid-shift; the pre-shift state is already saved */
+      try {
+        localStorage.setItem(AUTO_KEY, JSON.stringify(collectSave()));
+        if (showStatus || Date.now() - lastAutoStatusAt > 20000) {
+          lastAutoStatusAt = Date.now();
+          const when = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          setSaveStatus("<b>Auto-saved — Day " + S.day + ", " + fmtTime(S.minutes) + "</b> at " + when + " in this browser. Close the game and come back any time — Toasty will be right where you left him. Download Backup below is an extra file copy.");
+        }
+      } catch (e) { /* storage full / blocked — the backup file still works */ }
+    }
+    function scheduleAutoSave() {
+      if (!autoSaveReady) return;
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => autoSave(false), 700);
+    }
+    function clearAutoSave() {
+      try { localStorage.removeItem(AUTO_KEY); } catch (e) {}
+    }
     function saveGame() {
       ac();
       S.lastInteraction = Date.now();
@@ -2849,9 +2875,9 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       const when = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      setSaveStatus("<b>Saved — Day " + S.day + ", " + fmtTime(S.minutes) + "</b> at " + when + ". The file <b>toastyboii-save-day-" + S.day + ".json</b> is on your device now. Use <b>Load Game</b> with that file to continue from here.");
-      say("Saved! Day " + S.day + " is in the file, safe and sound —\ncoins, bond, outfit, the whole merry-go-round.");
-      log("<b>Game saved.</b> Day " + S.day + " — " + S.coins + " coins, Bond ♥ " + S.bond + ", " + S.postcards + " postcard" + (S.postcards === 1 ? "" : "s") + " — all packed into the save file on your device. It is the only copy, so don't delete it in a tidy-up round.");
+      setSaveStatus("<b>Backup downloaded — Day " + S.day + ", " + fmtTime(S.minutes) + "</b> at " + when + ". The file <b>toastyboii-save-day-" + S.day + ".json</b> is on your device now. Your game also keeps auto-saving in this browser on its own.");
+      say("Backup saved! Day " + S.day + " is in the file, safe and sound —\ncoins, bond, outfit, the whole merry-go-round.");
+      log("<b>Backup downloaded.</b> Day " + S.day + " — " + S.coins + " coins, Bond ♥ " + S.bond + ", " + S.postcards + " postcard" + (S.postcards === 1 ? "" : "s") + " — packed into a backup file on your device. The game itself auto-saves in this browser, so this file is just an extra copy.");
       pop();
     }
     function numOr(v, fallback, min, max) {
@@ -2945,8 +2971,10 @@
           return;
         }
         if (!applySave(data)) return;
+        autoSaveReady = true;
+        autoSave(true);
         const when = data.savedAt ? new Date(data.savedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : null;
-        setSaveStatus("<b>Loaded — Day " + S.day + ", " + fmtTime(S.minutes) + ".</b>" + (when ? " Saved on " + when + "." : "") + " Toasty is right where you left him.");
+        setSaveStatus("<b>Loaded — Day " + S.day + ", " + fmtTime(S.minutes) + ".</b>" + (when ? " Saved on " + when + "." : "") + " Toasty is right where you left him — and auto-save is on from here.");
         say("I'm back! Day " + S.day + ", just like before —\nthe file remembered. Now: treats. And more.");
         log("<b>Save loaded.</b> Day " + S.day + ", " + fmtTime(S.minutes) + " — " + S.coins + " coins in the tin, Bond ♥ " + S.bond + ", wearing the <b>" + OUTFITS[S.outfit].name + "</b> look, " + S.postcards + " Brooklyn postcard" + (S.postcards === 1 ? "" : "s") + " brought home so far. The king resumes his reign.");
         jingle();
@@ -2969,7 +2997,7 @@
         newGameArmed = true;
         btn.classList.add("armed");
         btn.textContent = "Tap again — really start over?";
-        setSaveStatus("<b>Start over?</b> This wipes the game on this page back to Day 1 — coins, bond, postcards, all of it. Your downloaded save files are <b>not</b> touched, so Save first if this run matters.", true);
+        setSaveStatus("<b>Start over?</b> This wipes the auto-saved game in this browser back to Day 1 — coins, bond, postcards, all of it. Your downloaded backup files are <b>not</b> touched, so Download Backup first if this run matters.", true);
         clearTimeout(newGameTimer);
         newGameTimer = setTimeout(() => {
           newGameArmed = false;
@@ -2982,6 +3010,7 @@
       newGameArmed = false;
       btn.classList.remove("armed");
       btn.textContent = "New Game";
+      clearAutoSave();
       applySave({
         kind: SAVE_KIND, version: 1, day: 1, minutes: 6 * 60,
         fullness: 55, joy: 70, energy: 85, bond: 0, coins: 30, totalEarned: 0,
@@ -2989,16 +3018,41 @@
         coldDone: false, ritualDone: false, ritualCount: 0, ritualOpen: true,
         fedBy: {}, counters: {}
       });
-      setSaveStatus("<b>New game started — Day 1.</b> Save any time with <b>Save Game</b> and the file is yours to keep.");
+      autoSaveReady = true;
+      autoSave(true);
+      setSaveStatus("<b>New game started — Day 1.</b> Auto-save is on — this fresh run is already remembered in this browser.");
       log("<b>Day 1.</b> 6:00 AM. Toasty is in the living room, crying for treats. This is not a drill — it happens each morning, it's simply the deal. Five people. Ten treats. Keep it real.");
       startRitual();
     });
 
     /* ---------------- go ---------------- */
+    /* Restore the auto-save first, if this browser has one. */
+    let restored = false;
+    try {
+      const raw = localStorage.getItem(AUTO_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (data && data.kind === SAVE_KIND) restored = applySave(data);
+      }
+    } catch (e) { restored = false; }
+    autoSaveReady = true;
     refreshHUD();
     requestAnimationFrame(loop);
-    startRitual();
-    log("<b>Day 1.</b> 6:00 AM. Toasty is in the living room, crying for treats. This is not a drill — it happens each morning, it's simply the deal. Five people. Ten treats. Keep it real.");
+    if (restored) {
+      setSaveStatus("<b>Welcome back — auto-save loaded.</b> Day " + S.day + ", " + fmtTime(S.minutes) + " — " + S.coins + " coins, Bond ♥ " + S.bond + ". You're right where you left off; the game keeps saving itself as you play.");
+      log("<b>Welcome back.</b> Your auto-save loaded — Day " + S.day + ", " + fmtTime(S.minutes) + ", wearing the <b>" + OUTFITS[S.outfit].name + "</b> look, " + S.postcards + " Brooklyn postcard" + (S.postcards === 1 ? "" : "s") + " brought home. No file needed — the game remembered on its own.");
+      say("You're back! Day " + S.day + ", just where we left it —\nthe game remembered. Now: treats. Credit it.");
+      if (!S.ritualDone && S.minutes < 11 * 60) $("ritualPanel").hidden = false;
+    } else {
+      startRitual();
+      log("<b>Day 1.</b> 6:00 AM. Toasty is in the living room, crying for treats. This is not a drill — it happens each morning, it's simply the deal. Five people. Ten treats. Keep it real.");
+      autoSave(true);
+    }
+    /* Keep the clock-driven changes saved too, and save when the tab/app closes. */
+    setInterval(() => autoSave(false), 5000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autoSave(false); });
+    window.addEventListener("pagehide", () => autoSave(false));
+    window.addEventListener("beforeunload", () => autoSave(false));
     </script>
   <script>
 if ('serviceWorker' in navigator) {
