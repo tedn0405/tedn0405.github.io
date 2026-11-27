@@ -1,0 +1,28 @@
+{
+  "name": "ToastyBoii Pet Game",
+  "short_name": "ToastyBoii",
+  "description": "A Stardew-style pet game starring ToastyBoii, the big fluffy ragdoll.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7e8c3",
+  "theme_color": "#f7e8c3",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
