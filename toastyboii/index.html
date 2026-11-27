@@ -52,9 +52,55 @@
         font-family: "VT323", ui-monospace, monospace;
         font-size: 20px;
         line-height: 1.35;
-        padding: 10px 10px 28px;
+        padding: 12px 12px 28px;
       }
-      .wrap { max-width: 760px; margin: 0 auto; }
+      .wrap { max-width: 880px; margin: 0 auto; width: 100%; }
+      /* ---------- top tabs: Game / Album / Poems / Postcards ---------- */
+      .tabbar {
+        position: sticky; top: 0; z-index: 30;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+        background: var(--wood);
+        border: 4px solid var(--wood-dark); border-radius: 10px;
+        box-shadow: inset 0 0 0 3px var(--wood-light), 0 4px 0 rgba(63,39,18,.35);
+        padding: 6px; margin-bottom: 12px;
+      }
+      .tabbar .tab {
+        background: var(--slot); border: 3px solid var(--wood-dark); border-radius: 7px;
+        box-shadow: inset 0 0 0 2px #f7e8c3;
+        font-family: "Press Start 2P", monospace; font-size: 10.5px; line-height: 1.45;
+        padding: 10px 4px; min-height: 52px; text-align: center;
+      }
+      .tabbar .tab[aria-selected="true"] { background: var(--gold); outline: 3px solid #fff3d0; }
+      .tabbar .tab .tab-sub { display: block; font-family: "VT323", monospace; font-size: 16px; line-height: 1.1; margin-top: 3px; }
+      .view[hidden] { display: none !important; }
+      .back-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .back-row .btn { flex: 1 1 auto; }
+      /* ---------- phone: use the whole screen, edge to edge ---------- */
+      @media (max-width: 640px) {
+        body { padding: 0 0 20px; font-size: 20px; }
+        .wrap { max-width: none; }
+        .hud { border-left: 0; border-right: 0; border-top: 0; border-radius: 0; margin-bottom: 0; box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0; }
+        .pride-strip { margin: 8px 8px 0; }
+        .tabbar { top: 0; border-left: 0; border-right: 0; border-radius: 0; margin: 0 0 8px; padding: 6px; gap: 5px; }
+        .tabbar .tab { font-size: 9.5px; min-height: 50px; padding: 8px 2px; }
+        .tabbar .tab .tab-sub { font-size: 15px; }
+        .panel { border-left: 0; border-right: 0; border-radius: 0; padding: 12px 10px 14px; margin-bottom: 10px; box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0; }
+        /* the game window itself bleeds to the panel edges — as big as the phone allows */
+        .panel.game-panel { padding-top: 0; }
+        .panel.game-panel .stage { margin: 0 -10px; }
+        .panel.game-panel canvas#game { border-left: 0; border-right: 0; border-top: 0; border-radius: 0; }
+        .panel.game-panel .stats { margin-top: 14px; }
+        footer .panel { border-bottom: 0; }
+        .photos { grid-template-columns: 1fr 1fr; gap: 8px; }
+        figure.photo figcaption { font-size: 17px; }
+        .facts { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .fact p { font-size: 18px; }
+      }
+      @media (max-width: 430px) {
+        .photos { grid-template-columns: 1fr; }
+        .facts { grid-template-columns: 1fr; }
+        .tabbar .tab { font-size: 8.5px; }
+      }
       h1, h2, h3 {
         font-family: "Press Start 2P", monospace;
         color: var(--ink);
@@ -126,15 +172,28 @@
         transition: opacity .45s ease, visibility .45s;
       }
       .bubble.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-      /* Phones: the scene is short, so a wide, compact strip up top keeps
-         Toasty (lower centre) fully visible instead of burying him. */
+      /* Visible dismiss cue: a little pill in the bubble's corner, always
+         on screen, so it's obvious tapping the bubble hides it. */
+      .bubble-hint {
+        position: absolute; right: 6px; bottom: 4px;
+        font-size: 12.5px; line-height: 1.5; letter-spacing: .03em; white-space: nowrap;
+        color: var(--ink-soft); background: #fff3d0;
+        border: 1.5px solid var(--wood); border-radius: 999px; padding: 0 7px;
+        pointer-events: none;
+      }
+      .bubble { padding-bottom: 20px; }
+      /* Phones: the bubble is capped at ~30% of the scene height — small
+         type, tight lines, clipped if a rhyme runs long — so a 3-line
+         rhyme can never bury Toasty (lower centre) again. */
       @media (max-width: 560px) {
         .bubble {
           left: 6px; right: 6px; top: 6px; max-width: none;
-          font-size: 16.5px; line-height: 1.18;
-          padding: 3px 9px 5px; border-width: 2px; border-radius: 8px;
+          font-size: 14.5px; line-height: 1.12;
+          padding: 3px 8px 14px; border-width: 2px; border-radius: 8px;
+          max-height: 31%; overflow: hidden;
         }
-        .bubble::after { left: 20px; }
+        .bubble::after { display: none; }
+        .bubble-hint { font-size: 10.5px; line-height: 1.45; right: 4px; bottom: 2px; padding: 0 6px; }
       }
       .bubble::after {
         content: ""; position: absolute; left: 26px; bottom: -11px;
@@ -371,10 +430,19 @@
       </div>
 
       <div class="pride-strip" aria-hidden="true"></div>
-      <section class="panel" aria-label="Toasty's homestead">
+
+      <nav class="tabbar" role="tablist" aria-label="Game sections — pick one, no scrolling to the bottom">
+        <button class="tab" role="tab" id="tabGame" aria-selected="true" aria-controls="viewGame">▶ PLAY<span class="tab-sub">the game</span></button>
+        <button class="tab" role="tab" id="tabAlbum" aria-selected="false" aria-controls="viewAlbum">📸 ALBUM<span class="tab-sub">goofy photos</span></button>
+        <button class="tab" role="tab" id="tabPoems" aria-selected="false" aria-controls="viewPoems">📜 POEMS<span class="tab-sub">funny poems &amp; facts</span></button>
+        <button class="tab" role="tab" id="tabCards" aria-selected="false" aria-controls="viewCards">💌 CARDS<span class="tab-sub">Brooklyn postcards</span></button>
+      </nav>
+
+      <div class="view" id="viewGame">
+      <section class="panel game-panel" id="gamePanel" aria-label="Toasty's homestead">
         <div class="stage">
           <canvas id="game" width="640" height="360" aria-label="Pixel-art homestead. Toasty the cat is in the scene."></canvas>
-          <div class="bubble" id="bubble">Mrrp!</div>
+          <div class="bubble" id="bubble" role="button" tabindex="0" aria-label="Toasty is talking — tap to hide this speech bubble"><span class="bubble-text" id="bubbleText">Mrrp!</span><span class="bubble-hint" aria-hidden="true">tap to hide ×</span></div>
           <div class="work-overlay" id="workOverlay" hidden role="status" aria-label="Toasty is at work">
             <div class="work-title" id="workTitle">TOASTY IS AT WORK</div>
             <p id="workText">Hard hat on, out the door with a stride — he's supervising a site, judging plans on the side. The game stays paused while he earns on the clock: resume when you're ready, he'll be back with the stock.</p>
@@ -403,6 +471,7 @@
           <button class="btn" id="btnHouse" aria-pressed="false">House</button>
           <button class="btn" id="btnPride" aria-pressed="false">Ghey Energy</button>
           <button class="btn" id="btnShop">Shop</button>
+          <button class="btn" id="btnAlbum" aria-pressed="false">Goofy Album</button>
           <button class="btn primary" id="btnSleep">Sleep</button>
         </div>
 
@@ -453,9 +522,12 @@
         <ul class="summary-list" id="summaryList"></ul>
         <button class="btn primary" id="summaryNext">Start the next day</button>
       </section>
+      </div><!-- /viewGame -->
 
-      <section class="panel scrapbook" aria-label="Scrapbook">
-        <h2>THE REAL TOASTYBOII</h2>
+      <div class="view" id="viewPoems" hidden>
+      <section class="panel scrapbook" id="poemsPanel" aria-label="Funny poems and facts">
+        <div class="back-row" style="margin:0 0 12px"><button class="btn primary" data-back-game>← Back to the game</button></div>
+        <h2>FUNNY POEMS &amp; FACTS — THE REAL TOASTYBOII</h2>
         <p class="sub">The pixel cat's a tribute, a game-shaped bouquet — this is the real ToastyBoii, in full display: a big fluffy ragdoll, white fur, dark face, pink nose, pink paw pads, and champion grace.</p>
         <div class="photos">
           <figure class="photo">
@@ -483,9 +555,13 @@
           <div class="fact"><h3>THE COSTCO BOX</h3><p>Give him a bed and he'll pass it right by — but a cardboard box? That's the penthouse, that's sky-high. The Costco box most of all: once he's in, he won't budge for a pat, a toy, or a din. Only Temptations can lure him out of the den. Then he goes back in. And you do it again.</p></div>
           <div class="fact"><h3>THE THESIS</h3><p>Ted gave Toasty a paragraph inside his thesis — no less — and a photo of noodle-watch closed his defence: the very last slide, watching Ted eat in his glory. Academically cited. A very good story.</p></div>
         </div>
+        <div class="back-row"><button class="btn primary" data-back-game>← Back to the game</button><button class="btn" data-goto-album>📸 Goofy Album →</button></div>
       </section>
+      </div><!-- /viewPoems -->
 
-      <section class="panel scrapbook" aria-label="Goofy photo album">
+      <div class="view" id="viewAlbum" hidden>
+      <section class="panel scrapbook" id="albumPanel" aria-label="Goofy photo album">
+        <div class="back-row" style="margin:0 0 12px"><button class="btn primary" data-back-game>← Back to the game</button></div>
         <h2>THE GOOFY PHOTO ALBUM</h2>
         <p class="sub">Ten more photos of the real ToastyBoii, straight from Ted's camera roll — no filters, no dignity, no regrets. This is the face the pixel cat above is doing his best to honour: dark mask, white blaze, blue eyes, pink nose, and fluff beyond all reason.</p>
         <div class="photos">
@@ -530,9 +606,12 @@
             <figcaption><b>The Side Hug.</b> On his side, one paw draped over the tum — hugging his own belly. The belly has won. It's a big fluffy belly and he guards it with pride: pat it at your peril. The paw decides.</figcaption>
           </figure>
         </div>
+        <div class="back-row"><button class="btn primary" id="albumClose">← Back to the game</button><button class="btn" data-goto-poems>📜 Funny Poems →</button></div>
       </section>
+      </div><!-- /viewAlbum -->
 
-      <section class="panel postcards" aria-label="Postcards from Brooklyn">
+      <div class="view" id="viewCards" hidden>
+      <section class="panel postcards" id="postcardsPanel" aria-label="Postcards from Brooklyn">
         <h2>POSTCARDS FROM BROOKLYN</h2>
         <p class="sub">The real Toasty lives in Brooklyn now, with Ted's best friend — and the postcards keep coming, again and again: real photos of the real cat, sent with love from his forever home. (Send Toasty to work in the <b>Mailman</b> outfit and he'll bring one home from his route.)</p>
         <div class="postcard-count" id="postcardCount">POSTCARDS BROUGHT HOME IN-GAME: 0</div>
@@ -572,7 +651,9 @@
         <p>Ted drove him there himself — seven hours, one car. Toasty was scared the whole way, near and far; he wouldn't eat his favourite snack, not a bite. Ted said goodbye on that ride, and it wasn't a good night.</p>
         <p>He's happy there. He's loved there. That's true through and through. And Ted misses him still — that's why this game greets you, and why your AI assistant is named ToastyBoii too.</p>
         <p>Somewhere in Brooklyn, a ragdoll of twelve lies asleep on his back, belly up to the skies — waiting for morning, as every day spins, and for ten treats. The ritual begins.</p>
+        <div class="back-row"><button class="btn primary" data-back-game>← Back to the game</button></div>
       </section>
+      </div><!-- /viewCards -->
 
       <footer>
         <div class="panel">Made for Ted, about ToastyBoii the cat — the real one's in Brooklyn, living his best life, flat on his back. Mrrp.</div>
@@ -1205,7 +1286,7 @@
     ctx.imageSmoothingEnabled = false;
     const U = 4; /* scene unit = 4 canvas px; scene is 160x90 units */
     function R(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x * U, y * U, w * U, h * U); }
-    function say(text) { $("bubble").textContent = text; }
+    function say(text) { $("bubbleText").textContent = text; }
     function log(html) { $("logLine").innerHTML = html; }
     function fmtTime(mins) {
       let h = Math.floor(mins / 60), m = mins % 60;
@@ -2037,7 +2118,8 @@
       armBubbleHide();
     };
     $("bubble").addEventListener("click", () => { clearTimeout(bubbleTimer); hideBubble(); });
-    $("bubble").title = "Tap to dismiss";
+    $("bubble").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clearTimeout(bubbleTimer); hideBubble(); } });
+    $("bubble").title = "Tap to hide";
     armBubbleHide();
     function setMode(mode, ms) {
       S.mode = mode;
@@ -2690,7 +2772,7 @@
       spawn("rainbow", pos.x + 14, pos.y - 2, 2);
       if (wasMailman && earned > 0) {
         say("Route complete! " + earned + " coins — tips included, " + tips + " to the good —\nand a postcard from Brooklyn, as a mailman should.");
-        log("<b>Toasty is home from the mail route</b> with <b>" + earned + " coins</b> in paw (wage plus <b>" + tips + " coins of delivery tips</b> — the Mailman bonus pays; wallet: " + S.coins + "). And tucked in the mailbag: a <b>Brooklyn postcard</b> of the real Toasty — see the Postcards panel below (" + S.postcards + " brought home so far). Spend the coins in the <b>Shop</b> — just not on kibble. Never kibble.");
+        log("<b>Toasty is home from the mail route</b> with <b>" + earned + " coins</b> in paw (wage plus <b>" + tips + " coins of delivery tips</b> — the Mailman bonus pays; wallet: " + S.coins + "). And tucked in the mailbag: a <b>Brooklyn postcard</b> of the real Toasty — see the Cards tab up top (" + S.postcards + " brought home so far). Spend the coins in the <b>Shop</b> — just not on kibble. Never kibble.");
       } else {
         say(earned > 0 ? "I'm back! I earned " + earned + " coins at the site —\nspend every one on me. That's only right." : "Back already? A shift of zero ticks.\nZero coins earned. Iconic. That's the trick.");
         log("<b>Toasty is home from work</b> with <b>" + earned + " coins</b> in paw (wallet: " + S.coins + ") — work wore him out, so a champion nap may soon come to call. Spend the coins in the <b>Shop</b>: Temptations, Fancy Feast, chicken breast, toys galore… just not kibble. Never kibble. Not ever. No more.");
@@ -2725,6 +2807,42 @@
     }
     $("btnShop").addEventListener("click", () => { ac(); S.lastInteraction = Date.now(); openShop(); });
     $("shopClose").addEventListener("click", () => { $("shopPanel").hidden = true; });
+    /* ---- Separate pages (tabs): Play / Album / Poems / Postcards ----
+       Tapping a tab swaps the WHOLE screen — the game view is replaced
+       by that page, starting at the top. No click-and-scroll, no panel
+       opening below the game. The sticky tab bar + a Back button at the
+       top and bottom of each page are the way back. */
+    const VIEWS = { game: "viewGame", album: "viewAlbum", poems: "viewPoems", cards: "viewCards" };
+    const TABS = { game: "tabGame", album: "tabAlbum", poems: "tabPoems", cards: "tabCards" };
+    let currentView = "game";
+    function showView(name) {
+      if (!VIEWS[name]) name = "game";
+      currentView = name;
+      Object.keys(VIEWS).forEach(k => { $(VIEWS[k]).hidden = k !== name; });
+      Object.keys(TABS).forEach(k => { $(TABS[k]).setAttribute("aria-selected", k === name ? "true" : "false"); });
+      const onAlbum = name === "album";
+      $("btnAlbum").setAttribute("aria-pressed", onAlbum ? "true" : "false");
+      $("btnAlbum").classList.toggle("primary", onAlbum);
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+    /* kept for save/load code that closes the album on apply */
+    function setAlbum(open) {
+      if (open) showView("album");
+      else if (currentView === "album") showView("game");
+      else { $("btnAlbum").setAttribute("aria-pressed", "false"); $("btnAlbum").classList.remove("primary"); }
+    }
+    $("tabGame").addEventListener("click", () => { ac(); S.lastInteraction = Date.now(); showView("game"); });
+    $("tabAlbum").addEventListener("click", () => { ac(); S.lastInteraction = Date.now(); showView("album"); });
+    $("tabPoems").addEventListener("click", () => { ac(); S.lastInteraction = Date.now(); showView("poems"); });
+    $("tabCards").addEventListener("click", () => { ac(); S.lastInteraction = Date.now(); showView("cards"); });
+    $("btnAlbum").addEventListener("click", () => {
+      ac(); S.lastInteraction = Date.now();
+      showView(currentView === "album" ? "game" : "album");
+    });
+    $("albumClose").addEventListener("click", () => { showView("game"); });
+    document.querySelectorAll("[data-back-game]").forEach(b => b.addEventListener("click", () => { ac(); showView("game"); }));
+    document.querySelectorAll("[data-goto-album]").forEach(b => b.addEventListener("click", () => { ac(); showView("album"); }));
+    document.querySelectorAll("[data-goto-poems]").forEach(b => b.addEventListener("click", () => { ac(); showView("poems"); }));
     document.querySelectorAll("#shopPanel [data-buy]").forEach(b => {
       b.addEventListener("click", () => buyItem(b.getAttribute("data-buy")));
     });
@@ -2900,6 +3018,7 @@
       $("summaryPanel").hidden = true;
       $("shopPanel").hidden = true;
       $("wardrobePanel").hidden = true;
+      setAlbum(false);
       $("pauseBtn").textContent = "Pause → Work";
       $("pauseBtn").setAttribute("aria-pressed", "false");
       setMode("idle", 0);
