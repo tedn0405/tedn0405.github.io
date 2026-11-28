@@ -427,6 +427,23 @@
       }
       .ritual-reminder:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-dark); }
       .ritual-reminder[hidden] { display: none !important; }
+      /* Persistent state banner: sleeping (with countdown) or stuck in
+         the Costco box — always visible above the care buttons, so a nap
+         never looks like nothing happened. */
+      .mode-banner {
+        margin-top: 10px; border: 3px solid var(--wood); border-radius: 8px;
+        box-shadow: 0 3px 0 var(--wood-dark); padding: 9px 10px;
+        font-size: 20px; line-height: 1.15; text-align: left;
+      }
+      .mode-banner[hidden] { display: none !important; }
+      .mode-banner.sleeping { background: #dbe7ff; }
+      .mode-banner.in-box { background: #ffe9a8; }
+      .mode-banner.in-window { background: #ffe3b3; }
+      @media (prefers-color-scheme: dark) {
+        .mode-banner.sleeping { background: #2c4470; color: #eef4ff; }
+        .mode-banner.in-box { background: #6b5518; color: #fff6da; }
+        .mode-banner.in-window { background: #6b4a18; color: #fff6da; }
+      }
       /* Pop panels (ritual / wardrobe / shop / day summary) are game dialogs:
          they appear centred over the game, on top of everything, instead of
          opening screens down the page where nobody sees them. */
@@ -438,6 +455,64 @@
       }
       .pop[hidden] { display: none !important; }
       #summaryPanel { z-index: 95; }
+      /* The morning ritual must never swallow the care buttons again.
+         It auto-opens on load, and as a full-height centred dialog it
+         sat right on top of the hotbar — a tap on Nap hit the dialog,
+         not the button, so the nap looked dead. Now: an explicit close
+         button in its corner, a tap anywhere outside it puts it away
+         (see the pointerdown handler in the script), and on phones it
+         is not an overlay at all (see the media query below): it sits
+         in flow in the scrolling controls, the pinned stage shrinks
+         while it is open, and the script scrolls it to the top of the
+         controls strip — the whole ritual, all five treat buttons
+         included, on one screen, with nothing painted over anything
+         else. Dismiss it with ✕ / Later, and the gold reminder above
+         the care buttons brings it back — Nap and Sleep are never
+         trapped under it. */
+      #ritualPanel h2 { padding-right: 48px; }
+      .ritual-close {
+        position: absolute; top: 6px; right: 6px;
+        min-height: 38px; min-width: 44px; padding: 2px 10px;
+        font-size: 17px; line-height: 1;
+      }
+      @media (max-width: 640px) {
+        /* On phones the ritual is not an overlay at all: it sits in
+           flow at the top of the scrolling controls, under Toasty's
+           pinned stage. Nothing is painted over anything else — the
+           HUD, the tabs, Toasty and his bubble all stay tappable.
+           Two things make the whole ritual visible at once, where the
+           plain in-flow card failed (500px+ of card in a ~230px-tall
+           controls strip, treat buttons lost below the fold):
+           1. while the ritual is open, the pinned stage shrinks to
+              58% width, handing its height to the controls strip;
+           2. the script scrolls the panel to the top of the strip the
+              moment it opens (see revealRitualPanel), so the strip
+              shows the ritual — heading, story, count, all five treat
+              buttons and Later — instead of the stats above it.
+           The base .pop rule centres fixed dialogs with left:50% /
+           top:50%. Under position:relative those become OFFSETS that
+           shove the panel 50% right and 50% down — half off-screen,
+           treat buttons unreachable. They must be cancelled here. */
+        #ritualPanel {
+          position: relative; transform: none;
+          left: auto; top: auto;
+          width: auto; max-height: none; overflow: visible;
+          margin: 10px 0 0; padding: 10px;
+          scroll-margin-top: 4px;
+          box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0;
+        }
+        .panel.game-panel:has(#ritualPanel:not([hidden])) .stage {
+          width: 58%; margin-left: auto; margin-right: auto;
+        }
+        #ritualPanel h2 { font-size: 12.5px; margin-bottom: 6px; }
+        #ritualPanel p { font-size: 15px; line-height: 1.15; margin-bottom: 6px; }
+        #ritualPanel .treat-count { font-size: 12px; margin: 2px 0 8px; }
+        #ritualPanel .people { gap: 6px; }
+        #ritualPanel .person { flex: 1 1 40%; font-size: 17px; min-height: 44px; padding: 5px 6px; }
+        #ritualPanel .ritual-later-row { margin-top: 8px !important; }
+        #ritualPanel #ritualLater { font-size: 17px; min-height: 44px; padding: 5px 8px; width: 100%; }
+        #ritualPanel .ritual-close { top: 4px; right: 4px; min-height: 38px; }
+      }
       /* On phones the whole game fits one screen like a phone game:
          HUD + tabs on top, Toasty's stage pinned under them, and only the
          controls underneath scroll — so tapping a button below never
@@ -519,6 +594,17 @@
           <div class="stat"><span class="name">Energy</span><div class="bar energy" id="barEnergy"><div></div></div><span class="num" id="numEnergy">80</span></div>
         </div>
 
+        <div class="mode-banner" id="modeBanner" hidden role="status"></div>
+
+      <section class="panel pop" id="ritualPanel" hidden aria-label="Morning treat ritual">
+        <button class="btn ritual-close" id="ritualClose" type="button" aria-label="Put the morning ritual away">✕</button>
+        <h2>THE MORNING RITUAL</h2>
+        <p>Every morning he waits in the living room light, crying for Temptations — his favourite bite. Five people live here; nobody's exempt from the tax: tap each person twice. Ten treats. No slacks — he'll count them.</p>
+        <div class="treat-count" id="treatCount">TREATS: 0 / 10</div>
+        <div class="people" id="peopleRow"></div>
+        <p class="ritual-later-row" style="margin-top:12px"><button class="btn" id="ritualLater">Later (he'll remember — cats always do)</button></p>
+      </section>
+
         <button class="ritual-reminder" id="ritualReminder" type="button" hidden>☀ Morning ritual waiting — tap to finish it</button>
 
         <div class="hotbar" id="hotbar" role="toolbar" aria-label="Care actions"></div>
@@ -543,14 +629,6 @@
 
         <p class="log" id="logLine">A big fluffy ragdoll is waiting for you — twelve years old, and he runs the whole crew. (It's a farm. He runs the farm.)</p>
         </div><!-- /controls-scroll -->
-      </section>
-
-      <section class="panel pop" id="ritualPanel" hidden aria-label="Morning treat ritual">
-        <h2>THE MORNING RITUAL</h2>
-        <p>Every morning he waits in the living room light, crying for Temptations — his favourite bite. Five people live here; nobody's exempt from the tax: tap each person twice. Ten treats. No slacks — he'll count them.</p>
-        <div class="treat-count" id="treatCount">TREATS: 0 / 10</div>
-        <div class="people" id="peopleRow"></div>
-        <p style="margin-top:12px"><button class="btn" id="ritualLater">Later (he'll remember — cats always do)</button></p>
       </section>
 
       <section class="panel pop" id="wardrobePanel" hidden aria-label="Wardrobe">
@@ -605,6 +683,7 @@
           <div class="fact"><h3>TOY ECONOMICS</h3><p>His favourite toys cost a buck fifty, tops: Dollarama feathers and packaging straps. The strap is free and he loves it the best — expensive taste in cheap things. He's blessed.</p></div>
           <div class="fact"><h3>THE CABLE INCIDENT</h3><p>He chewed power cables — a shocking wee crime — till citrus peel stopped him, one peel at a time. The mighty hunter, the terror, the beast: defeated by orange. His chewing decreased.</p></div>
           <div class="fact"><h3>THE BALCONY CHAIR</h3><p>By the balcony door there's a chair in the sun, where he sits and he chatters — ek-ek, what fun — at the birds flying by, in the warm golden light. It's his throne, it's his post, it's his chair by right.</p></div>
+          <div class="fact"><h3>THE WINDOW CHAIR</h3><p>There's a chair by the window and it's his, through and through — he lays there all the time, in the light, with the view. It's a default setting, like the Costco box too: if he's not in the box, check the chair. He's there. It's true.</p></div>
           <div class="fact"><h3>STRANGERS vs TED</h3><p>He's scared of strangers — he'll hide, he'll flee — but Ted he trusted from the first day, you see. On cold nights he slept by Ted's leg in the deep: some people are safe, and Ted's his to keep.</p></div>
           <div class="fact"><h3>THE VOICE</h3><p>His voice is high-pitched and he uses it lots — mostly crying for treats (he connects all the dots). Turn the sound on in-game, take a listen, you'll see: it's the game's best impression of His Majesty.</p></div>
           <div class="fact"><h3>THE FOOD TRUTH</h3><p>He hates kibble flat — even fancy, even good; he won't touch the stuff, though he probably could. Fancy Feast, frozen chicken, Temptations — those three make him happiest. Kibble? Grump city.</p></div>
@@ -1216,6 +1295,20 @@
         "............",
         "............"
       ],
+      window: [
+        "............",
+        "..XX....XX..",
+        "..XRRRRRRX..",
+        "..XRRRRRRX..",
+        "...XXXXXX...",
+        ".XRRRRRRRRX.",
+        ".XXXXXXXXXX.",
+        "..X......X..",
+        "..X......X..",
+        "............",
+        "............",
+        "............"
+      ],
       wardrobe: [
         ".XXXXXXXXXX.",
         ".XxxxxxxxxX.",
@@ -1289,6 +1382,9 @@
       outfit: "none", scene: "yard",
       mode: "idle",           /* idle | sleep | knead | play | sun | hide | fight */
       modeUntil: 0,
+      modeMs: 0,              /* duration the current mode was set with (0 = untimed) */
+      modeTicksLeft: 0,       /* timed modes count down in 300ms game ticks, never wall-clock time */
+      snoreTicks: 0,          /* ticks until the next snore while sleeping */
       counters: null,
       ritualDone: false, ritualCount: 0,
       event: null,            /* {type, deadline} */
@@ -1310,7 +1406,7 @@
     const RAINBOW = ["#ff5a5a","#ff9f2e","#ffe14d","#5ecb5e","#4aa8ff","#b06bff","#ff6fb5"];
     const FAB_LINES = ["SLAY. Nap, but make it fashion, I say —\nbelly up, fabulous, every day.", "Yasss — belly to the sky and I'm glowing,\nthe fabulous in me is simply overflowing.", "I'm not dramatic, I'm theatrical, dear —\nthe stage is this house and the star is right here.", "Serving fluff, serving face, serving looks —\nput my portrait inside all the history books.", "Rainbow energy: MAXIMUM, set to the top —\nI'm the best thing this house has got. Full stop.", "Born to be adored, and I know it, it's true —\nadoration accepted. Yes, even from you.", "Sparkle's a lifestyle, I live it each day —\nI shimmer, I shine, in a fabulous way.", "Too glam to give a damn — pass the treats, hold the calls —\nI'm the most fabulous cat in these walls."];
     function resetCounters() {
-      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, postcards: 0, tips: 0 };
+      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0 };
     }
     resetCounters();
 
@@ -1352,10 +1448,14 @@
       let hh = h % 12; if (hh === 0) hh = 12;
       return hh + ":" + (m < 10 ? "0" : "") + m + " " + ap;
     }
+    /* One single nightfall for the whole game: the hotbar Nap button, the
+       Sleep button, its label, and the phase name all read this constant,
+       so they can never disagree about when "sleep for the night" starts. */
+    const NIGHT_START_MINUTES = 19 * 60; /* 7:00 PM */
     function phase() {
       const h = S.minutes / 60;
       if (h < 11) return "Morning"; if (h < 16) return "Afternoon";
-      if (h < 19.5) return "Evening"; return "Night";
+      if (h < NIGHT_START_MINUTES / 60) return "Evening"; return "Night";
     }
     function clampStats() {
       ["fullness", "joy", "energy"].forEach(k => { S[k] = Math.max(0, Math.min(100, S[k])); });
@@ -1377,6 +1477,33 @@
         $("num" + n).textContent = Math.round(v);
       });
       if (typeof scheduleAutoSave === "function") scheduleAutoSave();
+      syncModeBanner();
+    }
+    /* Keep the sleeping / in-box state on screen the whole time it lasts.
+       Called from refreshHUD, which the clock tick runs every 300ms, so
+       the nap countdown stays live. */
+    function syncModeBanner() {
+      const el = $("modeBanner"); if (!el) return;
+      if (S.mode === "sleep") {
+        /* Seconds left comes from the tick countdown (see setMode):
+           1 tick = 300ms of game time. A wall-clock reading froze
+           this banner at "60s left" forever whenever the page clock
+           stalled, even though Toasty had long since woken up. */
+        const secs = S.modeTicksLeft ? Math.ceil(S.modeTicksLeft * 300 / 1000) : 0;
+        el.hidden = false;
+        el.className = "mode-banner sleeping";
+        el.textContent = "💤 Sleeping… " + (secs > 0 ? secs + "s left of this nap" : "deep asleep") + " — tap Treat to wake him with Temptations, or keep poking him to grumble him awake.";
+      } else if (S.mode === "box") {
+        el.hidden = false;
+        el.className = "mode-banner in-box";
+        el.textContent = "📦 In the Costco box — he won't nap, sleep, or leave from in here. Tap Treat (Temptations) to lure him out first, then Nap will work.";
+      } else if (S.mode === "window") {
+        el.hidden = false;
+        el.className = "mode-banner in-window";
+        el.textContent = "🪟 Laying on the chair by the window — one of his default settings. He's in the light, watching the world go by. Pats and treats still reach him here.";
+      } else {
+        el.hidden = true;
+      }
     }
     function addBond(n, why) {
       S.bond += n;
@@ -1406,6 +1533,7 @@
       { id: "knead", icon: "pillow", label: "Boyfriend" },
       { id: "nap", icon: "nap", label: "Nap" },
       { id: "box", icon: "box", label: "Box" },
+      { id: "window", icon: "window", label: "Window" },
       { id: "sun", icon: "sun", label: "Sun" },
       { id: "peel", icon: "peel", label: "Citrus" },
       { id: "wardrobe", icon: "wardrobe", label: "Wardrobe" }
@@ -1464,6 +1592,11 @@
         log("The wardrobe is <b>inside the house</b> — head in through the door, then tap Wardrobe once more.");
         return;
       }
+      /* Never stack dialogs: the ritual steps aside (its gold reminder
+         stays above the care buttons) so the wardrobe is the only panel up. */
+      $("ritualPanel").hidden = true;
+      $("shopPanel").hidden = true;
+      if (typeof syncRitualReminder === "function") syncRitualReminder();
       $("wardrobePanel").hidden = false;
       say("Pick a look, any look — he rocks them all,\nfrom mailman to rapper, he answers the call.");
     }
@@ -1501,6 +1634,19 @@
       setTimeout(() => { $("ritualPanel").hidden = true; }, 1600);
       clampStats(); refreshHUD();
     }
+    /* On phones the ritual panel lives in the scrolling controls strip
+       under the pinned stage. The moment it opens, scroll it to the top
+       of that strip (the stage also shrinks while it's open — see the
+       :has rule in the stylesheet), so the whole ritual, treat buttons
+       included, is on screen instead of lost below the fold. Desktop's
+       centred dialog needs no scrolling. */
+    function revealRitualPanel() {
+      if (!window.matchMedia || !window.matchMedia("(max-width: 640px)").matches) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const p = $("ritualPanel");
+        if (p && !p.hidden) p.scrollIntoView({ block: "start", behavior: "auto" });
+      }));
+    }
     function startRitual() {
       S.ritualCount = 0; S.ritualDone = false;
       PEOPLE.forEach(p => {
@@ -1511,6 +1657,7 @@
       });
       $("treatCount").textContent = "TREATS: 0 / 10";
       $("ritualPanel").hidden = false;
+      revealRitualPanel();
       say("MEEP! MEEP! MEEP! The morning's begun —\ntreats are now due, from everyone, two from each one!");
       meow(true);
     }
@@ -1518,6 +1665,31 @@
       $("ritualPanel").hidden = true;
       say("…he's still in the living room, crying away.\nJust so you know. He'll be there all day.");
       log("You skipped the ritual — a bold thing to do. Toasty stays in the living room, <b>crying for treats</b> at you. The panel returns tomorrow at dawn. It always returns. The tax marches on.");
+      syncRitualReminder();
+    });
+    /* Put the ritual away without the scolding: the ✕ in its corner.
+       The gold reminder stays above the care buttons, so it is never
+       lost — and Nap / Sleep are never blocked by it again. */
+    $("ritualClose").addEventListener("click", () => {
+      $("ritualPanel").hidden = true;
+      syncRitualReminder();
+    });
+    /* Tap anywhere outside the ritual and it gets out of the way. This
+       deliberately does NOT stop the tap: pointerdown only hides the
+       panel, so the same tap still lands on whatever was tapped. */
+    document.addEventListener("pointerdown", (e) => {
+      const p = $("ritualPanel");
+      if (!p || p.hidden) return;
+      if (p.contains(e.target)) return;
+      if (e.target === $("ritualReminder")) return;
+      /* A tap on another button is that button's business, not a
+         dismissal: Nap's own handler sweeps the ritual away as the nap
+         starts (startChampionNap / endDay hide every pop panel), and
+         yanking the panel away mid-tap could move the very button
+         being tapped. Non-button taps — the scene, the page — dismiss
+         it, and the gold reminder brings it back. */
+      if (e.target.closest && e.target.closest("button")) return;
+      p.hidden = true;
       syncRitualReminder();
     });
     /* If the ritual dialog is dismissed unfinished, a gold reminder sits
@@ -1532,6 +1704,7 @@
       ac(); S.lastInteraction = Date.now();
       $("ritualPanel").hidden = false;
       syncRitualReminder();
+      revealRitualPanel();
     });
 
     /* ---------------- knead frames per outfit ---------------- */
@@ -1582,6 +1755,7 @@
     /* ---------------- where is the cat ---------------- */
     function catPos() {
       if (S.mode === "box") return { x: 9, y: 60, kind: "box" };
+      if (S.mode === "window") return { x: 64, y: 35, kind: "window" };
       if (S.scene === "yard") {
         if (S.mode === "sun") return { x: 57, y: 34, kind: "sit" };
         if (S.mode === "sleep") return { x: 92, y: 62, kind: "sleep" };
@@ -1788,6 +1962,15 @@
       if (ph === "night") { R(88, 13, 4, 4, "#e8ecf5"); }
       R(80, 10, 2, 26, "#5d3a1a"); R(68, 22, 28, 2, "#5d3a1a");
       R(64, 8, 4, 32, "#d64541"); R(96, 8, 4, 32, "#d64541"); R(64, 38, 36, 2, "#8a5a2b");
+      /* the chair by the window — HIS chair, for laying in the light all day */
+      R(61, 40, 42, 3, "#6e4525");
+      R(63, 41, 38, 9, "#b5503c"); R(63, 41, 38, 2, "#c96a52");
+      R(65, 43, 34, 1, "#c96a52");
+      R(60, 47, 44, 3, "#8a5a2b");
+      R(60, 50, 5, 9, "#8a5a2b"); R(99, 50, 5, 9, "#8a5a2b");
+      R(65, 50, 34, 5, "#d64541"); R(65, 50, 34, 2, "#e2607e");
+      R(65, 55, 34, 2, "#8a5a2b");
+      R(66, 57, 3, 6, "#6e4525"); R(95, 57, 3, 6, "#6e4525");
       /* wardrobe — tap it! */
       const wOpen = !$("wardrobePanel").hidden;
       R(5, 15, 29, 45, "#5d3a1a");
@@ -2027,7 +2210,7 @@
         return;
       }
       let spr;
-      if (pos.kind === "sleep") { spr = outfitSleepCv[S.outfit]; }
+      if (pos.kind === "sleep" || pos.kind === "window") { spr = outfitSleepCv[S.outfit]; }
       else if (pos.kind === "knead") {
         spr = kneadCv[S.outfit][Math.floor(t / 170) % 2];
       } else { spr = outfitSitCv[S.outfit]; }
@@ -2041,11 +2224,12 @@
         }
         if (S.wiggleUntil && Date.now() < S.wiggleUntil) dx += (Math.random() - 0.5) * 4;
         if (S.mode === "play") {
-          const p = 1 - Math.max(0, (S.modeUntil - Date.now()) / 1800);
+          const p = 1 - Math.max(0, Math.min(1, (S.modeTicksLeft * 300) / (S.modeMs || 1800)));
           dy -= Math.abs(Math.sin(p * Math.PI * 3)) * 16;   /* three big bounces now */
           dx += Math.sin(p * Math.PI * 4) * 3;
         }
         if (S.mode === "sleep") dy += Math.sin(t / 620) * (1.4 + (S.sleepDepth || 0) / 55);  /* big sleepy breathing, deeper as the nap deepens */
+        if (S.mode === "window") dy += Math.sin(t / 620) * 1.1;  /* slow, contented breathing while he lays in the window light */
         if (Date.now() < S.returningUntil) { const rp = 1 - (S.returningUntil - Date.now()) / 1800; dx += (1 - rp) * 85 * U; } /* walking back in from work */
         if (S.mode === "knead") dx += Math.sin(t / 170) * 1.6;  /* rocking along with the knead */
         if (Date.now() < S.zoomUntil) {                          /* ZOOMIES */
@@ -2165,6 +2349,23 @@
       clampStats(); refreshHUD();
       return true;
     }
+    /* ---------------- the chair by the window: he lays there all the time ---------------- */
+    function startWindowLay(auto) {
+      if (S.scene !== "house") return false;
+      setMode("window", 0);
+      S.counters.window++;
+      S.joy = Math.min(100, S.joy + 5);
+      purrBurst();
+      if (auto) {
+        say("…and he's on the chair by the window, laid out in the light.\nNobody saw him decide. It's simply his right.");
+        log("Toasty has taken the <b>chair by the window</b> — laying there is one of his <b>default settings</b>, like the Costco box. Light on the fluff, eyes half on the world going by. He'll be there a while. He's always there a while.");
+      } else {
+        say("Chair. Window. Light on the fluff, laid out long.\nThis is the spot. This is where I belong.");
+        log("Toasty climbs onto the <b>chair by the window</b> and lays out in the light — his spot, by right, morning to night. Laying here and sitting in the <b>Costco box</b> are his two default settings: leave him be long enough and he'll pick one himself.");
+      }
+      clampStats(); refreshHUD();
+      return true;
+    }
     function lureOutOfBox() {
       setMode("idle", 0);
       meow(true);
@@ -2196,8 +2397,18 @@
     function setMode(mode, ms) {
       S.mode = mode;
       S.modeUntil = ms ? Date.now() + ms : 0;
+      /* The duration is ALSO counted down in game ticks by the clock
+         interval, and the tick countdown is the one that decides when
+         the mode ends. Wall-clock time alone used to end naps — and
+         anywhere the page clock stalls or is frozen, the nap (and its
+         "Sleeping…" banner) stuck at 60s forever. The 300ms tick is
+         the game's own heartbeat: a 60s nap is exactly 200 ticks, on
+         every device, and the banner counts those same ticks down. */
+      S.modeMs = ms || 0;
+      S.modeTicksLeft = ms ? Math.max(1, Math.round(ms / 300)) : 0;
+      if (mode === "sleep") S.snoreTicks = 4; /* first snore lands ~1s in */
     }
-    function wake() { if (S.mode === "sleep" || S.mode === "knead" || S.mode === "sun") setMode("idle", 0); }
+    function wake() { if (S.mode === "sleep" || S.mode === "knead" || S.mode === "sun" || S.mode === "window") setMode("idle", 0); }
 
     function doAction(id) {
       ac(); /* unlock audio on first tap */
@@ -2206,6 +2417,11 @@
       if (S.mode === "box") {
         if (id === "treat") { lureOutOfBox(); /* fall through: the treat is served */ }
         else if (id === "box") { say("I'm already in the box. I'm not in it twice.\nOne box, one cat — and the fit is precise."); return; }
+        else if (id === "nap") {
+          say("I can't nap in the box — the box is for SITTING.\nLure me out with Treat (Temptations) first, then I'll nap. No quitting!");
+          log("Toasty is in the <b>Costco box</b>, so <b>Nap / Sleep</b> can't start from here. Tap <b>Treat</b> (Temptations) to lure him out of the box first — then tap Nap again and he'll flop right over.");
+          return;
+        }
         else {
           say(BOX_REFUSALS[Math.floor(Math.random() * BOX_REFUSALS.length)]);
           log("He's in the <b>Costco box</b> and he is NOT coming out — not for that, not for anything, no shadow of doubt. <b>Temptations</b> are the only lure that works on this cat. The box has spoken. That's that.");
@@ -2292,7 +2508,7 @@
         log("He kneads the big pillow — <b>with his back legs</b>, never the front. Nobody knows why; it's not a stunt. It's the boyfriend. Don't ask. Just applaud the hunt. (For comfort.)");
       }
       else if (id === "nap") {
-        if (S.minutes >= 20 * 60) { endDay(false); return; }
+        if (S.minutes >= NIGHT_START_MINUTES) { endDay(false); return; }
         startChampionNap(false);
       }
       else if (id === "box") {
@@ -2302,6 +2518,15 @@
           return;
         }
         startBoxSit(false);
+        return;
+      }
+      else if (id === "window") {
+        if (S.scene !== "house") {
+          say("My window chair's inside — by the window, in the light!\nHead into the house; the chair's there by right.");
+          log("The <b>chair by the window</b> is <b>inside the house</b>, right under the window — head in through the door, then tap Window once more.");
+          return;
+        }
+        startWindowLay(false);
         return;
       }
       else if (id === "sun") {
@@ -2334,18 +2559,22 @@
       }
       S.scene = name;
       if (S.mode === "fight") endFight("done");
-      if (S.mode === "knead") setMode("idle", 0);
+      if (S.mode === "knead" || S.mode === "window") setMode("idle", 0);
       if (name === "yard" && S.bird) { /* bird stays in the yard */ }
       if (name === "house") { S.bird = null; hideBirdBanner(); }
       if (name === "yard") $("wardrobePanel").hidden = true;
       $("btnYard").setAttribute("aria-pressed", name === "yard" ? "true" : "false");
       $("btnHouse").setAttribute("aria-pressed", name === "house" ? "true" : "false");
-      if (name === "house") { say("Home sweet home — boyfriend's here, wardrobe's here.\nEverything I love is conveniently near."); log("Inside: the <b>wardrobe</b> (tap it), the <b>boyfriend</b> pillow, the bed so wide, and a bowl of noodles under surveillance, eagle-eyed."); }
+      if (name === "house") { say("Home sweet home — boyfriend's here, wardrobe's here.\nEverything I love is conveniently near."); log("Inside: the <b>wardrobe</b> (tap it), the <b>boyfriend</b> pillow, the <b>chair by the window</b> for laying in the light, the <b>Costco box</b> on the floor, the bed so wide, and a bowl of noodles under surveillance, eagle-eyed."); }
       else { say("Outside! Sun's out, fluff's out, let's play!\nThe yard is my kingdom by light of the day."); log("The yard: his <b>chair by the door</b>, the garden in bloom, and birds who don't know they're being watched from his room. (The yard. From the yard.)"); }
     }
     $("btnYard").addEventListener("click", () => setScene("yard"));
     $("btnHouse").addEventListener("click", () => setScene("house"));
-    $("btnSleep").addEventListener("click", () => { ac(); if (S.minutes >= 19 * 60) endDay(false); else doAction("nap"); });
+    /* The Sleep button and the hotbar Nap button are the SAME action:
+       both go through doAction("nap"), which ends the day at nightfall
+       (NIGHT_START_MINUTES) and naps before it — no separate threshold
+       here that could bypass the Costco-box block or disagree. */
+    $("btnSleep").addEventListener("click", () => { doAction("nap"); });
 
     /* ---------------- events ---------------- */
     function showEvent(text, buttons) {
@@ -2480,10 +2709,15 @@
     function endDay(auto) {
       if (dayEnded) return;
       dayEnded = true;
+      /* The day summary is the only dialog that should be up now. */
+      $("ritualPanel").hidden = true;
+      $("wardrobePanel").hidden = true;
+      $("shopPanel").hidden = true;
       if (S.event) { S.event = null; hideEvent(); }
       S.bird = null;
       S.fight = null;
       setMode("idle", 0);
+      syncModeBanner(); /* banner follows the mode — cleared for the summary and the next day, never left showing a dead nap countdown */
       const c = S.counters;
       $("summaryTitle").textContent = "DAY " + S.day + " — DONE";
       const items = [];
@@ -2496,6 +2730,7 @@
       items.push("Work shifts: " + c.shifts + " · Coins earned today: " + c.earnedToday + " (he worked, he earned, he came home and yearned — for snacks)");
       items.push("Kibble offered and refused: " + c.kibble + " (not once did he bite — the poem was right)");
       items.push("Costco box sits: " + c.box + " (he only ever left for Temptations — the box is a palace, the treats are the key)");
+      items.push("Window-chair lays: " + (c.window || 0) + " (the chair by the window, laid out in the light — a default setting, like the box, by right)");
       items.push("Delivery tips earned: " + c.tips + " coins · Brooklyn postcards brought home: " + c.postcards + " (the mail route provides — the real Toasty, by post, besides)");
       items.push("Bond so far: ♥ " + S.bond + " (and growing each day, like the fluff — here to stay)");
       items.push(auto ? "He fell asleep mid-everything, flat on his back — as is tradition, the champion's knack." : "He curls up for the night, on his back, belly high — a king at his rest 'neath the evening sky.");
@@ -2531,8 +2766,9 @@
         S.energy = Math.min(100, S.energy + 0.85);
         S.joy = Math.min(100, S.joy + 0.05);
         S.sleepDepth = Math.min(100, S.sleepDepth + 2.5);
-        if (Date.now() > S.snoreAt) {
-          S.snoreAt = Date.now() + 2600 + Math.random() * 1600;
+        if (S.snoreTicks > 0) S.snoreTicks--;
+        if (S.snoreTicks <= 0) {
+          S.snoreTicks = 9 + Math.floor(Math.random() * 6); /* next snore in ~2.7–4.2s of ticks */
           snoreSound();
           const sp = catPos();
           spawn("z", sp.x + 4, sp.y - 3, 1);
@@ -2554,11 +2790,13 @@
           if (k === "e") S.energy -= whole;
         }
       });
-      /* mode expiry */
-      if (S.modeUntil && Date.now() > S.modeUntil) {
+      /* mode expiry — counted down in ticks (see setMode), so a nap
+         ends after its 200 ticks even where the wall clock stalls */
+      if (S.modeTicksLeft > 0) S.modeTicksLeft--;
+      if (S.modeTicksLeft === 0 && S.modeMs > 0) {
         const was = S.mode;
         setMode("idle", 0);
-        if (was === "sleep") { S.sleepDepth = 0; S.wakeAttempts = 0; $("bubble").classList.remove("snoring"); say("…I'm up. I'm up. That nap was elite.\nA championship snooze. Now — where is my treat?"); }
+        if (was === "sleep") { S.sleepDepth = 0; S.wakeAttempts = 0; $("bubble").classList.remove("snoring"); /* A finished nap counts as activity: without this, lastInteraction is still minutes old, so the champion-sleeper check below re-naps him in this same tick — the wake line is overwritten, the banner jumps straight back to ~60s, and the nap looks endless. He now gets a real awake window first. */ S.lastInteraction = Date.now(); say("…I'm up. I'm up. That nap was elite.\nA championship snooze. Now — where is my treat?"); }
         if (was === "play") say("Okay — toy defeated, battle complete.\nNow we flop. Flopping cannot be beat.");
         if (was === "knead") say("The boyfriend's been kneaded, front to back, side to side —\nback legs only, with champion pride.");
       }
@@ -2578,16 +2816,23 @@
       if (S.scene === "yard" && !S.bird && !S.event && S.minutes > 7 * 60 && S.minutes < 19 * 60 && Math.random() < 0.006) landBird();
       if (S.bird && Date.now() > S.bird.until) { S.bird = null; hideBirdBanner(); }
       /* sleep button label */
-      $("btnSleep").textContent = S.minutes >= 19 * 60 ? "Sleep for the night" : "Nap";
+      $("btnSleep").textContent = S.minutes >= NIGHT_START_MINUTES ? "Sleep for the night" : "Nap";
       /* random zoomies — he simply must go */
       if (S.mode === "idle" && !reducedMotion && !S.event && Date.now() > S.zoomUntil && Math.random() < 0.05) {
         S.zoomUntil = Date.now() + 1200;
         S.zoomDir = Math.random() < 0.5 ? -1 : 1;
         if (Math.random() < 0.5) say("*ZOOMIES*");
       }
-      /* champion sleeper: leave him idle and he WILL nap — he sleeps through most of the day */
+      /* his default settings: leave him idle and he settles into one of
+         his spots — laying on the chair by the window or sitting in the
+         Costco box (both house defaults), or a champion nap anywhere */
       if (S.mode === "idle" && !S.event && !S.fight && Date.now() - S.lastInteraction > 26000 && S.minutes > 7 * 60) {
-        if (S.scene === "house" && Math.random() < 0.3) { if (!startBoxSit(true)) startChampionNap(true); }
+        if (S.scene === "house") {
+          const pick = Math.random();
+          if (pick < 0.42) { if (!startWindowLay(true)) startChampionNap(true); }
+          else if (pick < 0.78) { if (!startBoxSit(true)) startWindowLay(true); }
+          else startChampionNap(true);
+        }
         else startChampionNap(true);
       }
       /* idle chatter */
@@ -2614,6 +2859,7 @@
       if (S.scene === "house") {
         if (ux >= 3 && ux <= 36 && uy >= 11 && uy <= 62) { openWardrobe(); return; }
         if (ux >= 3 && ux <= 45 && uy >= 62 && uy <= 89) { doAction("box"); return; }
+        if (ux >= 59 && ux <= 105 && uy >= 38 && uy <= 64) { doAction("window"); return; }
         if (ux >= 55 && ux <= 104 && uy >= 60 && uy <= 80) { doAction("knead"); return; }
         if (ux >= 112 && ux <= 158 && uy >= 31 && uy <= 66) { doAction("nap"); return; }
         if (ux >= 142 && ux <= 160 && uy >= 48 && uy <= 84) { doAction("peel"); return; }
@@ -2671,6 +2917,13 @@
 
     /* ---------------- champion sleeper ---------------- */
     function startChampionNap(auto) {
+      /* Get every pop dialog out of the way first: a nap that starts
+         behind the morning-ritual (or shop / wardrobe) overlay runs its
+         whole 60 seconds invisibly and looks exactly like a dead button. */
+      $("ritualPanel").hidden = true;
+      $("wardrobePanel").hidden = true;
+      $("shopPanel").hidden = true;
+      if (typeof syncRitualReminder === "function") syncRitualReminder();
       setMode("sleep", 60000);
       S.napStartedAt = Date.now();
       S.sleepDepth = 12; S.wakeAttempts = 0;
@@ -2687,8 +2940,10 @@
     }
     function fullWake(msg) {
       setMode("idle", 0);
+      S.lastInteraction = Date.now(); /* waking him is an interaction — don't let the idle auto-nap re-trigger instantly and resurrect the sleeping banner */
       S.sleepDepth = 0; S.wakeAttempts = 0;
       $("bubble").classList.remove("snoring");
+      syncModeBanner();
       if (msg) say(msg);
     }
     function wakeForTreats() {
@@ -2871,6 +3126,11 @@
     }
     function openShop() {
       if (S.paused) { say("He's at work earning — the shop must wait.\nIt opens when he's home, with coins on his plate."); return; }
+      /* Never stack dialogs: the ritual steps aside (its gold reminder
+         stays above the care buttons) so the shop is the only panel up. */
+      $("ritualPanel").hidden = true;
+      $("wardrobePanel").hidden = true;
+      if (typeof syncRitualReminder === "function") syncRitualReminder();
       $("shopPanel").hidden = false;
       refreshShop();
       say("The shop! For me! Obviously, yes —\nspend on the king, in his fluffy finesse.");
@@ -3231,7 +3491,7 @@
       setSaveStatus("<b>Welcome back — auto-save loaded.</b> Day " + S.day + ", " + fmtTime(S.minutes) + " — " + S.coins + " coins, Bond ♥ " + S.bond + ". You're right where you left off; the game keeps saving itself as you play.");
       log("<b>Welcome back.</b> Your auto-save loaded — Day " + S.day + ", " + fmtTime(S.minutes) + ", wearing the <b>" + OUTFITS[S.outfit].name + "</b> look, " + S.postcards + " Brooklyn postcard" + (S.postcards === 1 ? "" : "s") + " brought home. No file needed — the game remembered on its own.");
       say("You're back! Day " + S.day + ", just where we left it —\nthe game remembered. Now: treats. Credit it.");
-      if (!S.ritualDone && S.minutes < 11 * 60) $("ritualPanel").hidden = false;
+      if (!S.ritualDone && S.minutes < 11 * 60) { $("ritualPanel").hidden = false; revealRitualPanel(); }
     } else {
       startRitual();
       log("<b>Day 1.</b> 6:00 AM. Toasty is in the living room, crying for treats. This is not a drill — it happens each morning, it's simply the deal. Five people. Ten treats. Keep it real.");
