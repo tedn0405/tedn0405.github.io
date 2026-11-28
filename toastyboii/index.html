@@ -82,6 +82,7 @@
         .hud { border-left: 0; border-right: 0; border-top: 0; border-radius: 0; margin-bottom: 0; box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0; }
         .pride-strip { margin: 8px 8px 0; }
         .tabbar { top: 0; border-left: 0; border-right: 0; border-radius: 0; margin: 0 0 8px; padding: 6px; gap: 5px; }
+        .event-banner { border-left: 0; border-right: 0; border-radius: 0; margin: 0 0 8px; }
         .tabbar .tab { font-size: 9.5px; min-height: 50px; padding: 8px 2px; }
         .tabbar .tab .tab-sub { font-size: 15px; }
         .panel { border-left: 0; border-right: 0; border-radius: 0; padding: 12px 10px 14px; margin-bottom: 10px; box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0; }
@@ -202,13 +203,23 @@
       .bubble { animation: bubbleBob 1.5s ease-in-out infinite; }
       @keyframes bubbleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
       @media (prefers-reduced-motion: reduce) { .bubble { animation: none; } }
+      /* The event / strike banner lives directly under the tab bar, as a
+         sibling of the views — NOT inside the scrolling controls — so it
+         is a top-layer surface on every tab, never buried below the fold
+         or under the sticky tab bar (z-index 30), and its buttons are
+         always reachable by a real tap. */
       .event-banner {
-        margin-top: 10px;
+        position: relative; z-index: 40; flex: none;
+        margin: 0 0 12px;
         background: #ffe9a8; border: 3px solid var(--wood); border-radius: 8px;
         padding: 10px 12px;
       }
       .event-banner p { margin: 0 0 8px; font-size: 21px; }
       .event-banner .row { display: flex; gap: 8px; flex-wrap: wrap; }
+      .event-banner .event-status {
+        margin: 8px 0 0; font-size: 18px; line-height: 1.2; color: var(--ink-soft);
+      }
+      .event-banner .event-status[hidden] { display: none !important; }
 
       /* ---------- stats ---------- */
       .stats { margin-top: 12px; display: grid; gap: 7px; }
@@ -567,6 +578,16 @@
         <button class="tab" role="tab" id="tabCards" aria-selected="false" aria-controls="viewCards">💌 CARDS<span class="tab-sub">Brooklyn postcards</span></button>
       </nav>
 
+      <!-- The event / strike banner: a top-layer surface under the tab
+           bar, outside every view and outside the scrolling controls,
+           so it stays visible (and its buttons tappable) on every tab
+           and never hides below the fold. -->
+      <div class="event-banner" id="eventBanner" hidden>
+        <p id="eventText"></p>
+        <div class="row" id="eventBtns"></div>
+        <p class="event-status" id="eventStatus" hidden></p>
+      </div>
+
       <div class="view" id="viewGame">
       <section class="panel game-panel" id="gamePanel" aria-label="Toasty's homestead">
         <div class="stage">
@@ -583,11 +604,6 @@
         </div>
 
         <div class="controls-scroll" id="controlsScroll">
-        <div class="event-banner" id="eventBanner" hidden>
-          <p id="eventText"></p>
-          <div class="row" id="eventBtns"></div>
-        </div>
-
         <div class="stats" aria-label="Toasty's needs">
           <div class="stat"><span class="name">Treats</span><div class="bar fullness" id="barFullness"><div></div></div><span class="num" id="numFullness">70</span></div>
           <div class="stat"><span class="name">Joy</span><div class="bar joy" id="barJoy"><div></div></div><span class="num" id="numJoy">70</span></div>
@@ -687,6 +703,7 @@
           <div class="fact"><h3>STRANGERS vs TED</h3><p>He's scared of strangers — he'll hide, he'll flee — but Ted he trusted from the first day, you see. On cold nights he slept by Ted's leg in the deep: some people are safe, and Ted's his to keep.</p></div>
           <div class="fact"><h3>THE VOICE</h3><p>His voice is high-pitched and he uses it lots — mostly crying for treats (he connects all the dots). Turn the sound on in-game, take a listen, you'll see: it's the game's best impression of His Majesty.</p></div>
           <div class="fact"><h3>THE FOOD TRUTH</h3><p>He hates kibble flat — even fancy, even good; he won't touch the stuff, though he probably could. Fancy Feast, frozen chicken, Temptations — those three make him happiest. Kibble? Grump city.</p></div>
+          <div class="fact"><h3>THE GREAT TREAT STRIKE</h3><p>Sometimes he stops eating his own food outright — treats only, nothing else, not one bite. Ted's cure was a boycott: no treats at all, not a single one, until he ate like he should. And he did go back — but then he started calling Ted over to WATCH him eat. Every bite. Full eye contact. <i>"I'm eating my food now. You happy?"</i> …And a little later, he'd ask for a treat. The whole economy, worked out by a cat — and yes, it's in the game now. Hold the line if you dare.</p></div>
           <div class="fact"><h3>TED'S FOOD POEM</h3><p>Ted rhymed him a poem — it's short and it's sweet, recited at mealtimes, a dinnertime treat. His exact words:<br /><br /><i>"He hates good kibbles but he loves fancy feasts. He loves frozen chicken breast. And that Temptation brand treats."</i></p></div>
           <div class="fact"><h3>CHAMPION SLEEPER</h3><p>He sleeps all day long like a pig in the sun — deep belly-up naps, loud snores, zero run. He's hard to wake up and he'll grumble and sigh; only treats break the spell. Only treats. Don't ask why.</p></div>
           <div class="fact"><h3>THE COSTCO BOX</h3><p>Give him a bed and he'll pass it right by — but a cardboard box? That's the penthouse, that's sky-high. The Costco box most of all: once he's in, he won't budge for a pat, a toy, or a din. Only Temptations can lure him out of the den. Then he goes back in. And you do it again.</p></div>
@@ -1388,6 +1405,7 @@
       counters: null,
       ritualDone: false, ritualCount: 0,
       event: null,            /* {type, deadline} */
+      strike: null,           /* the Great Treat Strike: {phase, ticks, deadline, payoffAt} */
       nextEventAt: Date.now() + 45000,
       bird: null,             /* {x, until} */
       patCombo: 0, lastPat: 0,
@@ -1406,7 +1424,7 @@
     const RAINBOW = ["#ff5a5a","#ff9f2e","#ffe14d","#5ecb5e","#4aa8ff","#b06bff","#ff6fb5"];
     const FAB_LINES = ["SLAY. Nap, but make it fashion, I say —\nbelly up, fabulous, every day.", "Yasss — belly to the sky and I'm glowing,\nthe fabulous in me is simply overflowing.", "I'm not dramatic, I'm theatrical, dear —\nthe stage is this house and the star is right here.", "Serving fluff, serving face, serving looks —\nput my portrait inside all the history books.", "Rainbow energy: MAXIMUM, set to the top —\nI'm the best thing this house has got. Full stop.", "Born to be adored, and I know it, it's true —\nadoration accepted. Yes, even from you.", "Sparkle's a lifestyle, I live it each day —\nI shimmer, I shine, in a fabulous way.", "Too glam to give a damn — pass the treats, hold the calls —\nI'm the most fabulous cat in these walls."];
     function resetCounters() {
-      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0 };
+      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0, strikes: 0 };
     }
     resetCounters();
 
@@ -2414,6 +2432,25 @@
       ac(); /* unlock audio on first tap */
       S.lastInteraction = Date.now();
       if (S.paused) { say("He's at work earning coin — he's not home, he's away!\nResume to welcome him back from the day."); return; }
+      if (S.strike && S.strike.phase === "boycott" && id === "treat") {
+        meow(true);
+        say("MEEP?! MEEP MEEP MEEP! (The bag! I heard the bag—)\n…you're not opening it. YOU'RE NOT OPENING IT.");
+        log("The line holds. He heard the bag — he ALWAYS hears the bag — and the bag stayed shut. The screaming has reached new, personal levels. <b>No treats until he eats.</b>");
+        return;
+      }
+      if (S.strike && id === "treat") {
+        /* the hotbar Treat button is part of the strike economy too:
+           during the opening standoff it IS giving in; mid-performance
+           it's refused (sequencing!); once he's eaten, it's the tax */
+        if (S.strike.phase === "strike") { giveInToStrike(); return; }
+        if (S.strike.phase === "performance" || S.strike.phase === "eating") {
+          meow(true);
+          say("Not yet. NOT YET. The performance comes first.\nYou watch me eat my food. THEN the treat. Order matters.");
+          log("No treats mid-performance — the ritual has an order: he eats his food <b>while you watch</b>, and the treat comes after. He is very firm on the sequencing.");
+          return;
+        }
+        if (S.strike.phase === "payoff" || S.strike.phase === "asking") { payTreatTax(); return; }
+      }
       if (S.mode === "box") {
         if (id === "treat") { lureOutOfBox(); /* fall through: the treat is served */ }
         else if (id === "box") { say("I'm already in the box. I'm not in it twice.\nOne box, one cat — and the fit is precise."); return; }
@@ -2588,15 +2625,25 @@
         btn.addEventListener("click", b.fn);
         row.appendChild(btn);
       });
-      $("eventBanner").hidden = false;
+      $("eventStatus").hidden = true; /* the strike tick refills this while a strike runs */
+      const banner = $("eventBanner");
+      banner.hidden = false;
+      /* The banner sits above the views, under the tab bar — always on
+         screen on phones — but on desktop bring it into view too, so an
+         event is never announced somewhere the player isn't looking. */
+      if (banner.scrollIntoView) { try { banner.scrollIntoView({ block: "nearest" }); } catch (e) { /* older engines */ } }
     }
-    function hideEvent() { $("eventBanner").hidden = true; }
+    function hideEvent() { $("eventBanner").hidden = true; $("eventStatus").hidden = true; }
     function scheduleNext() { S.nextEventAt = Date.now() + 55000 + Math.random() * 45000; }
 
     function spawnEvent() {
       const valid = ["stranger"];
       if (S.scene === "house") valid.push("cable", "noodle");
       if (S.minutes >= 17 * 60 && !S.coldDone) valid.push("cold");
+      /* no NEW strikes after 4 PM: the full cycle needs ~6 game-hours
+         of clock, and a strike that cannot finish before the 10 PM
+         nightfall pause should never start */
+      if (!S.strike && !S.bird && S.fullness <= 85 && S.minutes < 16 * 60 && (S.mode === "idle" || S.mode === "sun" || S.mode === "window")) valid.push("strike", "strike");
       const type = valid[Math.floor(Math.random() * valid.length)];
       if (type === "cable") {
         S.event = { type: "cable", deadline: Date.now() + 20000 };
@@ -2626,6 +2673,8 @@
           { label: "Share the moment", cls: "primary", fn: resolveNoodle },
           { label: "Eat in peace (impossible)", fn: () => { S.event = null; hideEvent(); scheduleNext(); say("He's still watching. He'll watch till the end.\nThe noodles have a guardian. The noodles have a friend."); } }
         ]);
+      } else if (type === "strike") {
+        startStrike();
       }
     }
     function resolveCable(ok) {
@@ -2674,8 +2723,198 @@
       clampStats(); refreshHUD();
     }
 
+    /* ---------------- the Great Treat Strike ----------------
+       Sometimes he stops eating his own food and wants only treats.
+       Ted's cure was a boycott: no treats at all until he went back
+       to normal. Toasty's counter-move: call Ted over, make sure he
+       WATCHES him eat his food — then ask for a treat later. The
+       whole economy, exactly as it happened in real life. */
+    const BOYCOTT_CRIES = [
+      "MEEP. MEEP. MEEEEP. (This is a protest. A formal one.)\nThe bowl stays untouched. The screaming does not.",
+      "*stares at his full food bowl like it owes him money*\nIt will not pay him. So he screams at you instead.",
+      "Hour 4,000 of the strike (it's been six minutes).\nHe is wasting away. He had breakfast. He is fine.",
+      "*drags himself past the bowl, dramatically, twice*\nNo food has been eaten. Much suffering has been performed."
+    ];
+    function startStrike() {
+      S.strike = { phase: "strike", ticks: 0, deadline: 0, payoffAt: 0 };
+      S.counters.strikes++;
+      meow(true);
+      say("No. NO. I don't want my food. I want TREATS.\nThis is a strike. The bowl is dead to me. Dead.");
+      showEvent("Toasty has stopped eating his own food. He sits beside the full bowl like it insulted his entire family, crying for treats instead. This is the Great Treat Strike — it has happened before, and it will happen again.", [
+        { label: "Hold the line — no treats till he eats", cls: "primary", fn: startBoycott },
+        { label: "Give in — treats for the king", fn: giveInToStrike }
+      ]);
+      refreshHUD();
+    }
+    function showBoycottBanner() {
+      showEvent("THE BOYCOTT IS ON. No treats until he eats his own food — those are the terms, and he is screaming about them at full volume. Hold out and the boycott wears down into the eating performance. Give in, and he wins. Again. Forever.", [
+        { label: "Give in — treats for the king", fn: giveInToStrike }
+      ]);
+    }
+    function showPayoffBanner() {
+      showEvent("The food has been eaten. A performance like that has a price, and he is already composing the invoice. Expect a visitor shortly — the treat tax comes due.", []);
+    }
+    function startBoycott() {
+      if (!S.strike || S.strike.phase === "boycott") return;
+      S.lastInteraction = Date.now(); /* banner taps are interactions too */
+      S.strike.phase = "boycott";
+      /* Ticks are NOT reset here: they count from the strike's first
+         cry (the tick loop advances the announcement phase too), so
+         the performance lands at 140 ticks — ~42s after the strike
+         began — whether the line was held by a tap or by the
+         auto-advance. The boycott banner stays up for the whole
+         boycott (with a live countdown in its status line) instead of
+         vanishing the moment the line is held. */
+      meow(true);
+      say("…no treats?! NONE?! Until I EAT?! This is a hate crime.\nFine. I'll scream. I can scream all day. Watch me.");
+      log("You hold the line: <b>no treats until he eats his food</b> — the exact cure that worked in real life. Ted stopped the treats, full stop, until Toasty went back to normal. Toasty is now screaming. He can do this for a long time. So can you. Probably.");
+      showBoycottBanner();
+    }
+    function giveInToStrike() {
+      if (!S.strike) return;
+      S.lastInteraction = Date.now();
+      S.strike = null;
+      hideEvent(); scheduleNext();
+      S.counters.treats++;
+      S.fullness = Math.min(100, S.fullness + 6);
+      S.joy = Math.min(100, S.joy + 8);
+      const pos = catPos();
+      spawn("treat", pos.x + 10, pos.y - 6, 2);
+      pop(); meow(false);
+      say("Treats! VICTORY! The strike works every single time.\nI have trained this human beautifully. Flawlessly.");
+      log("You gave in. He knew you would. The strike ends the way it ends whenever the line isn't held: <b>with treats — and with him learning that it works</b>. He will absolutely do this again. He is planning it again right now.");
+      clampStats(); refreshHUD();
+    }
+    function startPerformance() {
+      if (!S.strike) return;
+      S.lastInteraction = Date.now();
+      S.strike.phase = "performance";
+      S.strike.deadline = Date.now() + 45000;
+      meow(true);
+      say("MEEP. MEEP MEEP MEEP. Come here. COME HERE.\nYou need to SEE this. Sit down. Watch. WATCH ME.");
+      showEvent("He's calling you over — loudly, specifically, holding eye contact. He has given in: he will eat his food now. But only, ONLY, if you watch him do it. He needs a witness. He needs you to SEE.", [
+        { label: "Watch him eat (you're watching)", cls: "primary", fn: watchHimEat }
+      ]);
+    }
+    function watchHimEat() {
+      if (!S.strike) return;
+      S.lastInteraction = Date.now();
+      hideEvent();
+      S.strike.phase = "eating";
+      const pos = catPos();
+      meow(false);
+      spawn("treat", pos.x + 10, pos.y - 2, 2);
+      say("*walks to his bowl, looking back the whole way*\nYou watching? You're watching. GOOD. Watch this.");
+      log("He eats his food — slowly, deliberately, checking over his shoulder every few bites to confirm the audience is still there. This is not eating. This is a <b>performance</b>, staged for exactly one human, and the human will attend.");
+      setTimeout(() => {
+        if (!S.strike || S.strike.phase !== "eating") return;
+        S.fullness = Math.min(100, S.fullness + 45);
+        S.joy = Math.min(100, S.joy + 4);
+        pop();
+        spawn("heart", catPos().x + 12, catPos().y - 4, 2);
+        say("See? SEE? I'm eating my food now. You happy?\n…Fucker. There. It's done. I did the thing.");
+        log("He ate. All of it. Under supervision, as required. The strike is technically over — but a performance like that has a price, and he is already composing the invoice. Expect a visitor. Shortly.");
+        addBondSilent();
+        S.strike.phase = "payoff";
+        S.strike.payoffAt = Date.now() + 22000;
+        showPayoffBanner();
+        clampStats(); refreshHUD();
+      }, 2600);
+    }
+    function payTreatTax() {
+      if (!S.strike) return;
+      S.lastInteraction = Date.now();
+      S.strike = null;
+      hideEvent(); scheduleNext();
+      S.counters.treats++;
+      S.fullness = Math.min(100, S.fullness + 8);
+      S.joy = Math.min(100, S.joy + 10);
+      const pos = catPos();
+      spawn("treat", pos.x + 10, pos.y - 6, 2);
+      spawn("heart", pos.x + 14, pos.y - 4, 3);
+      pop(); meow(false);
+      say("FINALLY. Justice. The system works.\nEat the food, get the treat. I invented this economy. You're welcome.");
+      addBond(2, "The full strike cycle, completed by the book: he quit his food, you held the line, he made you watch him eat — and the treat tax was paid in full.");
+      clampStats(); refreshHUD();
+    }
+    function refuseTreatTax() {
+      if (!S.strike) return;
+      S.lastInteraction = Date.now();
+      S.strike = null;
+      hideEvent(); scheduleNext();
+      S.joy = Math.max(0, S.joy - 6);
+      grumbleSound();
+      say("…I ATE. I performed the eating. In front of you. And THIS—\nUnbelievable. I'm telling Brooklyn about this.");
+      log("You refused the treat tax after the full performance. He will never forget this. The ledger has been updated. The next strike is already being planned, and it will be worse.");
+      clampStats(); refreshHUD();
+    }
+
+    /* Persistent strike progress, printed on the banner itself: the
+       speech bubble auto-hides after a few seconds, so the countdown
+       to the performance (and to each later deadline) lives here,
+       where it cannot fade away mid-boycott. Refreshed every tick. */
+    function updateStrikeStatus() {
+      const el = $("eventStatus");
+      if (!S.strike) { el.hidden = true; return; }
+      const st = S.strike;
+      let txt = "";
+      if (st.phase === "strike") {
+        txt = "Strike status: if nobody chooses, the boycott begins on its own in ~" + Math.max(0, Math.ceil((15 - st.ticks) * 0.3)) + "s. Hold the line, or give in — either way, decide like you mean it.";
+      } else if (st.phase === "boycott") {
+        txt = "Strike status: boycott in progress — the eating performance begins in ~" + Math.max(0, Math.ceil((140 - st.ticks) * 0.3)) + "s. The line is holding. So is the screaming.";
+      } else if (st.phase === "performance") {
+        txt = "Strike status: he is waiting for his witness — ~" + Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000)) + "s left before he eats alone, unwatched and furious.";
+      } else if (st.phase === "payoff") {
+        txt = "Strike status: he ate his food. The treat-tax invoice arrives in ~" + Math.max(0, Math.ceil((st.payoffAt - Date.now()) / 1000)) + "s.";
+      } else if (st.phase === "asking") {
+        txt = "Strike status: the treat tax is due — ~" + Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000)) + "s to settle it before the moment passes into the ledger.";
+      }
+      if (txt) { el.hidden = false; if (el.textContent !== txt) el.textContent = txt; }
+      else el.hidden = true;
+    }
+
+    /* A strike paused by nightfall resumes the next morning, phase and
+       ticks intact. Wall-clock deadlines (witness window, payoff,
+       asking) are re-armed fresh — they were set in a yesterday that
+       no longer exists. */
+    function resumeStrike(saved) {
+      if (!saved) return;
+      S.strike = saved;
+      const st = S.strike;
+      log("<b>The Great Treat Strike resumes.</b> Nightfall paused it; it did not end it. He slept on it. He has notes. The picket line is exactly where he left it.");
+      if (st.phase === "strike") {
+        st.ticks = 0; /* a fresh grace period for the morning decision */
+        say("Morning. Still on strike. The bowl is still dead to me.\nWe continue. Hold the line or feed me treats. Choose.");
+        showEvent("The Great Treat Strike, day two. He slept on it and his position has not softened: the food bowl is dead to him, and treats are the only language he speaks now.", [
+          { label: "Hold the line — no treats till he eats", cls: "primary", fn: startBoycott },
+          { label: "Give in — treats for the king", fn: giveInToStrike }
+        ]);
+      } else if (st.phase === "boycott") {
+        say("Morning. The boycott continues. I did not forget.\nI NEVER forget. The screaming resumes in three, two—");
+        showBoycottBanner();
+      } else if (st.phase === "performance") {
+        startPerformance(); /* re-arms the witness deadline and re-shows the Watch banner */
+      } else if (st.phase === "eating") {
+        /* the 2.6s eating timer died with the night; settle it as eaten */
+        S.fullness = Math.min(100, S.fullness + 45);
+        st.phase = "payoff"; st.payoffAt = Date.now() + 22000;
+        showPayoffBanner();
+      } else if (st.phase === "payoff") {
+        st.payoffAt = Date.now() + 22000;
+        showPayoffBanner();
+      } else if (st.phase === "asking") {
+        st.deadline = Date.now() + 60000;
+        say("So. I ate my food. The food was eaten. By me.\nI believe a treat is now owed. This is not a request.");
+        showEvent("The invoice survived the night too: he ate his food, and the treat tax is still outstanding. He is presenting himself for payment, exactly as scheduled.", [
+          { label: "Pay the treat tax", cls: "primary", fn: payTreatTax },
+          { label: "Refuse (bold. unwise.)", fn: refuseTreatTax }
+        ]);
+      }
+      clampStats(); refreshHUD();
+    }
+
     /* ---------------- birds & chattering ---------------- */
-    function hideBirdBanner() { if (!S.event) hideEvent(); }
+    function hideBirdBanner() { if (!S.event && !S.strike) hideEvent(); }
     function landBird() {
       S.bird = { x: 96 + Math.floor(Math.random() * 50), until: Date.now() + 26000, chatters: 0 };
       if (!S.event) {
@@ -2706,6 +2945,7 @@
 
     /* ---------------- day flow ---------------- */
     let dayEnded = false;
+    let nightStrike = null; /* a strike paused by nightfall, resumed next morning with ticks preserved */
     function endDay(auto) {
       if (dayEnded) return;
       dayEnded = true;
@@ -2716,6 +2956,15 @@
       if (S.event) { S.event = null; hideEvent(); }
       S.bird = null;
       S.fight = null;
+      /* Nightfall PAUSES a strike instead of silently deleting it:
+         phase and ticks are stashed and the strike resumes next
+         morning (see resumeStrike). The old line nulled it outright,
+         so any strike still running at 10 PM vanished mid-scream —
+         live-looking buttons one tick, gone the next, no explanation.
+         The banner is hidden for the night: no strike UI is shown
+         while the day summary is up and input is halted. */
+      if (S.strike) { nightStrike = S.strike; S.strike = null; }
+      hideEvent();
       setMode("idle", 0);
       syncModeBanner(); /* banner follows the mode — cleared for the summary and the next day, never left showing a dead nap countdown */
       const c = S.counters;
@@ -2729,6 +2978,7 @@
       items.push("Snores recorded: " + c.snores + " (a champion sleeper's score — he slept, he snored, he floored the floor)");
       items.push("Work shifts: " + c.shifts + " · Coins earned today: " + c.earnedToday + " (he worked, he earned, he came home and yearned — for snacks)");
       items.push("Kibble offered and refused: " + c.kibble + " (not once did he bite — the poem was right)");
+      items.push("Treat strikes weathered: " + (c.strikes || 0) + " (he quit his food, demanded treats, lost the boycott, then made you WATCH him eat — and billed you a treat after. The full economy, run by a cat)");
       items.push("Costco box sits: " + c.box + " (he only ever left for Temptations — the box is a palace, the treats are the key)");
       items.push("Window-chair lays: " + (c.window || 0) + " (the chair by the window, laid out in the light — a default setting, like the box, by right)");
       items.push("Delivery tips earned: " + c.tips + " coins · Brooklyn postcards brought home: " + c.postcards + " (the mail route provides — the real Toasty, by post, besides)");
@@ -2749,6 +2999,7 @@
       S.coldDone = false;
       resetCounters();
       scheduleNext();
+      if (nightStrike) { const ns = nightStrike; nightStrike = null; resumeStrike(ns); }
       $("summaryPanel").hidden = true;
       log("<b>Day " + S.day + ".</b> 6:00 AM, and the living room rings: a ragdoll is waiting, and crying — for things. For treats. For Temptations. The morning begins.");
       startRitual();
@@ -2811,14 +3062,74 @@
           log("The stranger eventually left, gone for good. Toasty emerges, dignity intact, tail slightly puffed, as a king should.");
         } else { S.event = null; hideEvent(); scheduleNext(); }
       }
+      /* the Great Treat Strike: the boycott wears down in ticks, the
+         performance needs a witness, and the treat bill comes due */
+      if (S.strike) {
+        const st = S.strike;
+        if (st.phase === "strike") {
+          /* THE ANNOUNCEMENT TICKS TOO. This branch is the council fix:
+             the strike used to freeze in this phase forever — the loop
+             only ever advanced "boycott", and the only path into
+             "boycott" was a tap on Hold the line, so an untapped strike
+             never moved (ticks pinned at 0 while the clock raced on).
+             Now the announcement counts up like every other phase, and
+             after a ~5s grace (15 ticks) with no tap either way, the
+             boycott begins on its own via startBoycott(). Hold tapped
+             at any moment still flips to boycott immediately; Give in
+             still resolves the strike immediately. No deadline or
+             payoffAt is armed here — those belong to the performance
+             and payoff steps, exactly as before. */
+          st.ticks++;
+          if (st.ticks >= 15) startBoycott();
+        } else if (st.phase === "boycott") {
+          st.ticks++;
+          if (st.ticks % 26 === 0 && S.mode !== "sleep") { meow(false); say(BOYCOTT_CRIES[Math.floor(Math.random() * BOYCOTT_CRIES.length)]); }
+          if (st.ticks >= 140) {
+            /* The boycott ALWAYS matures into the performance at 140
+               ticks (~42s). If he somehow fell asleep first (say a
+               player-tapped nap), he wakes himself for it — he would
+               never sleep through his own show. The old gate ("only
+               if not sleeping", with nothing to wake him) is what
+               froze the strike: the idle auto-settle below used to
+               park him in a 60s champion nap mid-boycott, the ticks
+               sailed past 140 while he snored, and the performance
+               never came — the strike read as dead. */
+            if (S.mode === "sleep") fullWake(null);
+            startPerformance();
+          }
+        } else if (st.phase === "performance" && Date.now() > st.deadline) {
+          hideEvent();
+          S.fullness = Math.min(100, S.fullness + 40);
+          say("Fine. FINE. I ate it ALONE — unwatched, unwitnessed.\nNobody saw. It barely counts. I'm furious.");
+          log("Nobody watched, so he ate his food alone, in a rage, at full volume. It still counts as eating — the bowl is empty — but a performance without an audience is just a meal, and he KNOWS it.");
+          st.phase = "payoff"; st.payoffAt = Date.now() + 15000;
+          showPayoffBanner();
+          clampStats();
+        } else if (st.phase === "payoff" && !S.event && Date.now() >= st.payoffAt) {
+          st.phase = "asking"; st.deadline = Date.now() + 60000;
+          meow(false);
+          say("So. I ate my food. The food was eaten. By me.\nI believe a treat is now owed. This is not a request.");
+          showEvent("Right on schedule: he ate his food — and now, a little later, here he is, presenting himself like an invoice. He ate. He was seen eating (or pointedly not seen, which he will also bill for). He would like his treat now.", [
+            { label: "Pay the treat tax", cls: "primary", fn: payTreatTax },
+            { label: "Refuse (bold. unwise.)", fn: refuseTreatTax }
+          ]);
+        } else if (st.phase === "asking" && Date.now() > st.deadline) {
+          S.strike = null; hideEvent(); scheduleNext();
+          S.joy = Math.max(0, S.joy - 5);
+          grumbleSound();
+          say("…I ATE. I did the whole performance. And NOTHING.\nUnbelievable. Brooklyn is hearing about this.");
+          log("The treat tax went unpaid and the moment passed. He has noted it in the ledger. The ledger is extensive. The next strike is already being planned.");
+        }
+        updateStrikeStatus();
+      }
       /* events & birds */
-      if (!S.event && !dayEnded && Date.now() > S.nextEventAt && S.minutes < 21 * 60) spawnEvent();
-      if (S.scene === "yard" && !S.bird && !S.event && S.minutes > 7 * 60 && S.minutes < 19 * 60 && Math.random() < 0.006) landBird();
+      if (!S.event && !S.strike && !dayEnded && Date.now() > S.nextEventAt && S.minutes < 21 * 60) spawnEvent();
+      if (S.scene === "yard" && !S.bird && !S.event && !S.strike && S.minutes > 7 * 60 && S.minutes < 19 * 60 && Math.random() < 0.006) landBird();
       if (S.bird && Date.now() > S.bird.until) { S.bird = null; hideBirdBanner(); }
       /* sleep button label */
       $("btnSleep").textContent = S.minutes >= NIGHT_START_MINUTES ? "Sleep for the night" : "Nap";
       /* random zoomies — he simply must go */
-      if (S.mode === "idle" && !reducedMotion && !S.event && Date.now() > S.zoomUntil && Math.random() < 0.05) {
+      if (S.mode === "idle" && !reducedMotion && !S.event && !S.strike && Date.now() > S.zoomUntil && Math.random() < 0.05) {
         S.zoomUntil = Date.now() + 1200;
         S.zoomDir = Math.random() < 0.5 ? -1 : 1;
         if (Math.random() < 0.5) say("*ZOOMIES*");
@@ -2826,7 +3137,16 @@
       /* his default settings: leave him idle and he settles into one of
          his spots — laying on the chair by the window or sitting in the
          Costco box (both house defaults), or a champion nap anywhere */
-      if (S.mode === "idle" && !S.event && !S.fight && Date.now() - S.lastInteraction > 26000 && S.minutes > 7 * 60) {
+      /* !S.strike matters: a strike is a scene in progress — he is
+         mid-protest, screaming at his bowl, and does NOT drift off
+         into a nap / the box / the window chair while it plays out.
+         This check used to ignore the strike (and banner-button taps
+         never update lastInteraction), so ~26s into the boycott he
+         fell asleep for 60s and the performance — gated on him being
+         awake — never fired: the Great Treat Strike froze solid.
+         Same story in the payoff wait: he napped again and the
+         treat-tax invoice arrived while he was asleep. */
+      if (S.mode === "idle" && !S.event && !S.strike && !S.fight && Date.now() - S.lastInteraction > 26000 && S.minutes > 7 * 60) {
         if (S.scene === "house") {
           const pick = Math.random();
           if (pick < 0.42) { if (!startWindowLay(true)) startChampionNap(true); }
@@ -2836,7 +3156,7 @@
         else startChampionNap(true);
       }
       /* idle chatter */
-      if (S.mode === "idle" && !S.event && Date.now() - lastSayAt > 16000) {
+      if (S.mode === "idle" && !S.event && !S.strike && Date.now() - lastSayAt > 16000) {
         let lines = ["Mrrp. That's cat for 'bring me a snack,\nor I'll nap on your keyboard — deal, Jack?'", "…treats? I ask with my eyes open wide —\nthe answer is yes, don't make me cry.", "*flops on his back, belly to the blue*\nThis pose means 'adore me.' You know what to do.", "The boyfriend gets kneaded each day without fail —\nback legs only. Don't question the tale.", "MEEP. (Just checking you're near.)\nCarry on, human. The king is still here.", "Twelve years young and I run this whole place —\nrent-free, snack-full, with fluff on my face.", "*staring at nothing with all of my might*\nThe nothing started it. I finish the fight.", "*eyeing your hand with a gleam in my eye*\nFor play reasons only. Come closer. Don't cry.", "I could take a nap, I could take two —\nI could sleep the whole day, and so often I do.", "*dreaming of chicken, of feasts in a line*\nI snore through the day and I wake up for dine-time."];
         if (S.pride && Math.random() < 0.5) lines = FAB_LINES;
         say(lines[Math.floor(Math.random() * lines.length)]);
@@ -3047,6 +3367,7 @@
       if (S.mode === "fight") endFight("done");
       if (S.event) { S.event = null; hideEvent(); }
       S.bird = null;
+      S.strike = null; hideEvent(); /* no striking on company time — the picket line resumes tomorrow */
       fullWake(null);
       setMode("idle", 0);
       S.prevOutfit = S.outfit;
@@ -3154,6 +3475,9 @@
       $("btnAlbum").setAttribute("aria-pressed", onAlbum ? "true" : "false");
       $("btnAlbum").classList.toggle("primary", onAlbum);
       window.scrollTo({ top: 0, behavior: "auto" });
+      /* a live event/strike banner rides above the views, so it is
+         still on screen after a tab switch — keep it in view */
+      if (!$("eventBanner").hidden && $("eventBanner").scrollIntoView) $("eventBanner").scrollIntoView({ block: "nearest" });
     }
     /* kept for save/load code that closes the album on apply */
     function setAlbum(open) {
@@ -3190,6 +3514,32 @@
       if (S.coins < item.cost) {
         say("Not enough coins in the tin, I'm afraid —\nsend me to work and the debt will be paid.");
         log("Not enough coins for <b>" + item.name + "</b> (" + item.cost + " is the fee). Hit <b>Pause → Work</b> and Toasty will earn more, you'll see.");
+        return;
+      }
+      if (S.strike && (key === "fancyFeast" || key === "chicken")) {
+        say("He's ON STRIKE. He will not touch his real food —\nnot even that. That's the entire point of the strike.");
+        log("Toasty is on a <b>treat strike</b>: he refuses his real food, even <b>" + item.name + "</b> — a certified favourite, refused flat. No coins spent. Hold the line or give in; those are the options. Those have always been the options.");
+        return;
+      }
+      if (S.strike && S.strike.phase === "boycott" && key === "temptations") {
+        say("The line is HELD. Even the shop Temptations wait.\nHe eats his food first. Those are the terms.");
+        log("You're holding the line — <b>no treats until he eats</b>, not even the shop kind, not even at these prices. He is screaming about it from the other room. Stay strong.");
+        return;
+      }
+      if (S.strike && key === "temptations") {
+        /* the shop is not a loophole in the strike economy either */
+        if (S.strike.phase === "strike") {
+          say("Decide first, human. The banner. Up top.\nHold the line or give in — the shop is not a loophole.");
+          log("Toasty is <b>on strike</b> and the shop is not a loophole: settle it with the banner up top — <b>hold the line</b> or <b>give in</b>. No coins spent.");
+          return;
+        }
+        if (S.strike.phase === "performance" || S.strike.phase === "eating") {
+          say("The PERFORMANCE is in progress. Treats after.\nSequencing. Look it up.");
+          log("He's mid-performance — eating his food for an audience. The treat comes <b>after</b>, by his own rules. No coins spent.");
+          return;
+        }
+        say("The tax is not paid in coins. It's paid in TREATS, from the hotbar,\nwith eye contact. Pay up there.");
+        log("The <b>treat tax</b> isn't a shop purchase — pay it with the <b>Treat</b> button (or the banner up top), no coins needed. He insists on the personal touch.");
         return;
       }
       S.coins -= item.cost;
@@ -3341,7 +3691,7 @@
       /* clear anything transient so the loaded day starts clean */
       if (S.work && S.work.timer) clearInterval(S.work.timer);
       S.work = null; S.paused = false; S.prevOutfit = null;
-      S.event = null; S.bird = null; S.fight = null;
+      S.event = null; S.bird = null; S.fight = null; S.strike = null;
       dayEnded = false;
       hideEvent();
       $("workOverlay").hidden = true;
