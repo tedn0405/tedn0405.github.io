@@ -239,7 +239,7 @@
         box-shadow: inset 0 0 0 3px var(--wood-light);
       }
       .slot {
-        width: 78px; min-height: 94px;
+        width: 86px; min-height: 94px;
         background: var(--slot);
         border: 3px solid var(--wood-dark); border-radius: 6px;
         box-shadow: inset 0 0 0 2px #f7e8c3;
@@ -247,7 +247,7 @@
         padding: 6px 3px 5px; gap: 3px;
       }
       .slot canvas { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
-      .slot .lbl { font-size: 14px; line-height: 1.08; text-align: center; color: var(--ink); width: 100%; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+      .slot .lbl { font-size: 13.5px; line-height: 1.08; text-align: center; color: var(--ink); width: 100%; white-space: normal; overflow-wrap: break-word; word-break: normal; }
       .slot:active, .slot.active { background: var(--slot-hot); transform: translateY(2px); }
       .slot:disabled { opacity: .45; }
       @media (max-width: 430px) { .slot { width: 70px; } .slot .lbl { font-size: 12.5px; } }
@@ -354,16 +354,16 @@
       .person { flex: 1 1 118px; }
       .person.done { background: var(--leaf); color: #fff; }
       .treat-count { font-family: "Press Start 2P", monospace; font-size: 14px; margin: 6px 0 12px; }
-      .outfits { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+      .outfits { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; align-items: start; }
       .outfit {
         background: var(--slot); border: 3px solid var(--wood-dark); border-radius: 8px;
         box-shadow: inset 0 0 0 2px #f7e8c3;
-        padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-        min-height: 108px;
+        padding: 6px 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        justify-content: flex-start;
       }
-      .outfit canvas { width: 60px; height: 50px; image-rendering: pixelated; }
-      .outfit .oname { font-size: 18px; line-height: 1.05; text-align: center; }
-      .outfit .obonus { font-size: 14.5px; line-height: 1.1; text-align: center; color: #9a6b00; }
+      .outfit canvas { width: 48px; height: 40px; image-rendering: pixelated; }
+      .outfit .oname { font-size: 17px; line-height: 1.05; text-align: center; }
+      .outfit .obonus { font-size: 13px; line-height: 1.1; text-align: center; color: #9a6b00; }
       .outfit[aria-pressed="true"] { background: var(--slot-hot); outline: 3px solid var(--accent); }
 
       /* ---------- Brooklyn postcards ---------- */
@@ -412,6 +412,60 @@
       footer { text-align: center; color: var(--ink); font-size: 19px; padding: 4px 10px 0; }
       footer .panel { margin-bottom: 0; padding: 10px 14px; }
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+      /* ---------- phone-game shell: Toasty's screen never scrolls away ---------- */
+      /* On desktop the controls wrapper is transparent (normal page flow)
+         and the stage sticks under the tab bar while the page scrolls. */
+      .controls-scroll { display: contents; }
+      @media (min-width: 641px) {
+        .stage { position: sticky; top: 88px; z-index: 20; }
+      }
+      .ritual-reminder {
+        width: 100%; margin-top: 10px; text-align: left;
+        background: var(--gold); border: 3px solid var(--wood); border-radius: 8px;
+        box-shadow: 0 3px 0 var(--wood-dark); padding: 9px 10px; font-size: 20px; line-height: 1.15;
+      }
+      .ritual-reminder:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-dark); }
+      .ritual-reminder[hidden] { display: none !important; }
+      /* Pop panels (ritual / wardrobe / shop / day summary) are game dialogs:
+         they appear centred over the game, on top of everything, instead of
+         opening screens down the page where nobody sees them. */
+      .pop {
+        position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        width: min(560px, calc(100vw - 20px)); max-height: 86dvh; overflow-y: auto;
+        z-index: 90; margin: 0;
+        box-shadow: 0 0 0 100vmax rgba(38,26,12,.55), 0 0 0 3px var(--wood-light), 0 10px 0 3px rgba(63,39,18,.45), inset 0 0 0 3px #fff3d0;
+      }
+      .pop[hidden] { display: none !important; }
+      #summaryPanel { z-index: 95; }
+      /* On phones the whole game fits one screen like a phone game:
+         HUD + tabs on top, Toasty's stage pinned under them, and only the
+         controls underneath scroll — so tapping a button below never
+         takes your eyes off Toasty. */
+      @media (max-width: 640px) {
+        html, body { height: 100%; }
+        body { height: 100dvh; overflow: hidden; }
+        .wrap { height: 100dvh; display: flex; flex-direction: column; }
+        .hud { flex: none; }
+        .pride-strip { flex: none; }
+        .tabbar { flex: none; position: static; }
+        .view { flex: 1 1 auto; min-height: 0; }
+        #viewGame { display: flex; flex-direction: column; }
+        #viewGame[hidden] { display: none !important; }
+        .view:not(#viewGame) { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        .panel.game-panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .panel.game-panel .stage { flex: none; position: relative; }
+        .controls-scroll {
+          display: block; flex: 1 1 auto; min-height: 0;
+          overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+          padding: 2px 10px 16px;
+        }
+        .panel.game-panel .stats { margin-top: 10px; }
+        footer { display: none; }
+        .hotbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; }
+        .slot { width: auto; min-height: 76px; }
+        .slot .lbl { white-space: normal; overflow-wrap: break-word; font-size: 13px; }
+      }
     </style>
   </head>
   <body>
@@ -453,6 +507,7 @@
           </div>
         </div>
 
+        <div class="controls-scroll" id="controlsScroll">
         <div class="event-banner" id="eventBanner" hidden>
           <p id="eventText"></p>
           <div class="row" id="eventBtns"></div>
@@ -463,6 +518,8 @@
           <div class="stat"><span class="name">Joy</span><div class="bar joy" id="barJoy"><div></div></div><span class="num" id="numJoy">70</span></div>
           <div class="stat"><span class="name">Energy</span><div class="bar energy" id="barEnergy"><div></div></div><span class="num" id="numEnergy">80</span></div>
         </div>
+
+        <button class="ritual-reminder" id="ritualReminder" type="button" hidden>☀ Morning ritual waiting — tap to finish it</button>
 
         <div class="hotbar" id="hotbar" role="toolbar" aria-label="Care actions"></div>
 
@@ -485,6 +542,7 @@
         </div>
 
         <p class="log" id="logLine">A big fluffy ragdoll is waiting for you — twelve years old, and he runs the whole crew. (It's a farm. He runs the farm.)</p>
+        </div><!-- /controls-scroll -->
       </section>
 
       <section class="panel pop" id="ritualPanel" hidden aria-label="Morning treat ritual">
@@ -510,7 +568,7 @@
           <button class="btn shop-item" data-buy="temptations"><span class="sname">Temptations Treats ★</span><span class="sdesc">His favourite treats, in a bag that goes CRINKLE — it wakes him from naps with a twitch and a twinkle.</span><span class="scost">5 COINS</span></button>
           <button class="btn shop-item" data-buy="fancyFeast"><span class="sname">Fancy Feast ★</span><span class="sdesc">His favourite food — pop the can, hear him run: two rooms away, fast asleep, he'll still come.</span><span class="scost">12 COINS</span></button>
           <button class="btn shop-item" data-buy="chicken"><span class="sname">Frozen Chicken Breast ★</span><span class="sdesc">Another true favourite, thawed just for him — served up like royalty, filled to the brim.</span><span class="scost">10 COINS</span></button>
-          <button class="btn shop-item" data-buy="kibble"><span class="sname">Kibble</span><span class="sdesc">Even the good kind. He hates it. He'll scoff. He will not touch it. Buy it — watch him walk off.</span><span class="scost">3 COINS</span></button>
+          <button class="btn shop-item" data-buy="kibble"><span class="sname">Kibble</span><span class="sdesc">Even the good kind. He hates it. He'll scoff. He will not touch it. Offer it free — watch him walk off. No coins wasted on a guaranteed no.</span><span class="scost">FREE</span></button>
           <button class="btn shop-item" data-buy="deluxeFeather"><span class="sname">Deluxe Feather Toy</span><span class="sdesc">A brand-new feather toy, fancy and fine — the Dollarama classic's rich cousin. Divine.</span><span class="scost">15 COINS</span></button>
           <button class="btn shop-item" data-buy="rainbowToy"><span class="sname">Rainbow Sparkle Toy</span><span class="sdesc">Rainbow feathers and sparkle for days — turns Ghey Energy on in a blaze.</span><span class="scost">20 COINS</span></button>
         </div>
@@ -1310,6 +1368,7 @@
       if ($("hudCoins")) $("hudCoins").textContent = S.coins;
       if ($("shopCoins")) $("shopCoins").textContent = "COINS: " + S.coins;
       if (typeof refreshShop === "function") refreshShop();
+      if (typeof syncRitualReminder === "function") syncRitualReminder();
       const map = [["Fullness", S.fullness], ["Joy", S.joy], ["Energy", S.energy]];
       map.forEach(([n, v]) => {
         const bar = $("bar" + n);
@@ -1344,11 +1403,11 @@
       { id: "fight", icon: "fight", label: "Fight" },
       { id: "feather", icon: "feather", label: "Feather" },
       { id: "strap", icon: "strap", label: "Strap" },
-      { id: "knead", icon: "pillow", label: "Pillow" },
+      { id: "knead", icon: "pillow", label: "Boyfriend" },
       { id: "nap", icon: "nap", label: "Nap" },
       { id: "box", icon: "box", label: "Box" },
       { id: "sun", icon: "sun", label: "Sun" },
-      { id: "peel", icon: "peel", label: "Peel" },
+      { id: "peel", icon: "peel", label: "Citrus" },
       { id: "wardrobe", icon: "wardrobe", label: "Wardrobe" }
     ];
     const hotbar = $("hotbar");
@@ -1381,7 +1440,7 @@
       b.appendChild(prev); b.appendChild(nm);
       if (o.bonus) {
         const bn = document.createElement("span");
-        bn.className = "obonus"; bn.textContent = o.bonus;
+        bn.className = "obonus"; bn.textContent = k === "mailman" ? "+50% tips at work" : k === "chef" ? "Meals fill +50%" : o.bonus;
         b.appendChild(bn);
       }
       b.addEventListener("click", () => wearOutfit(k));
@@ -1406,7 +1465,6 @@
         return;
       }
       $("wardrobePanel").hidden = false;
-      $("wardrobePanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       say("Pick a look, any look — he rocks them all,\nfrom mailman to rapper, he answers the call.");
     }
 
@@ -1460,6 +1518,20 @@
       $("ritualPanel").hidden = true;
       say("…he's still in the living room, crying away.\nJust so you know. He'll be there all day.");
       log("You skipped the ritual — a bold thing to do. Toasty stays in the living room, <b>crying for treats</b> at you. The panel returns tomorrow at dawn. It always returns. The tax marches on.");
+      syncRitualReminder();
+    });
+    /* If the ritual dialog is dismissed unfinished, a gold reminder sits
+       right above the care buttons — no scrolling, no hunting for it. */
+    function syncRitualReminder() {
+      const el = $("ritualReminder"); if (!el) return;
+      const show = !S.ritualDone && S.ritualCount < 10 && $("ritualPanel").hidden && !dayEnded;
+      el.hidden = !show;
+      if (show) el.textContent = "☀ Morning ritual waiting — " + S.ritualCount + " / 10 treats given. Tap to finish it";
+    }
+    $("ritualReminder").addEventListener("click", () => {
+      ac(); S.lastInteraction = Date.now();
+      $("ritualPanel").hidden = false;
+      syncRitualReminder();
     });
 
     /* ---------------- knead frames per outfit ---------------- */
@@ -2429,7 +2501,6 @@
       items.push(auto ? "He fell asleep mid-everything, flat on his back — as is tradition, the champion's knack." : "He curls up for the night, on his back, belly high — a king at his rest 'neath the evening sky.");
       $("summaryList").innerHTML = items.map(i => "<li>" + i + "</li>").join("");
       $("summaryPanel").hidden = false;
-      $("summaryPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       say("Zzz… on his back, belly high —\nthe champion sleeps 'neath the evening sky.");
       purrBurst();
     }
@@ -2788,7 +2859,7 @@
       temptations: { cost: 5, name: "Temptations Treats" },
       fancyFeast: { cost: 12, name: "Fancy Feast" },
       chicken: { cost: 10, name: "Frozen Chicken Breast" },
-      kibble: { cost: 3, name: "Kibble" },
+      kibble: { cost: 0, name: "Kibble" },
       deluxeFeather: { cost: 15, name: "Deluxe Feather Toy" },
       rainbowToy: { cost: 20, name: "Rainbow Sparkle Toy" }
     };
@@ -2802,7 +2873,6 @@
       if (S.paused) { say("He's at work earning — the shop must wait.\nIt opens when he's home, with coins on his plate."); return; }
       $("shopPanel").hidden = false;
       refreshShop();
-      $("shopPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       say("The shop! For me! Obviously, yes —\nspend on the king, in his fluffy finesse.");
     }
     $("btnShop").addEventListener("click", () => { ac(); S.lastInteraction = Date.now(); openShop(); });
@@ -2886,7 +2956,7 @@
         S.joy = Math.max(0, S.joy - 8);
         grumbleSound();
         say("…kibble? KIBBLE? Absolutely not, no way!\nNot even the good kind. Not today. Not any day.");
-        log("You bought kibble (" + item.cost + " coins, gone for good). Toasty sniffed it once, gave you the look of betrayal, and walked away as he should. <b>He hates kibble.</b> The poem warned you plain: he hates good kibbles. The poem does not lie. The poem is law. Again.");
+        log("You offered kibble — <b>free, so no coins were burned</b> on the guaranteed no. Toasty sniffed it once, gave you the look of betrayal, and walked away as he should. <b>He hates kibble.</b> The poem warned you plain: he hates good kibbles. The poem does not lie. The poem is law. Again.");
         spawn("z", pos.x + 8, pos.y - 2, 1);
       }
       else if (key === "deluxeFeather") {
