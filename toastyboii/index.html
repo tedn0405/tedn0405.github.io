@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#f7e8c3" />
@@ -43,7 +43,9 @@
         }
       }
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
+      html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+      /* kill iOS double-tap zoom on every interactive element */
+      button, .tab, .slot, a, canvas#game { touch-action: manipulation; }
       body {
         margin: 0;
         background: var(--page-bg);
@@ -302,17 +304,18 @@
       #pauseBtn { min-height: 40px; padding: 4px 12px; font-size: 19px; background: var(--gold); white-space: nowrap; }
       #soundBtn { white-space: nowrap; }
       /* ---------- HUD: small screens (360–390px phones) ---------- */
-      @media (max-width: 560px) {
+      @media (max-width: 640px) {
         .hud { gap: 5px 8px; padding: 5px 10px; }
-        .hud .clockbox { gap: 8px; flex: 1 1 auto; min-width: 0; }
+        .hud .clockbox { gap: 8px; flex: 0 1 auto; min-width: 0; }
         .hud .day { font-size: 11px; }
         .hud .clock { font-size: 22px; }
-        .hud .phase { font-size: 17px; }
+        .hud .phase { display: none; }
         .hud .bond { font-size: 18px; }
         .hud .coins { font-size: 18px; }
         #pauseBtn, #soundBtn {
-          flex: 1 1 0; min-width: 0; min-height: 40px;
+          flex: 1 1 40%; min-height: 44px;
           padding: 4px 6px; font-size: 16px; text-align: center;
+          white-space: nowrap;
         }
       }
       @media (max-width: 380px) {
@@ -862,6 +865,9 @@
 
     <script>
     "use strict";
+    /* kill double-tap / pinch zoom gestures (iOS Safari) */
+    document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
     /* ============================================================
        TOASTYBOII PET GAME — a Stardew-style pet game about a real cat.
        All Toasty facts are Ted's own words. The game auto-saves in
