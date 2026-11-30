@@ -67,11 +67,10 @@
       .tabbar .tab {
         background: var(--slot); border: 3px solid var(--wood-dark); border-radius: 7px;
         box-shadow: inset 0 0 0 2px #f7e8c3;
-        font-family: "Press Start 2P", monospace; font-size: 10.5px; line-height: 1.45;
-        padding: 10px 4px; min-height: 52px; text-align: center;
+        font-family: "Press Start 2P", monospace; font-size: 11px; line-height: 1.45;
+        padding: 8px 4px; min-height: 44px; text-align: center; white-space: nowrap;
       }
       .tabbar .tab[aria-selected="true"] { background: var(--gold); outline: 3px solid #fff3d0; }
-      .tabbar .tab .tab-sub { display: block; font-family: "VT323", monospace; font-size: 16px; line-height: 1.1; margin-top: 3px; }
       .view[hidden] { display: none !important; }
       .back-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
       .back-row .btn { flex: 1 1 auto; }
@@ -81,10 +80,9 @@
         .wrap { max-width: none; }
         .hud { border-left: 0; border-right: 0; border-top: 0; border-radius: 0; margin-bottom: 0; box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0; }
         .pride-strip { margin: 8px 8px 0; }
-        .tabbar { top: 0; border-left: 0; border-right: 0; border-radius: 0; margin: 0 0 8px; padding: 6px; gap: 5px; }
+        .tabbar { top: 0; border-left: 0; border-right: 0; border-radius: 0; margin: 0 0 6px; padding: 6px; gap: 4px; }
         .event-banner { border-left: 0; border-right: 0; border-radius: 0; margin: 0 0 8px; }
-        .tabbar .tab { font-size: 9.5px; min-height: 50px; padding: 8px 2px; }
-        .tabbar .tab .tab-sub { font-size: 15px; }
+        .tabbar .tab { font-size: 11px; min-height: 44px; padding: 7px 1px; }
         .panel { border-left: 0; border-right: 0; border-radius: 0; padding: 12px 10px 14px; margin-bottom: 10px; box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0; }
         /* the game window itself bleeds to the panel edges — as big as the phone allows */
         .panel.game-panel { padding-top: 0; }
@@ -100,7 +98,12 @@
       @media (max-width: 430px) {
         .photos { grid-template-columns: 1fr; }
         .facts { grid-template-columns: 1fr; }
-        .tabbar .tab { font-size: 8.5px; }
+        .tabbar .tab { font-size: 11px; }
+      }
+      /* the narrowest phones: the tab icons step aside so the ≥11px
+         labels still fit on one line */
+      @media (max-width: 380px) {
+        .tabbar .tab .tab-ico { display: none; }
       }
       h1, h2, h3 {
         font-family: "Press Start 2P", monospace;
@@ -166,35 +169,42 @@
       .bubble {
         position: absolute; left: 10px; top: 10px; max-width: 62%;
         background: #fffdf4; border: 3px solid var(--wood); border-radius: 10px;
-        padding: 4px 12px 6px; font-size: 20px; line-height: 1.15;
+        padding: 6px 12px 8px; font-size: 20px; line-height: 1.15;
         box-shadow: 0 3px 0 rgba(63,39,18,.4);
         pointer-events: auto; cursor: pointer;
         white-space: pre-line;
         transition: opacity .45s ease, visibility .45s;
       }
       .bubble.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-      /* Visible dismiss cue: a little pill in the bubble's corner, always
-         on screen, so it's obvious tapping the bubble hides it. */
+      /* If a line runs long, the text steps down a size (see fitBubble
+         in the script) so the bubble stays within ~25% of the scene
+         height and no line is ever clipped. */
+      .bubble.tight .bubble-text { font-size: .8em; line-height: 1.1; }
+      .bubble.tiny .bubble-text { font-size: .64em; line-height: 1.08; }
+      .bubble.micro .bubble-text { font-size: .52em; line-height: 1.06; }
+      .bubble.mini { padding: 2px 7px 3px; }
+      .bubble.mini .bubble-text { font-size: .44em; line-height: 1.05; }
+      /* Visible dismiss cue: a little pill hanging off the bubble's
+         outer bottom corner — OUTSIDE the text box, so it can never
+         strike through a word or sit on top of the scene's own text. */
       .bubble-hint {
-        position: absolute; right: 6px; bottom: 4px;
+        position: absolute; right: 2px; bottom: -17px;
         font-size: 12.5px; line-height: 1.5; letter-spacing: .03em; white-space: nowrap;
         color: var(--ink-soft); background: #fff3d0;
         border: 1.5px solid var(--wood); border-radius: 999px; padding: 0 7px;
         pointer-events: none;
       }
-      .bubble { padding-bottom: 20px; }
-      /* Phones: the bubble is capped at ~30% of the scene height — small
-         type, tight lines, clipped if a rhyme runs long — so a 3-line
-         rhyme can never bury Toasty (lower centre) again. */
+      /* Phones: the bubble auto-sizes to its text — small type, tight
+         lines, nothing clipped — so a 3-line rhyme can never bury
+         Toasty (lower centre) again. */
       @media (max-width: 560px) {
         .bubble {
           left: 6px; right: 6px; top: 6px; max-width: none;
-          font-size: 14.5px; line-height: 1.12;
-          padding: 3px 8px 14px; border-width: 2px; border-radius: 8px;
-          max-height: 31%; overflow: hidden;
+          font-size: 13.5px; line-height: 1.13;
+          padding: 4px 9px 6px; border-width: 2px; border-radius: 8px;
         }
         .bubble::after { display: none; }
-        .bubble-hint { font-size: 10.5px; line-height: 1.45; right: 4px; bottom: 2px; padding: 0 6px; }
+        .bubble-hint { font-size: 10.5px; line-height: 1.45; right: 2px; bottom: -15px; padding: 0 6px; }
       }
       .bubble::after {
         content: ""; position: absolute; left: 26px; bottom: -11px;
@@ -293,7 +303,7 @@
       #soundBtn { white-space: nowrap; }
       /* ---------- HUD: small screens (360–390px phones) ---------- */
       @media (max-width: 560px) {
-        .hud { gap: 6px 8px; padding: 8px 10px; }
+        .hud { gap: 5px 8px; padding: 5px 10px; }
         .hud .clockbox { gap: 8px; flex: 1 1 auto; min-width: 0; }
         .hud .day { font-size: 11px; }
         .hud .clock { font-size: 22px; }
@@ -301,10 +311,9 @@
         .hud .bond { font-size: 18px; }
         .hud .coins { font-size: 18px; }
         #pauseBtn, #soundBtn {
-          flex: 1 1 138px; min-width: 0; min-height: 44px;
-          padding: 4px 6px; font-size: 17px; text-align: center;
+          flex: 1 1 0; min-width: 0; min-height: 40px;
+          padding: 4px 6px; font-size: 16px; text-align: center;
         }
-        #pauseBtn { flex-grow: 1.35; }
       }
       @media (max-width: 380px) {
         .hud .phase { display: none; }
@@ -432,9 +441,9 @@
         .stage { position: sticky; top: 88px; z-index: 20; }
       }
       .ritual-reminder {
-        width: 100%; margin-top: 10px; text-align: left;
+        width: 100%; margin-top: 8px; text-align: left;
         background: var(--gold); border: 3px solid var(--wood); border-radius: 8px;
-        box-shadow: 0 3px 0 var(--wood-dark); padding: 9px 10px; font-size: 20px; line-height: 1.15;
+        box-shadow: 0 3px 0 var(--wood-dark); padding: 6px 9px; font-size: 17px; line-height: 1.12;
       }
       .ritual-reminder:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-dark); }
       .ritual-reminder[hidden] { display: none !important; }
@@ -466,6 +475,22 @@
       }
       .pop[hidden] { display: none !important; }
       #summaryPanel { z-index: 95; }
+      #ritualPanel { padding-bottom: 22px; }
+      /* Overlay close / continue buttons ride a sticky footer inside
+         the scrolling pop panels — always reachable without scrolling
+         to the bottom of a long list to find them. */
+      .pop-footer {
+        position: sticky; bottom: 0; z-index: 2;
+        background: var(--parchment);
+        margin-top: 12px; padding: 10px 0 2px;
+        box-shadow: 0 -3px 0 rgba(63,39,18,.18);
+      }
+      .pop-footer .btn { width: 100%; }
+      /* the locked Churu hotbar slot: present from the start, greyed,
+         until the first tube is bought in the shop */
+      .slot.locked { opacity: .55; filter: grayscale(.7); }
+      /* the Sleep button lights up when the night lockout is on */
+      #btnSleep.sleep-now { outline: 3px solid var(--accent); outline-offset: 2px; }
       /* The morning ritual must never swallow the care buttons again.
          It auto-opens on load, and as a full-height centred dialog it
          sat right on top of the hotbar — a tap on Nap hit the dialog,
@@ -473,8 +498,8 @@
          button in its corner, a tap anywhere outside it puts it away
          (see the pointerdown handler in the script), and on phones it
          is not an overlay at all (see the media query below): it sits
-         in flow in the scrolling controls, the pinned stage shrinks
-         while it is open, and the script scrolls it to the top of the
+         in flow in the scrolling controls under the full-size pinned
+         stage, and the script scrolls it to the top of the
          controls strip — the whole ritual, all five treat buttons
          included, on one screen, with nothing painted over anything
          else. Dismiss it with ✕ / Later, and the gold reminder above
@@ -483,7 +508,7 @@
       #ritualPanel h2 { padding-right: 48px; }
       .ritual-close {
         position: absolute; top: 6px; right: 6px;
-        min-height: 38px; min-width: 44px; padding: 2px 10px;
+        min-height: 44px; min-width: 44px; padding: 2px 10px;
         font-size: 17px; line-height: 1;
       }
       @media (max-width: 640px) {
@@ -491,11 +516,13 @@
            flow at the top of the scrolling controls, under Toasty's
            pinned stage. Nothing is painted over anything else — the
            HUD, the tabs, Toasty and his bubble all stay tappable.
-           Two things make the whole ritual visible at once, where the
+           Two things make the ritual reachable at once, where the
            plain in-flow card failed (500px+ of card in a ~230px-tall
            controls strip, treat buttons lost below the fold):
-           1. while the ritual is open, the pinned stage shrinks to
-              58% width, handing its height to the controls strip;
+           1. the needs bars step aside while it is open, handing
+              their height to the controls strip (the stage itself
+              stays full size, so Toasty and his speech bubble are
+              never squashed into a thumbnail);
            2. the script scrolls the panel to the top of the strip the
               moment it opens (see revealRitualPanel), so the strip
               shows the ritual — heading, story, count, all five treat
@@ -508,21 +535,31 @@
           position: relative; transform: none;
           left: auto; top: auto;
           width: auto; max-height: none; overflow: visible;
-          margin: 10px 0 0; padding: 10px;
+          margin: 10px 0 16px; padding: 10px 10px 14px;
           scroll-margin-top: 4px;
           box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0;
         }
-        .panel.game-panel:has(#ritualPanel:not([hidden])) .stage {
-          width: 58%; margin-left: auto; margin-right: auto;
-        }
-        #ritualPanel h2 { font-size: 12.5px; margin-bottom: 6px; }
-        #ritualPanel p { font-size: 15px; line-height: 1.15; margin-bottom: 6px; }
-        #ritualPanel .treat-count { font-size: 12px; margin: 2px 0 8px; }
-        #ritualPanel .people { gap: 6px; }
-        #ritualPanel .person { flex: 1 1 40%; font-size: 17px; min-height: 44px; padding: 5px 6px; }
-        #ritualPanel .ritual-later-row { margin-top: 8px !important; }
-        #ritualPanel #ritualLater { font-size: 17px; min-height: 44px; padding: 5px 8px; width: 100%; }
-        #ritualPanel .ritual-close { top: 4px; right: 4px; min-height: 38px; }
+        /* The stage does NOT shrink while the ritual is open: at
+           thumbnail size the speech bubble covered most of the scene
+           and hid the cat entirely, whatever fitBubble did. At full
+           size the bubble's ~25%-of-stage cap holds, no text clips,
+           and Toasty stays visible — the ritual lives in the
+           scrolling strip below instead. */
+        /* while the ritual is open the needs bars step aside too —
+           every pixel of the strip belongs to the ritual and the
+           care buttons until it's done */
+        .panel.game-panel:has(#ritualPanel:not([hidden])) .stats { display: none; }
+        #ritualPanel h2 { font-size: 12.5px; margin-bottom: 5px; }
+        #ritualPanel p { font-size: 14px; line-height: 1.12; margin-bottom: 5px; }
+        /* the ✕ in the corner is 44px tall — it hangs over the first
+           paragraph's first line too, so that line clears it */
+        #ritualPanel > p:first-of-type { padding-right: 48px; }
+        #ritualPanel .treat-count { font-size: 12px; margin: 2px 0 6px; }
+        #ritualPanel .people { gap: 5px; }
+        #ritualPanel .person { flex: 1 1 30%; font-size: 15px; min-height: 44px; padding: 4px 3px; }
+        #ritualPanel .ritual-later-row { margin-top: 6px !important; }
+        #ritualPanel #ritualLater { font-size: 16px; min-height: 44px; padding: 5px 8px; width: 100%; }
+        #ritualPanel .ritual-close { top: 4px; right: 4px; min-height: 44px; min-width: 44px; }
       }
       /* On phones the whole game fits one screen like a phone game:
          HUD + tabs on top, Toasty's stage pinned under them, and only the
@@ -544,13 +581,18 @@
         .controls-scroll {
           display: block; flex: 1 1 auto; min-height: 0;
           overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-          padding: 2px 10px 16px;
+          padding: 0 10px 16px;
         }
-        .panel.game-panel .stats { margin-top: 10px; }
+        .panel.game-panel .stats { margin-top: 8px; }
+        .stats { gap: 5px; }
+        .stat { grid-template-columns: 74px 1fr 34px; gap: 8px; }
+        .stat .name { font-size: 19px; }
+        .bar { height: 15px; }
         footer { display: none; }
-        .hotbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; }
-        .slot { width: auto; min-height: 76px; }
-        .slot .lbl { white-space: normal; overflow-wrap: break-word; font-size: 13px; }
+        .hotbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 6px; margin-top: 8px; }
+        .slot { width: auto; min-width: 0; min-height: 54px; padding: 4px 1px; gap: 2px; }
+        .slot canvas { width: 26px; height: 26px; }
+        .slot .lbl { white-space: normal; overflow-wrap: break-word; font-size: 12px; }
       }
     </style>
   </head>
@@ -572,10 +614,10 @@
       <div class="pride-strip" aria-hidden="true"></div>
 
       <nav class="tabbar" role="tablist" aria-label="Game sections — pick one, no scrolling to the bottom">
-        <button class="tab" role="tab" id="tabGame" aria-selected="true" aria-controls="viewGame">▶ PLAY<span class="tab-sub">the game</span></button>
-        <button class="tab" role="tab" id="tabAlbum" aria-selected="false" aria-controls="viewAlbum">📸 ALBUM<span class="tab-sub">goofy photos</span></button>
-        <button class="tab" role="tab" id="tabPoems" aria-selected="false" aria-controls="viewPoems">📜 POEMS<span class="tab-sub">funny poems &amp; facts</span></button>
-        <button class="tab" role="tab" id="tabCards" aria-selected="false" aria-controls="viewCards">💌 CARDS<span class="tab-sub">Brooklyn postcards</span></button>
+        <button class="tab" role="tab" id="tabGame" aria-selected="true" aria-controls="viewGame"><span class="tab-ico" aria-hidden="true">▶</span> PLAY</button>
+        <button class="tab" role="tab" id="tabAlbum" aria-selected="false" aria-controls="viewAlbum"><span class="tab-ico" aria-hidden="true">📸</span> ALBUM</button>
+        <button class="tab" role="tab" id="tabPoems" aria-selected="false" aria-controls="viewPoems"><span class="tab-ico" aria-hidden="true">📜</span> POEMS</button>
+        <button class="tab" role="tab" id="tabCards" aria-selected="false" aria-controls="viewCards"><span class="tab-ico" aria-hidden="true">💌</span> CARDS</button>
       </nav>
 
       <!-- The event / strike banner: a top-layer surface under the tab
@@ -611,6 +653,8 @@
         </div>
 
         <div class="mode-banner" id="modeBanner" hidden role="status"></div>
+
+        <div class="mode-banner in-window" id="nightNote" hidden role="status">🌙 It's past 9 PM — Toasty's day is done. The care buttons are closed for the night: tap <b>Sleep for the night</b> below to end the day, and come back in the morning.</div>
 
       <section class="panel pop" id="ritualPanel" hidden aria-label="Morning treat ritual">
         <button class="btn ritual-close" id="ritualClose" type="button" aria-label="Put the morning ritual away">✕</button>
@@ -651,7 +695,7 @@
         <h2>TOASTY'S WARDROBE</h2>
         <p>The big wardrobe waits in the house, full of looks — pick one, any one; he out-dresses the books. Mailman to hip-hop to hard-hatted pro: he wears all of them like he invented the show. And two of them pay, in their own special way: the <b>Mailman</b> earns delivery tips at work (bigger shifts, bigger pay), and meals served in the <b>Chef</b> hat simply hit harder — better feasts, fuller cat.</p>
         <div class="outfits" id="outfitGrid"></div>
-        <p style="margin-top:12px"><button class="btn" id="wardrobeClose">Close wardrobe</button></p>
+        <div class="pop-footer"><button class="btn" id="wardrobeClose">Close wardrobe</button></div>
       </section>
 
       <section class="panel pop" id="shopPanel" hidden aria-label="Shop">
@@ -662,17 +706,18 @@
           <button class="btn shop-item" data-buy="temptations"><span class="sname">Temptations Treats ★</span><span class="sdesc">His favourite treats, in a bag that goes CRINKLE — it wakes him from naps with a twitch and a twinkle.</span><span class="scost">5 COINS</span></button>
           <button class="btn shop-item" data-buy="fancyFeast"><span class="sname">Fancy Feast ★</span><span class="sdesc">His favourite food — pop the can, hear him run: two rooms away, fast asleep, he'll still come.</span><span class="scost">12 COINS</span></button>
           <button class="btn shop-item" data-buy="chicken"><span class="sname">Frozen Chicken Breast ★</span><span class="sdesc">Another true favourite, thawed just for him — served up like royalty, filled to the brim.</span><span class="scost">10 COINS</span></button>
+          <button class="btn shop-item" data-buy="churu"><span class="sname">Churu ★</span><span class="sdesc">The lickable puree tube — he holds it with both front paws and licks it like it owes him money. A certified favourite. Churoos!</span><span class="scost">8 COINS</span></button>
           <button class="btn shop-item" data-buy="kibble"><span class="sname">Kibble</span><span class="sdesc">Even the good kind. He hates it. He'll scoff. He will not touch it. Offer it free — watch him walk off. No coins wasted on a guaranteed no.</span><span class="scost">FREE</span></button>
           <button class="btn shop-item" data-buy="deluxeFeather"><span class="sname">Deluxe Feather Toy</span><span class="sdesc">A brand-new feather toy, fancy and fine — the Dollarama classic's rich cousin. Divine.</span><span class="scost">15 COINS</span></button>
           <button class="btn shop-item" data-buy="rainbowToy"><span class="sname">Rainbow Sparkle Toy</span><span class="sdesc">Rainbow feathers and sparkle for days — turns Ghey Energy on in a blaze.</span><span class="scost">20 COINS</span></button>
         </div>
-        <p style="margin-top:12px"><button class="btn" id="shopClose">Close shop</button></p>
+        <div class="pop-footer"><button class="btn" id="shopClose">Close shop</button></div>
       </section>
 
       <section class="panel pop" id="summaryPanel" hidden aria-label="Day summary">
         <h2 id="summaryTitle">DAY 1 — DONE</h2>
         <ul class="summary-list" id="summaryList"></ul>
-        <button class="btn primary" id="summaryNext">Start the next day</button>
+        <div class="pop-footer"><button class="btn primary" id="summaryNext">Start the next day</button></div>
       </section>
       </div><!-- /viewGame -->
 
@@ -766,6 +811,7 @@
 
       <div class="view" id="viewCards" hidden>
       <section class="panel postcards" id="postcardsPanel" aria-label="Postcards from Brooklyn">
+        <div class="back-row" style="margin:0 0 12px"><button class="btn primary" data-back-game>← Back to the game</button></div>
         <h2>POSTCARDS FROM BROOKLYN</h2>
         <p class="sub">The real Toasty lives in Brooklyn now, with Ted's best friend — and the postcards keep coming, again and again: real photos of the real cat, sent with love from his forever home. (Send Toasty to work in the <b>Mailman</b> outfit and he'll bring one home from his route.)</p>
         <div class="postcard-count" id="postcardCount">POSTCARDS BROUGHT HOME IN-GAME: 0</div>
@@ -1167,7 +1213,42 @@
         ".RRR................RRR.",
         "........................"
       ], sleepHat: null,
-        line: "Captain Fluff! His power: he sleeps anywhere,\non anything, instantly — that is his flair.\nThe mask comes off at bedtime. Even heroes rest there." }
+        line: "Captain Fluff! His power: he sleeps anywhere,\non anything, instantly — that is his flair.\nThe mask comes off at bedtime. Even heroes rest there." },
+      toast:     { name: "Toast", sit: [
+        "........................",
+        "........................",
+        "........................",
+        "...KKKKKKKKKKKKKKKKKK...",
+        "..KXOxxOxOxxOxOxxOxOXK..",
+        "..KXXHH..........HHXXK..",
+        "..KXXH............HXXK..",
+        "..KXXH............HXXK..",
+        "..KXXH............HXXK..",
+        "..KXXH............HXXK..",
+        "..KXxXXxXXxXXxXXxXXxXK..",
+        "...KKKKKKKKKKKKKKKKKK...",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+      ], sleepHat: [
+        "............................",
+        "............................",
+        "...........KKKKKKKKK........",
+        "....KXxOXxOXxOXxOXK.........",
+        "............................",
+        "............................",
+        "............................",
+        "............................",
+        "............................",
+        "............................",
+        "............................",
+        "............................"
+      ], line: "Bread on the outside, cat in the middle —\nhe is the filling. Case closed. No riddle." }
     };
 
     /* ---------------- hotbar icons (12x12) ---------------- */
@@ -1339,6 +1420,62 @@
         "..X......X..",
         "............",
         "............"
+      ],
+      water: [
+        "............",
+        "............",
+        "............",
+        "..TTTTTTTT..",
+        ".TEEEEEEEET.",
+        ".TUUUUUUUUT.",
+        "..UUUUUUUU..",
+        "...UUUUUU...",
+        "....UUUU....",
+        "............",
+        "............",
+        "............"
+      ],
+      loaf: [
+        "............",
+        "............",
+        "...XXXXXX...",
+        "..XGGGGGGX..",
+        ".XGGGGGGGGX.",
+        ".XGwGGGGwGX.",
+        "XGGGGGGGGGGX",
+        "XGGGGGGGGGGX",
+        ".XXXXXXXXXX.",
+        "............",
+        "............",
+        "............"
+      ],
+      churu: [
+        "............",
+        ".....PP.....",
+        "....PWWP....",
+        "....WWWW....",
+        "....WPPW....",
+        "....WWWW....",
+        "....WWWW....",
+        "....WWWW....",
+        "....WWWW....",
+        ".....WW.....",
+        "............",
+        "............"
+      ],
+      person: [
+        "............",
+        "...KK..KK...",
+        "...KWWWWK...",
+        "...KWWWWK...",
+        "....WWWW....",
+        "...WWWWW....",
+        "...WWWWWP...",
+        "...WWWW.PP..",
+        "...WWWWW....",
+        "...WW.WW....",
+        "...WW.WW....",
+        "..WWWWWWW..."
       ]
     };
     /* fix any stray spaces in icon grids */
@@ -1391,6 +1528,23 @@
       o.connect(g); g.connect(ctx.destination);
       o.start(t0); lfo.start(t0); o.stop(t0 + 1.2); lfo.stop(t0 + 1.2);
     }
+    /* the LOUD lap: he drinks water like a waterfall, and the whole
+       house hears it — a big wet slurp, well above meow volume */
+    function slurpSound() {
+      tone(1500, 480, 0.11, "triangle", 0.30);
+      tone(680, 1650, 0.08, "sine", 0.20, 0.05);
+      tone(320, 130, 0.07, "sine", 0.22, 0.02);
+    }
+    /* the eager little lick of a Churu tube — quick, soft, rapid */
+    function lickSound() {
+      tone(1250, 620, 0.05, "triangle", 0.15);
+      tone(900, 1450, 0.04, "sine", 0.09, 0.04);
+    }
+    /* the rasp of claws on the litter-box wall — two short scrapes */
+    function scratchSound() {
+      tone(300, 90, 0.07, "sawtooth", 0.10);
+      tone(340, 110, 0.06, "sawtooth", 0.08, 0.05);
+    }
 
     /* ---------------- game state ---------------- */
     const S = {
@@ -1411,7 +1565,7 @@
       patCombo: 0, lastPat: 0,
       blinkAt: 0, blinking: false,
       /* movement-only state: stretch, ears, blinks — no sprite data */
-      stretchAt: 0, earFlatUntil: 0, earPerkUntil: 0, slowBlink: null,
+      stretchAt: 0, earFlatUntil: 0, earPerkUntil: 0, angryUntil: 0, slowBlink: null,
       blinkNextAt: 0, blinkUntilAt: 0, blinkDouble: false,
       coldDone: false,
       fight: null,            /* {phase, phaseUntil, wiggles, excitement, handShake, kickBoostUntil, fromX, fromY} */
@@ -1422,12 +1576,14 @@
       returningUntil: 0,
       napStartedAt: 0, sleepDepth: 0, wakeAttempts: 0, snoreAt: 0,
       postcards: 0,
+      churuUnlocked: false, /* set once the first Churu is bought — the hotbar slot appears */
+      litterSoon: false,    /* set by a real meal: the litter box calls at his next idle settle */
       lastInteraction: Date.now()
     };
     const RAINBOW = ["#ff5a5a","#ff9f2e","#ffe14d","#5ecb5e","#4aa8ff","#b06bff","#ff6fb5"];
     const FAB_LINES = ["SLAY. Nap, but make it fashion, I say —\nbelly up, fabulous, every day.", "Yasss — belly to the sky and I'm glowing,\nthe fabulous in me is simply overflowing.", "I'm not dramatic, I'm theatrical, dear —\nthe stage is this house and the star is right here.", "Serving fluff, serving face, serving looks —\nput my portrait inside all the history books.", "Rainbow energy: MAXIMUM, set to the top —\nI'm the best thing this house has got. Full stop.", "Born to be adored, and I know it, it's true —\nadoration accepted. Yes, even from you.", "Sparkle's a lifestyle, I live it each day —\nI shimmer, I shine, in a fabulous way.", "Too glam to give a damn — pass the treats, hold the calls —\nI'm the most fabulous cat in these walls."];
     function resetCounters() {
-      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0, strikes: 0 };
+      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0, strikes: 0, slurps: 0, loafs: 0, personSits: 0, litter: 0 };
     }
     resetCounters();
 
@@ -1473,6 +1629,7 @@
        Sleep button, its label, and the phase name all read this constant,
        so they can never disagree about when "sleep for the night" starts. */
     const NIGHT_START_MINUTES = 19 * 60; /* 7:00 PM */
+    const NIGHT_LOCK_MINUTES = 21 * 60; /* 9:00 PM — daytime care closes for the night */
     function phase() {
       const h = S.minutes / 60;
       if (h < 11) return "Morning"; if (h < 16) return "Afternoon";
@@ -1489,6 +1646,7 @@
       if ($("hudCoins")) $("hudCoins").textContent = S.coins;
       if ($("shopCoins")) $("shopCoins").textContent = "COINS: " + S.coins;
       if (typeof refreshShop === "function") refreshShop();
+      if (typeof syncChuruSlot === "function") syncChuruSlot();
       if (typeof syncRitualReminder === "function") syncRitualReminder();
       const map = [["Fullness", S.fullness], ["Joy", S.joy], ["Energy", S.energy]];
       map.forEach(([n, v]) => {
@@ -1499,6 +1657,7 @@
       });
       if (typeof scheduleAutoSave === "function") scheduleAutoSave();
       syncModeBanner();
+      if (typeof syncNightLock === "function") syncNightLock();
     }
     /* Keep the sleeping / in-box state on screen the whole time it lasts.
        Called from refreshHUD, which the clock tick runs every 300ms, so
@@ -1522,9 +1681,43 @@
         el.hidden = false;
         el.className = "mode-banner in-window";
         el.textContent = "🪟 Laying on the chair by the window — one of his default settings. He's in the light, watching the world go by. Pats and treats still reach him here.";
+      } else if (S.mode === "loaf") {
+        el.hidden = false;
+        el.className = "mode-banner in-box";
+        el.textContent = "🍞 Loafing — every paw tucked underneath, fully bread, half-closed eyes. Tap Treat or Pat to un-loaf him.";
+      } else if (S.mode === "person") {
+        el.hidden = false;
+        el.className = "mode-banner in-window";
+        el.textContent = "🛋️ Sitting like a person on the couch — upright, one paw raised, extremely dignified. Court is in session; he'll hold it a while.";
+      } else if (S.mode === "litter") {
+        el.hidden = false;
+        el.className = "mode-banner in-window";
+        el.textContent = "🚽 In the litter box — business first, then he scratches the WALL of the box instead of burying. Wait for it…";
       } else {
         el.hidden = true;
       }
+    }
+    /* Night lockout: from 9 PM the day is effectively over — events
+       have stopped spawning, and the care buttons close until morning.
+       Blocked buttons show their disabled state, a note above the
+       hotbar explains why, and the Sleep for the night button is lit
+       up so the player can always end the day. While the day summary
+       is up (dayEnded), everything stays disabled behind it. */
+    function syncNightLock() {
+      const locked = dayEnded || S.minutes >= NIGHT_LOCK_MINUTES;
+      const note = $("nightNote");
+      if (note) note.hidden = !(locked && !dayEnded);
+      document.querySelectorAll("#hotbar .slot").forEach(b => {
+        if (b.id === "act-nap") { b.disabled = false; return; }
+        if (locked) b.disabled = true;
+        else if (b.id !== "act-churu") b.disabled = false;
+        /* act-churu's disabled state belongs to syncChuruSlot (coins) */
+      });
+      ["btnYard", "btnHouse", "btnShop", "btnAlbum", "btnPride"].forEach(id => {
+        const el = $(id); if (el) el.disabled = locked;
+      });
+      const sb = $("btnSleep");
+      if (sb) sb.classList.toggle("sleep-now", locked && !dayEnded);
     }
     function addBond(n, why) {
       S.bond += n;
@@ -1547,6 +1740,7 @@
     /* ---------------- hotbar ---------------- */
     const ACTIONS = [
       { id: "treat", icon: "treat", label: "Treat" },
+      { id: "water", icon: "water", label: "Water" },
       { id: "pat", icon: "pat", label: "Pat" },
       { id: "fight", icon: "fight", label: "Fight" },
       { id: "feather", icon: "feather", label: "Feather" },
@@ -1556,6 +1750,8 @@
       { id: "box", icon: "box", label: "Box" },
       { id: "window", icon: "window", label: "Window" },
       { id: "sun", icon: "sun", label: "Sun" },
+      { id: "loaf", icon: "loaf", label: "Loaf" },
+      { id: "person", icon: "person", label: "Person Sit" },
       { id: "peel", icon: "peel", label: "Citrus" },
       { id: "wardrobe", icon: "wardrobe", label: "Wardrobe" }
     ];
@@ -1573,6 +1769,48 @@
       b.addEventListener("click", () => doAction(a.id));
       hotbar.appendChild(b);
     });
+    /* The Churu slot is on the hotbar from the very start — locked
+       and greyed, with its unlock condition on it, until the first
+       tube is bought in the shop. Once unlocked, each tap feeds a
+       tube for 8 coins, so it greys out when the wallet can't cover
+       one. */
+    function syncChuruSlot() {
+      let b = $("act-churu");
+      if (!b) {
+        b = document.createElement("button");
+        b.className = "slot"; b.id = "act-churu";
+        const ic = document.createElement("canvas");
+        ic.width = 12; ic.height = 12;
+        ic.getContext("2d").drawImage(gridCanvas(ICONS.churu), 0, 0);
+        const lb = document.createElement("span");
+        lb.className = "lbl"; lb.id = "churuLbl";
+        b.appendChild(ic); b.appendChild(lb);
+        b.addEventListener("click", () => {
+          if (!S.churuUnlocked) {
+            ac(); S.lastInteraction = Date.now();
+            say("Locked! No Churu yet — the tube's not mine.\nBuy a Churu in the shop to unlock it, then it shines.");
+            log("<b>Churu is locked.</b> Buy a Churu in the shop to unlock this slot — after the first tube, it lives here for good (8 coins a tube).");
+            return;
+          }
+          doAction("churu");
+        });
+        hotbar.appendChild(b);
+      }
+      const lb = $("churuLbl");
+      if (!S.churuUnlocked) {
+        b.classList.add("locked");
+        b.disabled = false;
+        b.setAttribute("aria-label", "Churu (locked) — buy a Churu in the shop to unlock");
+        b.title = "Buy a Churu in the shop to unlock";
+        if (lb) lb.textContent = "Churu 🔒";
+      } else {
+        b.classList.remove("locked");
+        b.removeAttribute("title");
+        b.setAttribute("aria-label", "Churu");
+        if (lb) lb.textContent = "Churu";
+        b.disabled = S.coins < 8;
+      }
+    }
 
     /* ---------------- wardrobe ---------------- */
     const outfitGrid = $("outfitGrid");
@@ -1619,6 +1857,7 @@
       $("shopPanel").hidden = true;
       if (typeof syncRitualReminder === "function") syncRitualReminder();
       $("wardrobePanel").hidden = false;
+      $("wardrobePanel").scrollTop = 0;
       say("Pick a look, any look — he rocks them all,\nfrom mailman to rapper, he answers the call.");
     }
 
@@ -1638,6 +1877,7 @@
       if (fedBy[p] >= 2) return;
       fedBy[p]++;
       S.ritualCount++;
+      S.counters.treats++; /* ritual treats count toward the day summary's "Treats eaten", like any other treat */
       meow(S.ritualCount % 3 === 0);
       spawn("treat", catPos().x + 12, catPos().y - 2, 1);
       $("treatCount").textContent = "TREATS: " + S.ritualCount + " / 10";
@@ -1652,15 +1892,14 @@
       spawn("heart", catPos().x + 12, catPos().y - 4, 4);
       log("<b>The morning ritual is complete.</b> Ten treats, five people, no exceptions to meet. Toasty can now start his day-long feat: sleeping on his back. Rinse and repeat.");
       addBond(2);
-      setTimeout(() => { $("ritualPanel").hidden = true; }, 1600);
+      setTimeout(() => { $("ritualPanel").hidden = true; $("controlsScroll").scrollTop = 0; if (typeof fitBubble === "function") fitBubble(); }, 1600);
       clampStats(); refreshHUD();
     }
     /* On phones the ritual panel lives in the scrolling controls strip
        under the pinned stage. The moment it opens, scroll it to the top
-       of that strip (the stage also shrinks while it's open — see the
-       :has rule in the stylesheet), so the whole ritual, treat buttons
-       included, is on screen instead of lost below the fold. Desktop's
-       centred dialog needs no scrolling. */
+       of that strip, so the whole ritual, treat buttons included, is
+       on screen instead of lost below the fold. Desktop's centred
+       dialog needs no scrolling. */
     function revealRitualPanel() {
       if (!window.matchMedia || !window.matchMedia("(max-width: 640px)").matches) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1684,6 +1923,7 @@
     }
     $("ritualLater").addEventListener("click", () => {
       $("ritualPanel").hidden = true;
+      $("controlsScroll").scrollTop = 0; /* back to the top of the controls — stats, reminder and the whole hotbar in view */
       say("…he's still in the living room, crying away.\nJust so you know. He'll be there all day.");
       log("You skipped the ritual — a bold thing to do. Toasty stays in the living room, <b>crying for treats</b> at you. The panel returns tomorrow at dawn. It always returns. The tax marches on.");
       syncRitualReminder();
@@ -1693,7 +1933,9 @@
        lost — and Nap / Sleep are never blocked by it again. */
     $("ritualClose").addEventListener("click", () => {
       $("ritualPanel").hidden = true;
+      $("controlsScroll").scrollTop = 0;
       syncRitualReminder();
+      if (typeof fitBubble === "function") fitBubble();
     });
     /* Tap anywhere outside the ritual and it gets out of the way. This
        deliberately does NOT stop the tap: pointerdown only hides the
@@ -1726,6 +1968,7 @@
       $("ritualPanel").hidden = false;
       syncRitualReminder();
       revealRitualPanel();
+      if (typeof fitBubble === "function") fitBubble(); /* the stage just shrank — re-check the bubble against it */
     });
 
     /* ---------------- knead frames per outfit ----------------
@@ -1798,17 +2041,24 @@
 
     /* ---------------- where is the cat ---------------- */
     function catPos() {
-      if (S.mode === "box") return { x: 9, y: 60, kind: "box" };
+      if (S.mode === "box") return { x: 25, y: 61, kind: "box" };
       if (S.mode === "window") return { x: 64, y: 35, kind: "window" };
       if (S.scene === "yard") {
         if (S.mode === "sun") return { x: 57, y: 34, kind: "sit" };
-        if (S.mode === "sleep") return { x: 92, y: 62, kind: "sleep" };
-        if (S.mode === "fight") return { x: 62, y: 59, kind: "fight" };
-        return { x: 62, y: 59, kind: "sit" };
+        if (S.mode === "sleep") return { x: 60, y: 72, kind: "sleep" };
+        if (S.mode === "loaf") return { x: 65, y: 64, kind: "loaf" };
+        if (S.mode === "churu") return { x: 65, y: 64, kind: "churu" };
+        if (S.mode === "fight") return { x: 65, y: 64, kind: "fight" };
+        return { x: 65, y: 64, kind: "sit" };
       }
-      if (S.mode === "knead") return { x: 61, y: 52, kind: "knead" };
-      if (S.mode === "sleep") return { x: 117, y: 33, kind: "sleep" };
+      if (S.mode === "knead") return { x: 60, y: 64, kind: "knead" };
+      if (S.mode === "sleep") return { x: 115, y: 33, kind: "sleep" };
+      if (S.mode === "person") return { x: 70, y: 30, kind: "person" };
+      if (S.mode === "litter") return { x: 1, y: 62, kind: "litter" };
+      if (S.mode === "drink") return { x: 128, y: 58, kind: "drink" };
       if (S.mode === "fight") return { x: 103, y: 58, kind: "fight" };
+      if (S.mode === "loaf") return { x: 103, y: 58, kind: "loaf" };
+      if (S.mode === "churu") return { x: 103, y: 58, kind: "churu" };
       return { x: 103, y: 58, kind: "sit" };
     }
     /* the cartoon hand's home spot during a play fight (scene units) */
@@ -1877,35 +2127,113 @@
 
     /* ---------------- the COSTCO box ---------------- */
     function drawEmptyBox(x, y) {
-      /* open flaps + dark hollow */
-      R(x - 3, y + 8, 11, 3, "#b07a3f"); R(x + 24, y + 8, 11, 3, "#b07a3f");
-      R(x + 2, y + 10, 28, 4, "#6e4525");
+      /* open flaps, pulled in close to the box + dark hollow */
+      R(x + 1, y + 7, 9, 3, "#b07a3f"); R(x + 20, y + 7, 9, 3, "#b07a3f");
+      R(x + 3, y + 10, 24, 3, "#6e4525");
       /* body */
-      R(x, y + 12, 32, 13, "#c9a05e");
-      R(x + 26, y + 12, 6, 13, "#b07a3f");
-      R(x, y + 12, 32, 2, "#a97c46");
+      R(x, y + 11, 30, 13, "#c9a05e");
+      R(x + 24, y + 11, 6, 13, "#b07a3f");
+      R(x, y + 11, 30, 2, "#a97c46");
       ctx.fillStyle = "#d64541";
       ctx.font = "7px 'Press Start 2P', monospace";
-      ctx.fillText("COSTCO", (x + 4) * U, (y + 21) * U);
+      ctx.fillText("COSTCO", (x + 3) * U, (y + 20) * U);
       ctx.fillStyle = "#6d4c2a";
       ctx.font = "8px 'VT323', monospace";
-      ctx.fillText("WHOLESALE", (x + 10) * U, (y + 24) * U);
+      ctx.fillText("WHOLESALE", (x + 8) * U, (y + 23) * U);
     }
     function drawBoxFront(x, y) {
       /* the front of the box, drawn over the sitting cat's lower half */
-      R(x - 3, y + 8, 5, 6, "#b07a3f"); R(x + 34, y + 8, 5, 6, "#b07a3f");
-      R(x, y + 12, 36, 13, "#c9a05e");
-      R(x + 30, y + 12, 6, 13, "#b07a3f");
-      R(x, y + 12, 36, 2, "#a97c46");
+      R(x - 1, y + 7, 5, 6, "#b07a3f"); R(x + 26, y + 7, 5, 6, "#b07a3f");
+      R(x, y + 11, 30, 13, "#c9a05e");
+      R(x + 24, y + 11, 6, 13, "#b07a3f");
+      R(x, y + 11, 30, 2, "#a97c46");
       ctx.fillStyle = "#d64541";
       ctx.font = "7px 'Press Start 2P', monospace";
-      ctx.fillText("COSTCO", (x + 6) * U, (y + 21) * U);
+      ctx.fillText("COSTCO", (x + 3) * U, (y + 20) * U);
       ctx.fillStyle = "#6d4c2a";
       ctx.font = "8px 'VT323', monospace";
-      ctx.fillText("WHOLESALE", (x + 12) * U, (y + 24) * U);
+      ctx.fillText("WHOLESALE", (x + 8) * U, (y + 23) * U);
+    }
+
+    /* ---------------- HIS water bowl ----------------
+       Always in the house, on the floor by the bed — always full,
+       always free. It's his water, not a shop item. He drinks from
+       it LOUDLY. */
+    const BOWL = { x: 139, y: 65 };
+    function drawWaterBowlBase() {
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillRect((BOWL.x - 1) * U, (BOWL.y + 7) * U, 16 * U, 2 * U);
+      R(BOWL.x, BOWL.y + 2, 14, 3, "#4666c9");
+      R(BOWL.x + 1, BOWL.y + 5, 12, 2, "#33499c");
+      R(BOWL.x + 3, BOWL.y + 7, 8, 1, "#33499c");
+      R(BOWL.x - 1, BOWL.y, 16, 2, "#57b8a2");
+      R(BOWL.x, BOWL.y, 14, 1, "#8fd0e8");
+    }
+    /* the bowl's front edge, redrawn over the cat while he drinks —
+       the water ripples with every lap and droplets jump */
+    function drawWaterBowlFront(t, dip) {
+      R(BOWL.x - 1, BOWL.y, 16, 2, "#57b8a2");
+      R(BOWL.x, BOWL.y, 14, 1, "#8fd0e8");
+      ctx.fillStyle = "#e8f6ff";
+      for (let i = 0; i < 3; i++) {
+        const rx = reducedMotion ? BOWL.x + 3 + i * 4 : BOWL.x + 2 + ((Math.floor(t / 240) + i * 4) % 9);
+        ctx.fillRect(rx * U, BOWL.y * U + 3, 6, 2);
+      }
+      if (!reducedMotion && dip > 0.72) {
+        ctx.fillStyle = "#a9cbf7";
+        for (let i = 0; i < 3; i++) {
+          const seed = Math.floor(t / 110) + i * 7;
+          ctx.fillRect((BOWL.x + 2 + (seed % 10)) * U, (BOWL.y - 2 - (seed % 3)) * U, 3, 3);
+        }
+      }
     }
 
     /* ---------------- YARD scene ---------------- */
+    /* ---------------- HIS litter box ----------------
+       Bottom-left corner, against the room's left wall, reserved by
+       the declutter and kept clear of furniture. An open tray with a
+       tall back wall — THE wall. He does his business in the litter,
+       then scratches the WALL of the box instead of burying. Always
+       the wall. Never the litter. Not gross, just true: no mess is
+       ever drawn, only the squat, the scratching, and the rhyme. */
+    const LITTER = { x: 2, y: 74 };
+    function drawLitterBoxBase() {
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillRect((LITTER.x - 1) * U, (LITTER.y + 13) * U, 22 * U, 2 * U);
+      /* the tall back wall of the box, standing behind the litter —
+         the famous wall itself, visible above the tray's front */
+      R(LITTER.x, LITTER.y - 4, 20, 6, "#546e7a");
+      R(LITTER.x, LITTER.y - 4, 20, 1, "#90a4ae");
+      R(LITTER.x, LITTER.y - 4, 1, 18, "#455a64");
+      R(LITTER.x + 19, LITTER.y - 4, 1, 18, "#455a64");
+      /* the litter surface — pristine. It stays pristine. He never
+         buries a thing in it; that is the entire point of the wall. */
+      R(LITTER.x + 1, LITTER.y + 1, 18, 3, "#e8dcc0");
+      R(LITTER.x + 3, LITTER.y + 2, 2, 1, "#d9c9a3"); R(LITTER.x + 9, LITTER.y + 1, 2, 1, "#d9c9a3");
+      R(LITTER.x + 14, LITTER.y + 2, 2, 1, "#d9c9a3"); R(LITTER.x + 6, LITTER.y + 3, 2, 1, "#d9c9a3");
+      /* tray body below the litter line */
+      R(LITTER.x, LITTER.y + 4, 20, 10, "#607d8b");
+      R(LITTER.x, LITTER.y + 4, 20, 1, "#90a4ae");
+    }
+    /* the front wall of the tray, redrawn over the cat while he's
+       in the box — and the wall he scratches when the scratching
+       starts: his paw swipes its inner face and the marks land here */
+    function drawLitterBoxFront(scratching, t) {
+      R(LITTER.x, LITTER.y + 8, 20, 6, "#607d8b");
+      R(LITTER.x, LITTER.y + 8, 20, 1, "#90a4ae");
+      R(LITTER.x, LITTER.y + 13, 20, 1, "#455a64");
+      if (scratching) {
+        /* pale scratch streaks on the front wall's left face —
+           they land one swipe at a time; under reduced motion the
+           finished set simply shows, no swiping */
+        const landed = reducedMotion ? 3 : (Math.floor(t / 260) % 3) + 1;
+        ctx.fillStyle = "#cfd8dc";
+        for (let i = 0; i < landed; i++) {
+          ctx.fillRect((LITTER.x + 2 + i * 2) * U, (LITTER.y + 9 + (i % 2)) * U, 2, 7);
+        }
+      }
+    }
+
     function drawYard(t) {
       drawSky(t);
       R(0, 34, 160, 10, "#7fae56"); R(0, 40, 160, 5, "#6da34a");
@@ -1976,15 +2304,15 @@
       R(140, 76, 4, 4, "#ef7d1a"); R(147, 70, 3, 3, "#ef7d1a"); R(133, 82, 3, 3, "#ef7d1a");
       /* bush (hiding spot) + tree */
       R(126, 56, 20, 10, "#3f7031"); R(129, 53, 14, 5, "#4e8a3a"); R(131, 57, 3, 3, "#d64541"); R(140, 59, 3, 3, "#d64541");
-      R(150, 30, 5, 24, "#7a5236");
-      R(138, 14, 24, 10, "#4e8a3a"); R(134, 20, 30, 10, "#5c9843"); R(140, 10, 18, 8, "#69a84f");
-      R(143, 18, 3, 3, "#d64541"); R(152, 24, 3, 3, "#d64541"); R(148, 13, 3, 3, "#d64541");
+      R(146, 30, 5, 24, "#7a5236");
+      R(132, 14, 24, 10, "#4e8a3a"); R(128, 20, 30, 10, "#5c9843"); R(134, 10, 18, 8, "#69a84f");
+      R(137, 18, 3, 3, "#d64541"); R(146, 24, 3, 3, "#d64541"); R(142, 13, 3, 3, "#d64541");
       /* perched bird */
       if (S.bird) ctx.drawImage(birdCv, S.bird.x * U, 45 * U, 10 * 2, 6 * 2);
       /* mailbox — Brooklyn postcards arrive here */
-      R(88, 58, 2, 10, "#6e4525");
-      R(83, 52, 12, 6, "#d64541"); R(83, 52, 12, 2, "#b03a36");
-      R(94, 48, 2, 5, "#f2c230");
+      R(92, 58, 2, 10, "#6e4525");
+      R(87, 52, 12, 6, "#d64541"); R(87, 52, 12, 2, "#b03a36");
+      R(98, 48, 2, 5, "#f2c230");
       drawPrideFlag(6, 38, t);
       if (S.pride) {
         /* rainbow bunting across the porch */
@@ -2007,29 +2335,29 @@
       R(80, 10, 2, 26, "#5d3a1a"); R(68, 22, 28, 2, "#5d3a1a");
       R(64, 8, 4, 32, "#d64541"); R(96, 8, 4, 32, "#d64541"); R(64, 38, 36, 2, "#8a5a2b");
       /* the chair by the window — HIS chair, for laying in the light all day */
-      R(61, 40, 42, 3, "#6e4525");
-      R(63, 41, 38, 9, "#b5503c"); R(63, 41, 38, 2, "#c96a52");
-      R(65, 43, 34, 1, "#c96a52");
-      R(60, 47, 44, 3, "#8a5a2b");
-      R(60, 50, 5, 9, "#8a5a2b"); R(99, 50, 5, 9, "#8a5a2b");
-      R(65, 50, 34, 5, "#d64541"); R(65, 50, 34, 2, "#e2607e");
-      R(65, 55, 34, 2, "#8a5a2b");
-      R(66, 57, 3, 6, "#6e4525"); R(95, 57, 3, 6, "#6e4525");
+      R(63, 40, 38, 3, "#6e4525");
+      R(65, 41, 34, 9, "#b5503c"); R(65, 41, 34, 2, "#c96a52");
+      R(67, 43, 30, 1, "#c96a52");
+      R(62, 47, 40, 3, "#8a5a2b");
+      R(62, 50, 5, 9, "#8a5a2b"); R(97, 50, 5, 9, "#8a5a2b");
+      R(67, 50, 30, 5, "#d64541"); R(67, 50, 30, 2, "#e2607e");
+      R(67, 55, 30, 2, "#8a5a2b");
+      R(68, 57, 3, 6, "#6e4525"); R(93, 57, 3, 6, "#6e4525");
       /* wardrobe — tap it! */
       const wOpen = !$("wardrobePanel").hidden;
-      R(5, 15, 29, 45, "#5d3a1a");
+      R(6, 15, 26, 45, "#5d3a1a");
       if (wOpen) {
-        R(7, 17, 25, 41, "#3a2410");
-        R(10, 22, 4, 12, "#d64541"); R(16, 22, 4, 10, "#4666c9"); R(22, 22, 4, 12, "#f2c230"); R(28, 22, 3, 9, "#57b8a2");
-        R(9, 20, 21, 2, "#8a5a2b");
-        R(5, 17, 3, 41, "#a9743f"); R(31, 17, 3, 41, "#a9743f");
+        R(8, 17, 22, 41, "#3a2410");
+        R(10, 22, 4, 12, "#d64541"); R(15, 22, 4, 10, "#4666c9"); R(20, 22, 4, 12, "#f2c230"); R(25, 22, 3, 9, "#57b8a2");
+        R(10, 20, 18, 2, "#8a5a2b");
+        R(6, 17, 3, 41, "#a9743f"); R(29, 17, 3, 41, "#a9743f");
       } else {
-        R(7, 17, 12, 41, "#8a5a2b"); R(20, 17, 12, 41, "#8a5a2b");
-        R(9, 20, 8, 14, "#a9743f"); R(22, 20, 8, 14, "#a9743f");
-        R(9, 40, 8, 14, "#a9743f"); R(22, 40, 8, 14, "#a9743f");
-        R(17, 36, 2, 3, "#f2c230"); R(21, 36, 2, 3, "#f2c230");
+        R(8, 17, 11, 41, "#8a5a2b"); R(20, 17, 11, 41, "#8a5a2b");
+        R(10, 20, 7, 14, "#a9743f"); R(22, 20, 7, 14, "#a9743f");
+        R(10, 40, 7, 14, "#a9743f"); R(22, 40, 7, 14, "#a9743f");
+        R(17, 36, 2, 3, "#f2c230"); R(20, 36, 2, 3, "#f2c230");
       }
-      R(4, 12, 31, 3, "#6e4525");
+      R(5, 12, 28, 3, "#6e4525");
       /* framed portrait of himself, obviously */
       R(110, 9, 17, 16, "#f2c230"); R(112, 11, 13, 12, "#f8f3e6");
       R(114, 12, 2, 2, "#3b2b26"); R(121, 12, 2, 2, "#3b2b26");
@@ -2043,23 +2371,48 @@
         ctx.fillStyle = "rgba(255,255,255,0.8)";
         ctx.fillRect((46 + s1) * U, 34 * U, 2, 3); ctx.fillRect((50 - s1) * U, 33 * U, 2, 3);
       }
-      /* rug + the BOYFRIEND (big pillow) */
-      R(52, 72, 56, 15, "#b5503c"); R(55, 74, 50, 11, "#c96a52"); R(58, 76, 44, 7, "#b5503c");
-      R(57, 64, 46, 14, "#dfae99"); R(58, 63, 44, 13, "#f7ddd0"); R(60, 65, 40, 2, "#ffffff");
-      /* bed */
-      R(113, 33, 5, 27, "#8a5a2b"); R(113, 33, 44, 4, "#8a5a2b");
-      R(115, 44, 42, 7, "#f8f3e6"); R(127, 46, 30, 9, "#57b8a2"); R(127, 50, 30, 2, "#3f9682");
-      R(117, 41, 13, 6, "#ffffff");
-      R(115, 55, 42, 5, "#8a5a2b");
-      ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(115 * U, 60 * U, 42 * U, 4 * U);
-      /* plant */
-      R(1, 50, 8, 8, "#b5503c"); R(2, 44, 2, 6, "#4e8a3a"); R(5, 42, 2, 8, "#5c9843"); R(7, 45, 2, 5, "#4e8a3a");
-      /* outlet + the infamous cable */
+      /* the potted plant lives on the side table now, next to the noodles */
+      R(56, 41, 5, 3, "#b5503c"); R(56, 41, 5, 1, "#c96a52");
+      R(57, 38, 1, 3, "#4e8a3a"); R(58, 36, 2, 5, "#5c9843"); R(60, 38, 1, 3, "#4e8a3a");
+      /* rug + the BOYFRIEND (big pillow), centred on the rug */
+      R(58, 74, 40, 12, "#b5503c"); R(60, 76, 36, 8, "#c96a52"); R(63, 78, 30, 4, "#b5503c");
+      /* the pillow: a plump rounded top edge and seam stitching, so it
+         reads as a pillow and not a flat pad — and while he kneads,
+         the top dips under whichever back paw is pressing */
+      const kneadFrame = (S.mode === "knead" && !reducedMotion) ? Math.floor(t / 260) % 2 : -1;
+      R(60, 68, 36, 12, "#dfae99");
+      R(61, 67, 34, 12, "#f7ddd0");
+      R(64, 66, 28, 2, "#f7ddd0"); R(68, 65, 20, 1, "#f7ddd0");
+      R(63, 69, 30, 2, "#ffffff");
+      ctx.fillStyle = "#dfae99";
+      for (let sx = 63; sx <= 92; sx += 3) { ctx.fillRect(sx * U, 77 * U, 1.4 * U, U); ctx.fillRect(sx * U, 68.5 * U, 1.4 * U, U); }
+      if (kneadFrame >= 0) {
+        R(83, 67, 8, kneadFrame === 0 ? 3 : 1, "#eec9b8");
+        R(90, 67, 8, kneadFrame === 1 ? 3 : 1, "#eec9b8");
+      }
+      /* bed — shifted a touch left, and the teal blanket now covers
+         the whole sleeping area (with a warm red pillow at the head
+         end), so the white cat stays visible on the bed */
+      R(111, 33, 5, 27, "#8a5a2b"); R(111, 33, 44, 4, "#8a5a2b");
+      R(113, 44, 42, 7, "#f8f3e6");
+      R(113, 45, 42, 10, "#57b8a2"); R(113, 50, 42, 2, "#3f9682");
+      R(114, 40, 15, 7, "#b5503c"); R(114, 40, 15, 2, "#c96a52");
+      R(113, 55, 42, 5, "#8a5a2b");
+      ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(113 * U, 60 * U, 42 * U, 4 * U);
+      /* HIS water bowl — tucked against the right wall at the foot of the bed */
+      drawWaterBowlBase();
+      /* HIS litter box — bottom-left corner, against the left wall,
+         in the spot the declutter kept clear for it */
+      drawLitterBoxBase();
+      /* outlet + plug + the infamous cable, now just a short stub —
+         still there for the cable event to flash red */
       R(149, 50, 7, 8, "#f8f3e6"); R(151, 52, 1, 2, "#3b2b26"); R(153, 52, 1, 2, "#3b2b26");
+      R(151, 55, 1, 2, "#8a8a8a"); R(153, 55, 1, 2, "#8a8a8a");
+      R(150, 57, 5, 3, "#33302e");
       const cableCol = (S.event && S.event.type === "cable" && Math.floor(t / 300) % 2 === 0) ? "#d64541" : "#33302e";
-      [[152, 58], [150, 62], [151, 66], [148, 69], [149, 73], [146, 76], [147, 80]].forEach(p => R(p[0], p[1], 2, 3, cableCol));
+      [[152, 60], [151, 63], [152, 66]].forEach(p => R(p[0], p[1], 2, 3, cableCol));
       /* the COSTCO box — if it fits, he sits; if it doesn't, he also sits */
-      if (S.mode !== "box") drawEmptyBox(6, 62);
+      if (S.mode !== "box") drawEmptyBox(24, 63);
       drawPrideFlag(142, 6, t);
       if (S.pride) {
         RAINBOW.forEach((c, i) => { R(38 + i * 12, 5 + Math.sin(i * 1.1) * 1, 10, 2, c); });
@@ -2289,7 +2642,7 @@
       if (S.slowBlink && now >= S.slowBlink.from && now <= S.slowBlink.to) return true;
       if (!S.blinkNextAt) S.blinkNextAt = now + 1600;
       if (now >= S.blinkNextAt) {
-        S.blinkUntilAt = now + 140;
+        S.blinkUntilAt = now + 200;
         if (S.blinkDouble) { S.blinkDouble = false; S.blinkNextAt = S.blinkUntilAt + 2500 + Math.random() * 3500; }
         else if (Math.random() < 0.25) { S.blinkDouble = true; S.blinkNextAt = S.blinkUntilAt + 280; }
         else S.blinkNextAt = S.blinkUntilAt + 2500 + Math.random() * 3500;
@@ -2392,6 +2745,40 @@
       const wag = reducedMotion ? 0 : (S.mode === "play" ? Math.sin(t / 110) * 2.6 : Math.sin(t / 620) * 3);
       ctx.drawImage(tailCv, dx - 20 + wag * 2, dy + 56, 24, 18);
     }
+    /* ---- CITRUS RAGE: the 💢 popping-vein mark — four curved red
+       strokes in a cross, exactly like the anime anger symbol —
+       pulsing above his head while the citrus fury lasts. Reduced
+       motion holds it still at full size: visible, but calm. ---- */
+    function drawAngerMark(cx, cy, t) {
+      const s = reducedMotion ? 1 : 1 + 0.12 * Math.sin(t / 130);
+      const r = 11.5 * s, half = Math.PI * 0.135;
+      ctx.save();
+      ctx.strokeStyle = "#e03131";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      /* four SHORT arc segments on one shared circle — top, bottom,
+         left, right — each spanning ~49° with a wide empty gap at
+         every diagonal: the popping vein. (Longer arcs, and curves
+         bulged toward the diagonals, kept meeting at the corners
+         and closing into a ring; short segments cannot — the gaps
+         stay wider than the stroke even at the pulse's smallest.) */
+      ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2 - half, -Math.PI / 2 + half); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI / 2 - half, Math.PI / 2 + half); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI - half, Math.PI + half); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r, -half, half); ctx.stroke();
+      ctx.restore();
+    }
+    /* narrowed eyes + angry brows, laid over the sitting sprite's own
+       eyes in its own dark pixels — the glare of a cat wronged by citrus */
+    function drawAngryEyes(dx, dy) {
+      ctx.fillStyle = PAL.K;
+      /* the glare: a hard bar across each eye, lids slammed half down */
+      ctx.fillRect(dx + 33, dy + 33, 13, 4);
+      ctx.fillRect(dx + 73, dy + 33, 13, 4);
+      /* brows slanting down toward the middle, in steps */
+      ctx.fillRect(dx + 29, dy + 21, 6, 3); ctx.fillRect(dx + 35, dy + 24, 6, 3); ctx.fillRect(dx + 41, dy + 27, 6, 3);
+      ctx.fillRect(dx + 84, dy + 21, 6, 3); ctx.fillRect(dx + 78, dy + 24, 6, 3); ctx.fillRect(dx + 72, dy + 27, 6, 3);
+    }
     function drawSitCat(spr, dx, dy, pos, t, now) {
       const annoyed = (S.earFlatUntil && now < S.earFlatUntil) ||
         (S.strike && (S.strike.phase === "strike" || S.strike.phase === "boycott"));
@@ -2412,6 +2799,13 @@
         RAINBOW.slice(0, 6).forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(bx + i * 4, by, 4, 5); });
         ctx.fillStyle = "#ff6fb5"; ctx.fillRect(bx + 10, by - 2, 6, 9);
       }
+      /* CITRUS RAGE on the sitting cat: narrowed glaring eyes and the
+         💢 mark pulsing above his head (ears flat + fast tail lash
+         already ride the annoyed path via earFlatUntil) */
+      if (S.angryUntil && now < S.angryUntil) {
+        if (S.outfit !== "hiphop") drawAngryEyes(dx, dy);
+        drawAngerMark(dx + 28, dy - 36, t);
+      }
     }
     /* ---- the walk cycle: the sprite's own bottom rows, split into
        left and right legs, stepping alternately; the body bobs on the
@@ -2420,11 +2814,15 @@
       const dx = ux * U, dy = uy * U;
       const step = reducedMotion ? 0 : Math.floor(t / 150) % 2;
       const bob = reducedMotion ? 0 : -Math.abs(Math.sin(t / 150 * Math.PI)) * 3;
+      /* a real raised tail: long, curved, carried clearly above the
+         back — not the little nub that used to hide at his side */
       ctx.save();
-      ctx.translate(dx - 6, dy + 44); ctx.scale(1, -1);
-      ctx.drawImage(tailCv, 0, 0, 24, 18);
+      ctx.translate(dx - 16, dy + 36); ctx.scale(1, -1);
+      ctx.drawImage(tailCv, 0, 0, 40, 30);
       ctx.restore();
-      const lo = step === 0 ? 5 : 0, ro = step === 0 ? 0 : 5;
+      /* one leg planted long, the other lifted mid-stride — a big
+         offset, so a single still frame reads as WALKING */
+      const lo = step === 0 ? 4 : -6, ro = step === 0 ? -6 : 4;
       ctx.drawImage(spr, 0, 15, 12, 5, dx, dy + 75 + bob + lo, 60, 25);
       ctx.drawImage(spr, 12, 15, 12, 5, dx + 60, dy + 75 + bob + ro, 60, 25);
       ctx.drawImage(spr, 0, 0, spr.width, 15, dx, dy + bob, spr.width * 5, 75);
@@ -2442,9 +2840,11 @@
         return null;
       }
       if (now < S.returningUntil) {
-        /* walking back in from work — a stride, not a slide */
-        const rp = Math.max(0, Math.min(1, 1 - (S.returningUntil - now) / 1800));
-        drawState.animX = pos.x + (1 - rp) * 85; drawState.animY = pos.y;
+        /* walking back in from work — a stride, not a slide. He
+           starts just inside the right edge and takes his time, so
+           most of the homecoming walk is on-screen */
+        const rp = Math.max(0, Math.min(1, 1 - (S.returningUntil - now) / 2600));
+        drawState.animX = pos.x + (1 - rp) * 52; drawState.animY = pos.y;
         return { x: drawState.animX, y: pos.y };
       }
       if (drawState.walk) {
@@ -2473,7 +2873,7 @@
     /* ---- pose transitions: sit <-> lie-down eased over ~450ms ---- */
     function spriteForKind(kind, t) {
       if (kind === "sleep" || kind === "window") return outfitSleepCv[S.outfit];
-      if (kind === "knead") return kneadCv[S.outfit][Math.floor(t / 260) % 2];
+      if (kind === "knead") return kneadCv[S.outfit][reducedMotion ? 0 : Math.floor(t / 260) % 2];
       return outfitSitCv[S.outfit];
     }
     function drawSquashSprite(spr, ux, uy, sy, alpha) {
@@ -2483,6 +2883,199 @@
       ctx.translate(ux * U + w / 2, uy * U + h); ctx.scale(1, sy); ctx.translate(-(ux * U + w / 2), -(uy * U + h));
       ctx.drawImage(spr, ux * U, uy * U, w, h);
       ctx.restore();
+    }
+
+    /* ---- the LOUD drink: crouched at the bowl, head dipping lap
+       after lap, tongue flicking down to the water, ripples and
+       droplets in the bowl, SLURP! popping with every other lap.
+       Built from the sitting sprite's own bands, exactly like the
+       stretch — nothing redrawn, only moved. ---- */
+    function drawDrinkCat(t) {
+      const spr = outfitSitCv[S.outfit];
+      const pos = catPos();
+      const dx = pos.x * U, dy = pos.y * U, W = spr.width;
+      /* tail, slow and content at his side */
+      const wag = reducedMotion ? 0 : Math.sin(t / 620) * 3;
+      ctx.drawImage(tailCv, dx - 20 + wag * 2, dy + 56, 24, 18);
+      /* legs band, planted */
+      ctx.drawImage(spr, 0, 15, W, 5, dx, dy + 75, W * 5, 25);
+      /* body band, crouched low and wide over the bowl */
+      ctx.drawImage(spr, 0, 9, W, 6, dx - 5, dy + 54, W * 5 + 10, 24);
+      /* head band dipping with every lap */
+      let dip;
+      if (reducedMotion) dip = 0.55;
+      else { const ph = (t % 620) / 620; dip = Math.sin(ph * Math.PI); }
+      const headTop = dy + 16 + dip * 17;
+      ctx.drawImage(spr, 0, 0, W, 10, dx, headTop, W * 5, 50);
+      /* tongue flicking down to the water at the bottom of each lap */
+      if (dip > 0.5) {
+        const tl = (dip - 0.5) * 2 * 14;
+        ctx.fillStyle = PAL.P;
+        ctx.fillRect(dx + W * 5 / 2 - 3, headTop + 44, 6, tl);
+        ctx.fillStyle = PAL.p;
+        ctx.fillRect(dx + W * 5 / 2 - 3, headTop + 44 + tl - 2, 6, 2);
+      }
+      /* the bowl in front of his paws, rippling */
+      drawWaterBowlFront(t, dip);
+      if (S.angryUntil && Date.now() < S.angryUntil) drawAngerMark(dx + 28, dy - 18, t);
+      /* big visible slurps */
+      if (!reducedMotion && dip > 0.8) {
+        const lap = Math.floor(t / 620);
+        ctx.fillStyle = "#4666c9";
+        ctx.font = "8px 'Press Start 2P', monospace";
+        ctx.fillText(lap % 3 === 2 ? "LAP! LAP!" : "SLURP!", (BOWL.x - 27) * U, (BOWL.y - 4) * U + Math.sin(t / 90) * 1.5);
+      }
+    }
+    /* ---- the LITTER BOX: a dignified squat in the tray, business
+       done (never drawn — this is a classy establishment), then the
+       main event: he turns to the WALL of the box and scratches IT,
+       paw swiping the front wall's inner face, streaks landing one
+       by one, instead of burying anything in the litter. Built from
+       the sitting sprite's own bands, exactly like the drink and
+       the loaf — nothing redrawn, only posed. The phase split comes
+       from the mode's own tick countdown: squat first, scratching
+       for the rest. Reduced motion keeps both poses but stills
+       them: no shake, no swiping, the finished streaks just show. ---- */
+    function drawLitterCat(t) {
+      const spr = outfitSitCv[S.outfit];
+      const pos = catPos();
+      const dx = pos.x * U, dy = pos.y * U, W = spr.width;
+      const p = 1 - Math.max(0, Math.min(1, (S.modeTicksLeft * 300) / (S.modeMs || 9500)));
+      const scratching = p >= 0.42;
+      /* tail, slow at his side */
+      const wag = reducedMotion ? 0 : Math.sin(t / 620) * 3;
+      ctx.drawImage(tailCv, dx - 14 + wag * 2, dy + 62, 24, 18);
+      /* legs band, planted in the litter */
+      ctx.drawImage(spr, 0, 15, W, 5, dx, dy + 75, W * 5, 25);
+      if (!scratching) {
+        /* THE SQUAT: body low and wide over the tray, head tucked
+           down, the faintest dignified tremble of effort */
+        const shake = reducedMotion ? 0 : Math.sin(t / 90) * 0.8;
+        ctx.drawImage(spr, 0, 9, W, 6, dx - 6 + shake, dy + 56, W * 5 + 12, 26);
+        ctx.drawImage(spr, 0, 0, W, 10, dx + shake, dy + 24, W * 5, 50);
+        /* eyes squeezed shut — a cat mid-business is a cat in deep thought */
+        ctx.fillStyle = PAL.D;
+        ctx.fillRect(dx + 35 + shake, dy + 24 + 32, 11, 3);
+        ctx.fillRect(dx + 75 + shake, dy + 24 + 32, 11, 3);
+      } else {
+        /* THE WALL SCRATCH: sitting up tall in the tray, turned to
+           the box's front-left wall, one paw swiping down its inner
+           face again and again — the litter behind him untouched */
+        ctx.drawImage(spr, 0, 9, W, 6, dx - 4, dy + 50, W * 5 + 8, 26);
+        ctx.drawImage(spr, 0, 0, W, 10, dx, dy + 16, W * 5, 50);
+        /* the swiping paw: his own paw slice (pink pads and all),
+           rising and falling against the wall */
+        const swipe = reducedMotion ? 8 : (Math.floor(t / 260) % 2 === 0 ? 0 : 9);
+        ctx.drawImage(spr, 3, 15, 6, 5, dx + 6, dy + 58 + swipe, 30, 25);
+        if (!reducedMotion && Math.floor(t / 520) % 2 === 0) {
+          ctx.fillStyle = "#546e7a";
+          ctx.font = "8px 'Press Start 2P', monospace";
+          ctx.fillText("SCRATCH! SCRATCH!", (LITTER.x + 1) * U, (LITTER.y - 8) * U + Math.sin(t / 90) * 1.5);
+        }
+      }
+      /* the tray's front wall over his lower half, streaks and all */
+      drawLitterBoxFront(scratching, t);
+      if (S.angryUntil && Date.now() < S.angryUntil) drawAngerMark(dx + 28, dy - 18, t);
+    }
+    /* ---- the Churu: tube held in both front paws, tongue flicking
+       at the tip, happy eyes squeezed shut. An overlay on the very
+       same sitting sprite — nothing redrawn. ---- */
+    function drawChuruOverlay(dx, dy, t) {
+      const tx = dx + 52, ty = dy + 46;
+      /* the tube, upright in his paws, puree blob at the tip — bold
+         orange with a pink band and a dark outline, so it separates
+         from his white fur instead of vanishing into it */
+      ctx.fillStyle = PAL.K; ctx.fillRect(tx - 2, ty - 2, 20, 48);
+      ctx.fillStyle = PAL.O; ctx.fillRect(tx, ty, 16, 44);
+      ctx.fillStyle = "#ffb37a"; ctx.fillRect(tx + 2, ty + 2, 4, 40);
+      ctx.fillStyle = PAL.P; ctx.fillRect(tx, ty + 10, 16, 7);
+      ctx.fillStyle = "#6e3527"; ctx.fillRect(tx, ty + 40, 16, 4);
+      ctx.fillStyle = "#f2c48d"; ctx.fillRect(tx + 5, ty - 3, 6, 4);
+      /* tongue flicking at the tip, fast and eager — a long flick, so the lick reads */
+      const fl = reducedMotion ? 6 : 5 + Math.abs(Math.sin(t / 95)) * 9;
+      ctx.fillStyle = PAL.P; ctx.fillRect(dx + 57, dy + 40, 6, fl);
+      /* both front paws gripping the tube */
+      ctx.fillStyle = PAL.W; ctx.fillRect(tx - 6, ty + 28, 8, 10); ctx.fillRect(tx + 14, ty + 28, 8, 10);
+      ctx.fillStyle = PAL.P; ctx.fillRect(tx - 4, ty + 33, 4, 4); ctx.fillRect(tx + 16, ty + 33, 4, 4);
+      /* happy eyes, squeezed shut with bliss most of the time */
+      if (Math.floor(t / 420) % 3 !== 2) drawBlinkBars(dx, dy);
+    }
+
+    /* ---- the LOAF: every paw tucked underneath, body low and round,
+       no paws visible anywhere. Built from the sitting sprite's own
+       bands exactly like the stretch and the drink — the body bands
+       ride low and wide, the paw band (the one with the pink pads) is
+       simply never drawn, and the head settles down onto the loaf
+       with half-closed, deeply content eyes. Nothing redrawn. ---- */
+    function drawLoafCat(t) {
+      const spr = outfitSitCv[S.outfit];
+      const pos = catPos();
+      const dx = pos.x * U, dy = pos.y * U, W = spr.width;
+      const breathe = reducedMotion ? 0 : Math.sin(t / 620) * 1.2;
+      /* tail wrapped around the loaf, the way he tucks it in */
+      ctx.save();
+      ctx.translate(dx + 118, dy + 78 + breathe); ctx.scale(-1, 1);
+      ctx.drawImage(tailCv, 0, 0, 24, 18);
+      ctx.restore();
+      /* body bands, low and wide — rows 9–16, then the plain base rows.
+         Row 17 (the pink paw pads) and the whole paw band stay out:
+         a loaf has no paws. That is the entire point of a loaf. */
+      ctx.drawImage(spr, 0, 9, W, 8, dx - 8, dy + 56 + breathe, W * 5 + 16, 34);
+      ctx.drawImage(spr, 0, 18, W, 2, dx - 8, dy + 88 + breathe, W * 5 + 16, 12);
+      /* head band settled low onto the body, ears and all */
+      const hy = dy + 22 + breathe;
+      ctx.drawImage(spr, 0, 0, W, 10, dx, hy, W * 5, 50);
+      /* half-closed content eyes — lids resting halfway down */
+      ctx.fillStyle = PAL.D;
+      ctx.fillRect(dx + 35, hy + 34, 11, 3);
+      ctx.fillRect(dx + 75, hy + 34, 11, 3);
+      if (S.pride) {
+        const bx = dx + 11 * 5, by = dy + 68 + breathe;
+        RAINBOW.slice(0, 6).forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(bx + i * 4, by, 4, 5); });
+        ctx.fillStyle = "#ff6fb5"; ctx.fillRect(bx + 10, by - 2, 6, 9);
+      }
+      if (S.angryUntil && Date.now() < S.angryUntil) drawAngerMark(dx + 28, dy - 14, t);
+    }
+    /* ---- SITTING LIKE A PERSON: the couch photo, in-game. Upright
+       and tall like a human on the couch, one paw raised showing its
+       pink pads, tail draped in front of him, looking extremely
+       pleased with himself. The sitting sprite's own bands again —
+       stretched tall, never redrawn: the raised paw is the sprite's
+       own paw slice (pink pads and all), lifted up beside him. ---- */
+    function drawPersonCat(t) {
+      const spr = outfitSitCv[S.outfit];
+      const pos = catPos();
+      const dx = pos.x * U, dy = pos.y * U, W = spr.width;
+      const sway = reducedMotion ? 0 : Math.sin(t / 700) * 1.5;
+      /* base band, planted on the couch cushion */
+      ctx.drawImage(spr, 0, 15, W, 5, dx + 4, dy + 82, W * 5 - 8, 25);
+      /* body band, stretched tall — a cat sitting UP, like people do */
+      ctx.drawImage(spr, 0, 9, W, 6, dx + 4 + sway * 0.4, dy + 48, W * 5 - 8, 38);
+      /* head band riding high on top, full size, chin up */
+      ctx.drawImage(spr, 0, 0, W, 10, dx + sway, dy + 2, W * 5, 50);
+      /* the raised paw: his own paw slice, pads out, held high in a
+         dignified wave — on an arm that tapers like a leg, shaded on
+         both edges, so it reads as a raised arm and not a white blob */
+      ctx.fillStyle = PAL.W;
+      ctx.fillRect(dx + 102 + sway, dy + 54, 12, 10);
+      ctx.fillRect(dx + 103 + sway, dy + 64, 10, 13);
+      ctx.fillStyle = PAL.w;
+      ctx.fillRect(dx + 102 + sway, dy + 54, 3, 10);
+      ctx.fillRect(dx + 111 + sway, dy + 54, 3, 10);
+      ctx.fillRect(dx + 103 + sway, dy + 64, 3, 13);
+      ctx.fillRect(dx + 110 + sway, dy + 64, 3, 13);
+      ctx.drawImage(spr, 14, 15, 10, 5, dx + 94 + sway, dy + 28, 50, 26);
+      /* tail draped in front of him, exactly like the photo */
+      ctx.drawImage(tailCv, dx + 24, dy + 90, 46, 30);
+      /* pleased with himself: happy shut eyes, most of the time */
+      if (Math.floor(t / 800) % 4 !== 3) drawBlinkBars(dx + sway, dy + 2);
+      if (!reducedMotion && Math.floor(t / 600) % 2 === 0) ctx.drawImage(sparkCv, dx + 100 + sway, dy + 16, 10, 10);
+      if (S.pride) {
+        const bx = dx + 11 * 5 + sway, by = dy + 52;
+        RAINBOW.slice(0, 6).forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(bx + i * 4, by, 4, 5); });
+        ctx.fillStyle = "#ff6fb5"; ctx.fillRect(bx + 10, by - 2, 6, 9);
+      }
+      if (S.angryUntil && Date.now() < S.angryUntil) drawAngerMark(dx + 28 + sway, dy - 34, t);
     }
 
     /* ---------------- the cat himself ---------------- */
@@ -2503,7 +3096,9 @@
              beat, tail up — the work outfit's own sprite, walking */
           const base = catPos();
           const p = Math.max(0, Math.min(1, 1 - (S.work.phaseUntil - Date.now()) / 2400));
-          drawWalkingCat(outfitSitCv["work"], base.x + p * 98, base.y, t);
+          /* start further into the room, so most of the departure
+             stride happens on-screen instead of off-frame right */
+          drawWalkingCat(outfitSitCv["work"], Math.max(2, base.x - 30) + p * 88, base.y, t);
           return;
         }
       }
@@ -2534,7 +3129,37 @@
             ctx.fillRect(dxb + 15 * 5, dyb + 6 * 5 + 2, 10, 3);
           }
         }
-        drawBoxFront(6, 62);
+        if (S.angryUntil && now < S.angryUntil) {
+          /* citrus deployed from the event banner while he's in the
+             box: the peel still reached him, and so did the rage */
+          if (S.outfit !== "hiphop") drawAngryEyes(dxb, dyb);
+          drawAngerMark(dxb + 28, dyb - 36, t);
+        }
+        drawBoxFront(24, 63);
+        if (S.pride) drawPrideSparklesAroundCat(t);
+        return;
+      }
+      if (pos.kind === "drink") {
+        drawState.lastKind = "drink"; drawState.lastX = pos.x; drawState.lastY = pos.y;
+        drawDrinkCat(t);
+        if (S.pride) drawPrideSparklesAroundCat(t);
+        return;
+      }
+      if (pos.kind === "loaf") {
+        drawState.lastKind = "loaf"; drawState.lastX = pos.x; drawState.lastY = pos.y;
+        drawLoafCat(t);
+        if (S.pride) drawPrideSparklesAroundCat(t);
+        return;
+      }
+      if (pos.kind === "person") {
+        drawState.lastKind = "person"; drawState.lastX = pos.x; drawState.lastY = pos.y;
+        drawPersonCat(t);
+        if (S.pride) drawPrideSparklesAroundCat(t);
+        return;
+      }
+      if (pos.kind === "litter") {
+        drawState.lastKind = "litter"; drawState.lastX = pos.x; drawState.lastY = pos.y;
+        drawLitterCat(t);
         if (S.pride) drawPrideSparklesAroundCat(t);
         return;
       }
@@ -2568,7 +3193,7 @@
       let spr;
       if (pos.kind === "sleep" || pos.kind === "window") { spr = outfitSleepCv[S.outfit]; }
       else if (pos.kind === "knead") {
-        spr = kneadCv[S.outfit][Math.floor(t / 260) % 2];
+        spr = kneadCv[S.outfit][reducedMotion ? 0 : Math.floor(t / 260) % 2];
       } else { spr = outfitSitCv[S.outfit]; }
       let dx = pos.x * U, dy = pos.y * U;
       if (!reducedMotion) {
@@ -2586,19 +3211,23 @@
         }
         if (S.mode === "sleep") dy += Math.sin(t / 620) * (1.4 + (S.sleepDepth || 0) / 55);  /* big sleepy breathing, deeper as the nap deepens */
         if (S.mode === "window") dy += Math.sin(t / 620) * 1.1;  /* slow, contented breathing while he lays in the window light */
-        if (S.mode === "knead") { dx += Math.sin(t / 260) * 1.8; dy += Math.abs(Math.sin(t / 260)) * 1.3; }  /* rocking + pressing along with the back-leg knead */
+        if (S.mode === "knead") { dx += Math.sin(t / 260) * 2.4; dy += Math.abs(Math.sin(t / 260)) * 2.2; }  /* rocking + pressing along with the back-leg knead — a deeper press, matched by the pillow dipping under each paw in drawHouse */
         if (Date.now() < S.zoomUntil) {                          /* ZOOMIES */
           const zp = 1 - (S.zoomUntil - Date.now()) / 1200;
           dx += Math.sin(zp * Math.PI * 2) * 24 * S.zoomDir;
           dy -= Math.abs(Math.sin(zp * Math.PI * 4)) * 3;
         }
       }
-      if (pos.kind === "sit") {
+      if (pos.kind === "sit" || pos.kind === "churu") {
         /* the full movement treatment: tail language, stretch, head
            tracking, ear language, randomised blinks, idle variety */
         drawSitCat(spr, dx, dy, pos, t, now);
+        if (pos.kind === "churu") drawChuruOverlay(dx, dy, t);
       } else {
         ctx.drawImage(spr, dx, dy, spr.width * 5, spr.height * 5);
+        /* banner-deployed citrus can land while he's lying down
+           (window chair, kneading, napping): the 💢 still pops */
+        if (S.angryUntil && now < S.angryUntil) drawAngerMark(dx + 30, dy - 26, t);
         if (pos.kind === "sleep" && S.sleepDepth > 35) {
           ctx.fillStyle = "#4666c9";
           ctx.font = (11 + Math.sin(t / 500) * 2 + S.sleepDepth / 12) + "px 'Press Start 2P', monospace";
@@ -2706,12 +3335,184 @@
       clampStats(); refreshHUD();
       return true;
     }
+    /* ---------------- CITRUS RAGE: he HATES citrus ----------------
+       Every use of citrus — a casual peel wave or the peel that stops
+       the cable crime — lands the same way: ears flattened back, eyes
+       narrowed, tail lashing fast, the red 💢 popping above his head,
+       and a formal complaint, in rhyme, that citrus is a war crime.
+       The peel still does its job; this is his review of the job.
+       He calms down after a few seconds (angryUntil / earFlatUntil). */
+    const CITRUS_ANGRY_LINES = [
+      "CITRUS?! A WAR CRIME! In orange! On ME!\nEars flat, tail lashing — just LOOK and you'll see!",
+      "You deployed the ORANGE MENACE — a war crime, a sin!\nThe 💢 is out. Let the grudge-fest begin!",
+      "BLECH! Citrus! Betrayal in peel form, I swear —\na war crime with zest, and it stinks up the air!"
+    ];
+    function startCitrusAnger() {
+      const until = Date.now() + 4500;
+      S.angryUntil = until;
+      S.earFlatUntil = until; /* flat ears + the fast annoyed tail-lash ride this */
+      grumbleSound();
+      say(CITRUS_ANGRY_LINES[Math.floor(Math.random() * CITRUS_ANGRY_LINES.length)]);
+      log("Citrus deployed — and Toasty is <b>FURIOUS</b>: ears flattened back, eyes narrowed to slits, tail lashing, and the red <b>💢</b> popping-vein mark pulsing above his head. Citrus is, in his formal legal opinion, a <b>war crime</b>. He'll calm down in a few seconds. The cables, meanwhile, are safe.");
+    }
+
+    /* ---------------- LOAFING: paws tucked, fully bread ---------------- */
+    const LOAF_LINES = [
+      "Loaf mode: ACTIVATED. Paws tucked, legs retired —\nI am a perfect bread now. Round. Smug. Inspired.",
+      "Behold the loaf: no paws, no feet, just round —\nthe finest bread this house has ever found.",
+      "All paws: underneath. All dignity: intact.\nI am bread, I am smug, and those are the facts."
+    ];
+    function startLoaf(auto) {
+      setMode("loaf", auto ? 14000 : 11000);
+      S.counters.loafs++;
+      S.joy = Math.min(100, S.joy + 5);
+      purrBurst();
+      if (auto) {
+        say("…and he's loafed. Paws: tucked. Body: bread.\nNobody saw him decide. It's loaf law. Enough said.");
+        log("Toasty has <b>loafed</b> all on his own — every paw tucked underneath, body low and round, a perfect cat loaf with half-closed eyes and maximum smug. One of his core skills. Possibly his main one.");
+      } else {
+        say(LOAF_LINES[Math.floor(Math.random() * LOAF_LINES.length)]);
+        log("<b>Loaf mode: ACTIVATED.</b> Every paw tucked away underneath him — no paws visible, just one round, smug, bread-shaped cat, eyes at half-mast. He considers this his finest form. Many agree. The bread agrees.");
+      }
+      clampStats(); refreshHUD();
+      return true;
+    }
+
+    /* ---------------- SITTING LIKE A PERSON: the couch pose ----------------
+       From the real photo: upright on the couch like a human, one paw
+       raised, tail draped in front, extremely pleased with himself.
+       A rare idle pose, house only — he holds court, then descends. */
+    const PERSON_LINES = [
+      "I sit like a PERSON. One paw up. Dignified.\nCourt is in session. Approach, and be identified.",
+      "Upright. Human-style. Paw raised. Pleased.\nThis is the fanciest sitting you've ever seen. (It is.)",
+      "Behold how a gentleman sits: tall, straight, grand —\none paw in the air, like I'm raising my hand."
+    ];
+    function startPersonSit(auto) {
+      if (S.scene !== "house") return false;
+      setMode("person", 13000);
+      S.counters.personSits++;
+      S.joy = Math.min(100, S.joy + 6);
+      pop();
+      say(PERSON_LINES[Math.floor(Math.random() * PERSON_LINES.length)]);
+      log("Toasty is <b>sitting like a person</b> on the couch — bolt upright, human-style, one paw raised with the pink pads out, tail draped in front of him, exactly like the photo. Extremely dignified. Extremely pleased with himself. A rare pose, and he knows it.");
+      clampStats(); refreshHUD();
+      return true;
+    }
+
     function lureOutOfBox() {
       setMode("idle", 0);
+      syncModeBanner(); /* he's out — the "📦 In the Costco box" banner leaves with the box */
       meow(true);
       say("*sniff sniff* …is that TEMPTATIONS I smell from the box?!\nFINE. The box releases me. (I'll be back. Watch.)");
       log("The crinkle works its magic, as it always has done: Toasty leaves the Costco box for a Temptation. Just one. The box waits, patient and square. He'll be back in it. Give him an hour. Maybe less. Maybe ten minutes. Maybe he's already turning around.");
       addBondSilent();
+    }
+
+    /* ---------------- HIS litter box: the wall gets it ----------------
+       The real Toasty never buries his poop. He does his business in
+       the box, then scratches the WALL of the box instead of the
+       litter — a few swipes at the wall, every time, without fail.
+       No hotbar button (the hotbar is full): tap the box itself in
+       the bottom-left corner, or leave him to it — he wanders over
+       after meals, and sometimes just because. PG throughout: the
+       squat, the scratching, and the rhyme. Nothing else is shown. */
+    const LITTER_LINES = [
+      "Squat. Done. Now the WALL gets scratched, not the litter —\nburying's for amateurs. I'm a wall-scratching critter.",
+      "Business concluded. Now: SCRATCH SCRATCH on the wall of the box —\nthe litter stays perfect. I said what I said. It rocks.",
+      "I scratch the WALL, not the litter — the litter stays flat.\nDon't question the system. The system is that."
+    ];
+    function startLitter(auto) {
+      if (S.scene !== "house") return false;
+      setMode("litter", 9500);
+      S.counters.litter++;
+      S.joy = Math.min(100, S.joy + 3);
+      if (auto) {
+        say("…and he's in the litter box. Squat, a pause — then SCRATCH SCRATCH on the WALL.\nThe litter itself? Untouched. Unburied. As always. As is law.");
+        log("Toasty wandered over to his <b>litter box</b> in the corner — did his business like a gentleman, then scratched the <b>wall of the box</b> instead of burying, swipe after swipe, exactly like the real Toasty. The litter remains pristine. It always remains pristine. That is simply how he is built.");
+      } else {
+        say(LITTER_LINES[Math.floor(Math.random() * LITTER_LINES.length)]);
+        log("Litter box visit — the full ceremony: into the tray in the corner, a dignified squat, business done… and then he scratches the <b>WALL of the box</b>, never the litter. Not once has he buried a thing. Not once will he. The wall takes the scratches; the litter stays perfect; the king departs.");
+      }
+      clampStats(); refreshHUD();
+      return true;
+    }
+    /* tapping the litter box itself — the box is its own button */
+    function tapLitterBox() {
+      ac();
+      S.lastInteraction = Date.now();
+      if (S.paused) { say("He's at work earning coin — he's not home, he's away!\nResume to welcome him back from the day."); return; }
+      if (dayEnded) return;
+      if (S.minutes >= NIGHT_LOCK_MINUTES) {
+        say("It's past 9 PM — I'm done for the day, through and through.\nSleep for the night, and come back in the morning — I'll be brand new.");
+        return;
+      }
+      if (S.mode === "litter") {
+        say("Occupied. BUSY. The wall and I have an appointment.\nKnocking is rude. So is watching. (You're watching.)");
+        return;
+      }
+      if (S.mode === "box") {
+        say("I'm in the Costco box. The litter box can wait.\nOne box at a time — that's the rule, that's fate.");
+        log("He's in the <b>Costco box</b> and he is not leaving it for the litter box — one box at a time. <b>Temptations</b> remain the only key that opens this lock.");
+        return;
+      }
+      if (S.mode === "sleep") {
+        say("…zzz. (He's asleep. The litter box will still be there when he wakes. So will the wall.)");
+        return;
+      }
+      if (S.strike || S.event || S.fight) {
+        say("Not NOW. There's a situation. The litter box keeps.\nPriorities, human. Priorities.");
+        return;
+      }
+      startLitter(false);
+    }
+
+    /* ---------------- HIS water: he drinks it LOUDLY ---------------- */
+    const DRINK_LINES = [
+      "SLURP! SLURP! SLURP! Hear me lap from the hall —\nI drink like a waterfall, loudest of all!",
+      "Lap lap lap — no dainty sips, no quiet pour:\nthe bowl is a drum and I play it once more!",
+      "SLURP! Hydration, performed at full blast —\nsubtlety's never been part of the cast."
+    ];
+    function startDrink(auto) {
+      if (S.scene !== "house") return false;
+      setMode("drink", 4500);
+      S.counters.slurps++;
+      S.joy = Math.min(100, S.joy + 4);
+      slurpSound();
+      if (auto) {
+        say("…and he's at the water bowl. SLURP. SLURP. SLURP.\nThe whole house can hear it. It's basically a concert.");
+        log("Toasty wandered over to his <b>water bowl</b> for a drink — and by drink, we mean a <b>performance</b>: lap after lap, loud enough to hear from the next room. He has never once sipped quietly. Not once. Not ever.");
+      } else {
+        say(DRINK_LINES[Math.floor(Math.random() * DRINK_LINES.length)]);
+        log("Water break — and he makes it a <b>show</b>: head down, tongue flying, <b>SLURP SLURP SLURP</b> loud enough to carry through the whole house. A little Joy, a lot of noise. It's his water — always there, always free.");
+      }
+      clampStats(); refreshHUD();
+      return true;
+    }
+
+    /* ---------------- Churu: the lickable puree tube ---------------- */
+    const CHURU_LINES = [
+      "CHUROOOS! A tube of pure joy in my paws —\nI lick it, I love it, I follow its laws!",
+      "Churoos! Churoos! The squeeze-tube supreme —\na lickable, lovable, puree dream!",
+      "Both paws on the tube, tongue working overtime —\nchuroos are my passion, my hobby, my prime!"
+    ];
+    function feedChuru() {
+      const pos = catPos();
+      S.counters.treats++;
+      /* he holds the tube and licks it where he sits — unless he's in
+         the Costco box, where (box law) he stays put and licks there */
+      if (S.mode === "idle" || S.mode === "knead" || S.mode === "window") setMode("churu", 3600);
+      S.fullness = Math.min(100, S.fullness + 8);
+      S.joy = Math.min(100, S.joy + 16);
+      const first = !S.churuUnlocked;
+      if (first) { S.churuUnlocked = true; syncChuruSlot(); }
+      meow(false); lickSound();
+      spawn("heart", pos.x + 14, pos.y - 4, 3);
+      spawn("treat", pos.x + 10, pos.y - 6, 2);
+      if (Math.random() < 0.5) recitePoem();
+      else say(CHURU_LINES[Math.floor(Math.random() * CHURU_LINES.length)]);
+      log("<b>Churu</b> — the lickable puree tube, a certified favourite: both front paws wrapped around it, tongue going like a tiny motor. Big Joy, <b>Bond +1 ♥</b>." + (first ? " And now Churu lives on the <b>hotbar</b> too — tap it any time for another tube (8 coins each)." : ""));
+      addBondSilent();
+      clampStats(); refreshHUD();
     }
 
     /* ---------------- actions ---------------- */
@@ -2728,8 +3529,28 @@
     say = function (t) {
       lastSayAt = Date.now(); _say(t);
       $("bubble").classList.remove("gone");
+      fitBubble();
       armBubbleHide();
     };
+    /* Keep the bubble within ~25% of the scene height: if a long line
+       makes it taller, step the text down a size — never clip a line,
+       never let the bubble swallow the scene or the cat's head. The
+       cap is measured against the bubble's actual stage height, so
+       it holds in every state — including while the stage is shrunk
+       with the morning ritual open above the hotbar. */
+    function fitBubble() {
+      const b = $("bubble"); if (!b) return;
+      const stage = b.parentElement;
+      b.classList.remove("tight"); b.classList.remove("tiny"); b.classList.remove("micro"); b.classList.remove("mini");
+      if (!stage || !stage.clientHeight) return;
+      const cap = stage.clientHeight * 0.25;
+      if (b.offsetHeight > cap) b.classList.add("tight");
+      if (b.offsetHeight > cap) b.classList.add("tiny");
+      if (b.offsetHeight > cap) b.classList.add("micro");
+      if (b.offsetHeight > cap) b.classList.add("mini");
+    }
+    window.addEventListener("resize", fitBubble);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBubble);
     $("bubble").addEventListener("click", () => { clearTimeout(bubbleTimer); hideBubble(); });
     $("bubble").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clearTimeout(bubbleTimer); hideBubble(); } });
     $("bubble").title = "Tap to hide";
@@ -2748,19 +3569,25 @@
       S.modeTicksLeft = ms ? Math.max(1, Math.round(ms / 300)) : 0;
       if (mode === "sleep") S.snoreTicks = 4; /* first snore lands ~1s in */
     }
-    function wake() { if (S.mode === "sleep" || S.mode === "knead" || S.mode === "sun" || S.mode === "window") setMode("idle", 0); }
+    function wake() { if (S.mode === "sleep" || S.mode === "knead" || S.mode === "sun" || S.mode === "window" || S.mode === "drink" || S.mode === "churu" || S.mode === "loaf" || S.mode === "person") setMode("idle", 0); }
 
     function doAction(id) {
       ac(); /* unlock audio on first tap */
       S.lastInteraction = Date.now();
       if (S.paused) { say("He's at work earning coin — he's not home, he's away!\nResume to welcome him back from the day."); return; }
-      if (S.strike && S.strike.phase === "boycott" && id === "treat") {
+      if (dayEnded) return; /* the day summary is up — the day is over */
+      if (S.minutes >= NIGHT_LOCK_MINUTES && id !== "nap") {
+        say("It's past 9 PM — I'm done for the day, through and through.\nSleep for the night, and come back in the morning — I'll be brand new.");
+        log("🌙 <b>It's past 9 PM</b> — Toasty's day is over and the care buttons are closed for the night. Tap <b>Sleep for the night</b> to end the day; everything reopens in the morning.");
+        return;
+      }
+      if (S.strike && S.strike.phase === "boycott" && (id === "treat" || id === "churu")) {
         meow(true);
         say("MEEP?! MEEP MEEP MEEP! (The bag! I heard the bag—)\n…you're not opening it. YOU'RE NOT OPENING IT.");
         log("The line holds. He heard the bag — he ALWAYS hears the bag — and the bag stayed shut. The screaming has reached new, personal levels. <b>No treats until he eats.</b>");
         return;
       }
-      if (S.strike && id === "treat") {
+      if (S.strike && (id === "treat" || id === "churu")) {
         /* the hotbar Treat button is part of the strike economy too:
            during the opening standoff it IS giving in; mid-performance
            it's refused (sequencing!); once he's eaten, it's the tax */
@@ -2788,8 +3615,13 @@
         }
       }
       if (S.mode === "sleep") {
-        if (id === "treat") { wakeForTreats(); }
-        else if (id === "nap") { say(snoreLine()); return; }
+        if (id === "treat" || id === "churu") { wakeForTreats(); }
+        else if (id === "nap") {
+          if (S.minutes >= NIGHT_START_MINUTES) { endDay(false); return; } /* already asleep at nightfall: Sleep for the night just ends the day */
+          say(snoreLine());
+          log("He's <b>already asleep</b> — deep in a champion nap, and the Sleep button can't deepen it. <b>Sleep for the night</b> takes over from 7 PM; before that, treats (or very persistent poking) can wake him.");
+          return;
+        }
         else if (!attemptWake()) { return; }
       }
       if (S.mode === "hide") { say("He's hiding from strangers — they give him a fright.\nBut Ted? Ted is safe. Ted is pure delight."); return; }
@@ -2801,13 +3633,18 @@
       if (id !== "nap") wake();
       const pos = catPos();
       if (id === "treat") {
+        if (S.fullness >= 100) {
+          /* stuffed: a "he's full" line and NO joy — a cat at 100
+             can't be bribed with the same treat forever, free of cost */
+          say("…no. No more. I'm FULL — brim-full, stuffed, complete.\nEven Temptations have a limit. (He'll deny saying this by morning.)");
+          log("Toasty is <b>full</b> — Treats at 100. The Treat button pays out no joy to a cat who couldn't eat another bite; wait until he's peckish again.");
+          clampStats(); refreshHUD();
+          return;
+        }
         S.counters.treats++;
         spawn("treat", pos.x + 10, pos.y - 6, 2);
         pop(); meow(false);
-        if (S.fullness >= 98) {
-          S.joy = Math.min(100, S.joy + 2);
-          say("He was full to the brim — he ate it anyway.\nA treat is a treat at the end of the day.");
-        } else {
+        {
           const chefT = S.outfit === "chef";
           S.fullness = Math.min(100, S.fullness + (chefT ? 18 : 12));
           S.joy = Math.min(100, S.joy + (chefT ? 8 : 4));
@@ -2900,10 +3737,40 @@
         say("Chair. Sun. Birds to judge from my throne.\nThis is the good life. Leave the king alone. (To bake.)");
         log("Toasty takes his chair by the door: sun on the fluff, eyes on the birds evermore. If a bird lands on the fence — <b>chatter at it</b>, encore!");
       }
+      else if (id === "loaf") { startLoaf(false); return; }
+      else if (id === "person") {
+        if (S.scene !== "house") {
+          say("The couch is inside — through the door, down the hall!\nHe holds court indoors, for one and for all.");
+          log("The <b>couch</b> is <b>inside the house</b> — head in through the door, then tap Person Sit once more.");
+          return;
+        }
+        startPersonSit(false);
+        return;
+      }
       else if (id === "peel") {
         if (S.event && S.event.type === "cable") { resolveCable(true); return; }
-        say("Citrus peel: the great Toasty-repellent!\nOne sniff of an orange and away he went.");
-        log("Citrus peel — the only thing that ever stopped the cable crime. Keep it near anything with a plug, all the time.");
+        startCitrusAnger();
+        log("Citrus peel — the only thing that ever stopped the cable crime. Keep it near anything with a plug, all the time. Just know that every deployment is, to him, an act of war.");
+      }
+      else if (id === "water") {
+        if (S.scene !== "house") {
+          say("My water bowl's inside — by the bed, on the floor!\nHead into the house; hydration's indoors.");
+          log("The <b>water bowl</b> lives <b>inside the house</b> — head in through the door, then tap Water once more. It's always full, always free: it's his water.");
+          return;
+        }
+        startDrink(false);
+        return;
+      }
+      else if (id === "churu") {
+        if (!S.churuUnlocked) return;
+        if (S.coins < 8) {
+          say("No coins, no churoos — the tube runs dry.\nSend me to work; I'll earn, by and by.");
+          log("Not enough coins for a <b>Churu</b> (8 is the fee). Hit <b>Pause → Work</b> and Toasty will earn more, you'll see.");
+          return;
+        }
+        S.coins -= 8;
+        feedChuru();
+        return;
       }
       else if (id === "wardrobe") { openWardrobe(); return; }
       clampStats(); refreshHUD();
@@ -2919,13 +3786,13 @@
       }
       S.scene = name;
       if (S.mode === "fight") endFight("done");
-      if (S.mode === "knead" || S.mode === "window") setMode("idle", 0);
+      if (S.mode === "knead" || S.mode === "window" || S.mode === "person") setMode("idle", 0);
       if (name === "yard" && S.bird) { /* bird stays in the yard */ }
       if (name === "house") { S.bird = null; hideBirdBanner(); }
       if (name === "yard") $("wardrobePanel").hidden = true;
       $("btnYard").setAttribute("aria-pressed", name === "yard" ? "true" : "false");
       $("btnHouse").setAttribute("aria-pressed", name === "house" ? "true" : "false");
-      if (name === "house") { say("Home sweet home — boyfriend's here, wardrobe's here.\nEverything I love is conveniently near."); log("Inside: the <b>wardrobe</b> (tap it), the <b>boyfriend</b> pillow, the <b>chair by the window</b> for laying in the light, the <b>Costco box</b> on the floor, the bed so wide, and a bowl of noodles under surveillance, eagle-eyed."); }
+      if (name === "house") { say("Home sweet home — boyfriend's here, wardrobe's here.\nEverything I love is conveniently near."); log("Inside: the <b>wardrobe</b> (tap it), the <b>boyfriend</b> pillow, the <b>chair by the window</b> for laying in the light, the <b>Costco box</b> on the floor, the bed so wide, his <b>water bowl</b> by the bed — he drinks from it LOUDLY — and a bowl of noodles under surveillance, eagle-eyed."); }
       else { say("Outside! Sun's out, fluff's out, let's play!\nThe yard is my kingdom by light of the day."); log("The yard: his <b>chair by the door</b>, the garden in bloom, and birds who don't know they're being watched from his room. (The yard. From the yard.)"); }
     }
     $("btnYard").addEventListener("click", () => setScene("yard"));
@@ -2981,7 +3848,7 @@
         say("!! A STRANGER! I'm hiding — I've fled, I've flown!\nUnder cover, invisible, a ghost, a stone!");
         showEvent("Ding-dong! A stranger is at the door, sad to say. Toasty has vanished — only a fluffy tail gives him away. He is scared of strangers, through and through, every day.", [
           { label: "Ted's here — it's okay", cls: "primary", fn: resolveStranger },
-          { label: "Wait it out", fn: () => { hideEvent(); } }
+          { label: "Wait it out", fn: waitOutStranger }
         ]);
       } else if (type === "cold") {
         S.event = { type: "cold", deadline: Date.now() + 30000 };
@@ -3005,15 +3872,43 @@
       S.event = null; hideEvent(); scheduleNext();
       if (ok) {
         S.joy = Math.min(100, S.joy + 6);
-        say("BLECH. Citrus! Betrayed by an orange so round!\nThe mighty hunter retreats, citrus-bound.");
         addBond(1, "Citrus peel deployed — the cable survives the day. The hunter retreats in a citrusy way.");
         spawn("spark", 148, 66, 3);
+        startCitrusAnger(); /* the peel did its job — and he is FURIOUS about the method */
       } else {
         S.joy = Math.max(0, S.joy - 6);
         say("…worth it. (It was not, but he'd say it was,\nfor a cable's a cable, and chewing's the buzz.)");
         log("He chewed the cable — he's fine, don't you fret — but the citrus peel exists for a reason, you bet. Deploy it faster next time. Faster. No regret.");
       }
       clampStats(); refreshHUD();
+    }
+    /* Waiting out a stranger: the banner stays up with a live waiting
+       status — how long is left, and what the hiding costs (Joy −4
+       when the stranger finally leaves) — instead of the banner
+       vanishing and the price landing in silence. Ted can still end
+       it happy at any point during the wait. */
+    function strangerWaitText() {
+      const secs = S.event ? Math.max(0, Math.ceil((S.event.deadline - Date.now()) / 1000)) : 0;
+      return "Waiting it out — Toasty stays hidden until the stranger leaves (~" + secs + "s to go). Hiding is scary: it costs him Joy −4 when the stranger finally goes. Ted can still end it happy right now.";
+    }
+    function waitOutStranger() {
+      if (!S.event || S.event.type !== "stranger") return;
+      S.event.waited = true;
+      S.lastInteraction = Date.now();
+      showEvent("Ding-dong! A stranger is at the door, sad to say. Toasty has vanished — only a fluffy tail gives him away. You're waiting it out: he stays under cover until the stranger gives up and leaves.", [
+        { label: "Ted's here — it's okay", cls: "primary", fn: resolveStranger }
+      ]);
+      const st = $("eventStatus");
+      st.hidden = false;
+      st.textContent = strangerWaitText();
+      say("…still hiding. Still scared. Strangers are the worst.\nTed would fix this. Ted fixes everything. (Hint.)");
+    }
+    function updateStrangerStatus() {
+      if (!S.event || S.event.type !== "stranger" || !S.event.waited) return;
+      const st = $("eventStatus");
+      st.hidden = false;
+      const txt = strangerWaitText();
+      if (st.textContent !== txt) st.textContent = txt;
     }
     function resolveStranger() {
       if (!S.event || S.event.type !== "stranger") return;
@@ -3289,27 +4184,43 @@
          while the day summary is up and input is halted. */
       if (S.strike) { nightStrike = S.strike; S.strike = null; }
       hideEvent();
+      /* Day rollover clears the mode state outright: no nap countdown,
+         no in-box banner, no snore state may leak into the summary or
+         the next morning. */
       setMode("idle", 0);
-      syncModeBanner(); /* banner follows the mode — cleared for the summary and the next day, never left showing a dead nap countdown */
+      S.sleepDepth = 0; S.wakeAttempts = 0;
+      $("bubble").classList.remove("snoring");
+      syncModeBanner();
       const c = S.counters;
       $("summaryTitle").textContent = "DAY " + S.day + " — DONE";
       const items = [];
-      items.push("Treats eaten: " + (c.treats + (S.ritualDone ? 10 : 0)) + (S.ritualDone ? " (the full morning ritual included — ten out of ten, a morning done splendid)" : " (the morning ritual was skipped — and he remembers. Oh, he remembers.)"));
+      items.push("Treats eaten: " + c.treats + (S.ritualDone ? " (the full morning ritual included — ten out of ten, a morning done splendid)" : " (the morning ritual was skipped — and he remembers. Oh, he remembers.)"));
       items.push("Butt pats given: " + c.pats + " (pat, pat, pat — the love language, and that is that)");
       items.push("Play sessions: " + c.plays + " · Boyfriend kneads: " + c.kneads + " (back legs only, kneaded with pride, side to side)");
       items.push("Play fights: " + c.fights + " (Toasty won every one — the hand never stood a chance, not one)");
       items.push("Bird chatters: " + c.chatters + " · Naps taken: " + c.naps);
+      items.push("Times he slurped his water: " + (c.slurps || 0) + " (LOUDLY — every lap heard through the whole house, a concert, a chorus)");
       items.push("Snores recorded: " + c.snores + " (a champion sleeper's score — he slept, he snored, he floored the floor)");
       items.push("Work shifts: " + c.shifts + " · Coins earned today: " + c.earnedToday + " (he worked, he earned, he came home and yearned — for snacks)");
       items.push("Kibble offered and refused: " + c.kibble + " (not once did he bite — the poem was right)");
       items.push("Treat strikes weathered: " + (c.strikes || 0) + " (he quit his food, demanded treats, lost the boycott, then made you WATCH him eat — and billed you a treat after. The full economy, run by a cat)");
       items.push("Costco box sits: " + c.box + " (he only ever left for Temptations — the box is a palace, the treats are the key)");
       items.push("Window-chair lays: " + (c.window || 0) + " (the chair by the window, laid out in the light — a default setting, like the box, by right)");
+      items.push("Loafs loafed: " + (c.loafs || 0) + " (paws tucked, fully bread, eyes at half-mast — loaf mode was ACTIVATED, repeatedly and smugly)");
+      items.push("Person-sits held: " + (c.personSits || 0) + " (sat up on the couch like a human, one paw raised — extremely dignified, extremely pleased with himself)");
+      items.push("Times he scratched the wall instead of burying: " + (c.litter || 0) + " (business done in the box, then the WALL of the box got the scratches — the litter left pristine, every single time. It's the law.)");
       items.push("Delivery tips earned: " + c.tips + " coins · Brooklyn postcards brought home: " + c.postcards + " (the mail route provides — the real Toasty, by post, besides)");
       items.push("Bond so far: ♥ " + S.bond + " (and growing each day, like the fluff — here to stay)");
       items.push(auto ? "He fell asleep mid-everything, flat on his back — as is tradition, the champion's knack." : "He curls up for the night, on his back, belly high — a king at his rest 'neath the evening sky.");
       $("summaryList").innerHTML = items.map(i => "<li>" + i + "</li>").join("");
       $("summaryPanel").hidden = false;
+      /* The summary always opens at the TOP of its list, and the HUD
+         is refreshed here so its clock shows the true time (10:00 PM)
+         at the boundary instead of lagging a minute behind the save. */
+      const sp = $("summaryPanel");
+      sp.scrollTop = 0;
+      requestAnimationFrame(() => { sp.scrollTop = 0; });
+      clampStats(); refreshHUD();
       say("Zzz… on his back, belly high —\nthe champion sleeps 'neath the evening sky.");
       purrBurst();
     }
@@ -3317,6 +4228,8 @@
       dayEnded = false;
       S.day++;
       S.minutes = 6 * 60;
+      setMode("idle", 0); /* fresh morning, fresh mode — no banner or nap state survives the night */
+      syncModeBanner();
       S.energy = 92;
       S.joy = Math.max(S.joy, 62);
       S.fullness = 42; /* hungry — it is MORNING */
@@ -3358,6 +4271,13 @@
         frac.f += 0.036; frac.j += 0.026; frac.e += 0.03;
       }
       if (S.mode !== "sleep") frac.f += 0.012;
+      /* the loud lap, on the game's own heartbeat: a slurp every tick
+         while he drinks, an eager lick every other tick on a Churu */
+      if (S.mode === "drink") slurpSound();
+      else if (S.mode === "churu" && S.modeTicksLeft % 2 === 0) lickSound();
+      /* the wall-scratching, on the same heartbeat: a scrape every
+         third tick once the squat phase gives way to the scratching */
+      else if (S.mode === "litter" && S.modeTicksLeft <= 18 && S.modeTicksLeft % 3 === 0) scratchSound();
       ["f", "j", "e"].forEach(k => {
         if (frac[k] >= 1) {
           const whole = Math.floor(frac[k]); frac[k] -= whole;
@@ -3375,18 +4295,25 @@
         if (was === "sleep") { S.sleepDepth = 0; S.wakeAttempts = 0; $("bubble").classList.remove("snoring"); /* A finished nap counts as activity: without this, lastInteraction is still minutes old, so the champion-sleeper check below re-naps him in this same tick — the wake line is overwritten, the banner jumps straight back to ~60s, and the nap looks endless. He now gets a real awake window first. */ S.lastInteraction = Date.now(); startStretch(); say("…I'm up. I'm up. That nap was elite.\nA championship snooze. Now — where is my treat?"); }
         if (was === "play") say("Okay — toy defeated, battle complete.\nNow we flop. Flopping cannot be beat.");
         if (was === "knead") say("The boyfriend's been kneaded, front to back, side to side —\nback legs only, with champion pride.");
+        if (was === "drink") { S.lastInteraction = Date.now(); say("*head up, chin dripping, fluff soaked through*\n…What? Hydration is LOUD. Art takes noise."); }
+        if (was === "churu") say("Tube: empty. Paws: still holding it, hopefully.\nChuroos are gone too soon. They always are.");
+        if (was === "loaf") { S.lastInteraction = Date.now(); say("Loaf complete. The paws return from their tuck.\nBread no more — but the smugness? Permanent."); }
+        if (was === "person") { S.lastInteraction = Date.now(); say("Court adjourned. The person-sit concludes.\nHe's a cat again. The dignity, however, remains."); }
+        if (was === "litter") { S.lastInteraction = Date.now(); say("Wall: scratched. Litter: untouched. Business: concluded.\nAnother perfect visit. The wall took it like a champ."); }
       }
       /* event deadlines */
       if (S.event && Date.now() > S.event.deadline) {
         if (S.event.type === "cable") resolveCable(false);
         else if (S.event.type === "stranger") {
+          const waited = !!S.event.waited;
           S.event = null; hideEvent(); scheduleNext();
           setMode("idle", 0);
           S.joy = Math.max(0, S.joy - 4);
           say("The stranger has left. …Is it safe? It is safe.\nThe coast is now clear for the king of the place.");
-          log("The stranger eventually left, gone for good. Toasty emerges, dignity intact, tail slightly puffed, as a king should.");
+          log("The stranger eventually left, gone for good. Toasty emerges, dignity intact, tail slightly puffed, as a king should." + (waited ? " Waiting it out cost him <b>Joy −4</b> — being scared is expensive. Ted's arrival would have ended it happy instead." : ""));
         } else { S.event = null; hideEvent(); scheduleNext(); }
       }
+      updateStrangerStatus();
       /* the Great Treat Strike: the boycott wears down in ticks, the
          performance needs a witness, and the treat bill comes due */
       if (S.strike) {
@@ -3425,6 +4352,7 @@
         } else if (st.phase === "performance" && Date.now() > st.deadline) {
           hideEvent();
           S.fullness = Math.min(100, S.fullness + 40);
+          S.litterSoon = true; /* a full meal eaten — the litter box calls, inevitably */
           say("Fine. FINE. I ate it ALONE — unwatched, unwitnessed.\nNobody saw. It barely counts. I'm furious.");
           log("Nobody watched, so he ate his food alone, in a rage, at full volume. It still counts as eating — the bowl is empty — but a performance without an audience is just a meal, and he KNOWS it.");
           st.phase = "payoff"; st.payoffAt = Date.now() + 15000;
@@ -3473,11 +4401,19 @@
          treat-tax invoice arrived while he was asleep. */
       if (S.mode === "idle" && !S.event && !S.strike && !S.fight && Date.now() - S.lastInteraction > 26000 && S.minutes > 7 * 60) {
         if (S.scene === "house") {
-          const pick = Math.random();
-          if (pick < 0.42) { if (!startWindowLay(true)) startChampionNap(true); }
-          else if (pick < 0.78) { if (!startBoxSit(true)) startWindowLay(true); }
+          /* just ate a real meal? The litter box calls — he wanders
+             over after eating, like clockwork, like biology */
+          let pick = Math.random();
+          if (S.litterSoon) { S.litterSoon = false; pick = 0.88; }
+          if (pick < 0.20) { if (!startPersonSit(true)) startChampionNap(true); } /* the person-sit: a healthy slice now — at 9% it was always pre-empted and never seen */
+          else if (pick < 0.34) { if (!startLoaf(true)) startChampionNap(true); }
+          else if (pick < 0.52) { if (!startWindowLay(true)) startChampionNap(true); }
+          else if (pick < 0.70) { if (!startBoxSit(true)) startWindowLay(true); }
+          else if (pick < 0.84) { if (!startDrink(true)) startChampionNap(true); }
+          else if (pick < 0.93) { if (!startLitter(true)) startChampionNap(true); }
           else startChampionNap(true);
         }
+        else if (Math.random() < 0.3) { if (!startLoaf(true)) startChampionNap(true); }
         else startChampionNap(true);
       }
       /* idle chatter */
@@ -3499,15 +4435,17 @@
       /* during a play fight, any tap on the scene wiggles the hand */
       if (S.mode === "fight" && S.fight && (S.fight.phase === "stalk" || S.fight.phase === "grab")) { wiggleHand(); return; }
       const pos = catPos();
-      const catW = (pos.kind === "sit" || pos.kind === "box") ? 30 : 35, catH = (pos.kind === "sit" || pos.kind === "box") ? 25 : 15;
+      const catW = (pos.kind === "sit" || pos.kind === "box" || pos.kind === "loaf" || pos.kind === "person" || pos.kind === "litter") ? 30 : 35, catH = pos.kind === "person" ? 30 : (pos.kind === "sit" || pos.kind === "box" || pos.kind === "loaf" || pos.kind === "litter") ? 25 : 15;
       if (S.mode !== "hide" && ux >= pos.x - 2 && ux <= pos.x + catW + 2 && uy >= pos.y - 2 && uy <= pos.y + catH + 2) { doAction("pat"); return; }
       if (S.scene === "house") {
-        if (ux >= 3 && ux <= 36 && uy >= 11 && uy <= 62) { openWardrobe(); return; }
-        if (ux >= 3 && ux <= 45 && uy >= 62 && uy <= 89) { doAction("box"); return; }
-        if (ux >= 59 && ux <= 105 && uy >= 38 && uy <= 64) { doAction("window"); return; }
-        if (ux >= 55 && ux <= 104 && uy >= 60 && uy <= 80) { doAction("knead"); return; }
-        if (ux >= 112 && ux <= 158 && uy >= 31 && uy <= 66) { doAction("nap"); return; }
-        if (ux >= 142 && ux <= 160 && uy >= 48 && uy <= 84) { doAction("peel"); return; }
+        if (ux >= 4 && ux <= 34 && uy >= 11 && uy <= 62) { openWardrobe(); return; }
+        if (ux >= 146 && ux <= 160 && uy >= 46 && uy <= 70) { doAction("peel"); return; }
+        if (ux >= BOWL.x - 4 && ux <= BOWL.x + 18 && uy >= BOWL.y - 3 && uy <= 89) { doAction("water"); return; }
+        if (ux >= 0 && ux <= 23 && uy >= 68 && uy <= 89) { tapLitterBox(); return; }
+        if (ux >= 22 && ux <= 56 && uy >= 66 && uy <= 89) { doAction("box"); return; }
+        if (ux >= 61 && ux <= 103 && uy >= 38 && uy <= 64) { doAction("window"); return; }
+        if (ux >= 58 && ux <= 98 && uy >= 64 && uy <= 82) { doAction("knead"); return; }
+        if (ux >= 109 && ux <= 157 && uy >= 31 && uy <= 66) { doAction("nap"); return; }
       } else {
         if (ux >= 50 && ux <= 90 && uy >= 32 && uy <= 68) { doAction("sun"); return; }
         if (ux >= 24 && ux <= 66 && uy >= 42 && uy <= 66) { setScene("house"); return; }
@@ -3740,7 +4678,7 @@
       $("workOverlay").hidden = true;
       $("pauseBtn").textContent = "Pause → Work";
       $("pauseBtn").setAttribute("aria-pressed", "false");
-      S.returningUntil = Date.now() + 1800;
+      S.returningUntil = Date.now() + 2600;
       jingle();
       const pos = catPos();
       spawn("spark", pos.x + 10, pos.y - 4, 4);
@@ -3763,6 +4701,7 @@
       temptations: { cost: 5, name: "Temptations Treats" },
       fancyFeast: { cost: 12, name: "Fancy Feast" },
       chicken: { cost: 10, name: "Frozen Chicken Breast" },
+      churu: { cost: 8, name: "Churu" },
       kibble: { cost: 0, name: "Kibble" },
       deluxeFeather: { cost: 15, name: "Deluxe Feather Toy" },
       rainbowToy: { cost: 20, name: "Rainbow Sparkle Toy" }
@@ -3781,6 +4720,7 @@
       $("wardrobePanel").hidden = true;
       if (typeof syncRitualReminder === "function") syncRitualReminder();
       $("shopPanel").hidden = false;
+      $("shopPanel").scrollTop = 0;
       refreshShop();
       say("The shop! For me! Obviously, yes —\nspend on the king, in his fluffy finesse.");
     }
@@ -3849,12 +4789,12 @@
         log("Toasty is on a <b>treat strike</b>: he refuses his real food, even <b>" + item.name + "</b> — a certified favourite, refused flat. No coins spent. Hold the line or give in; those are the options. Those have always been the options.");
         return;
       }
-      if (S.strike && S.strike.phase === "boycott" && key === "temptations") {
+      if (S.strike && S.strike.phase === "boycott" && (key === "temptations" || key === "churu")) {
         say("The line is HELD. Even the shop Temptations wait.\nHe eats his food first. Those are the terms.");
         log("You're holding the line — <b>no treats until he eats</b>, not even the shop kind, not even at these prices. He is screaming about it from the other room. Stay strong.");
         return;
       }
-      if (S.strike && key === "temptations") {
+      if (S.strike && (key === "temptations" || key === "churu")) {
         /* the shop is not a loophole in the strike economy either */
         if (S.strike.phase === "strike") {
           say("Decide first, human. The banner. Up top.\nHold the line or give in — the shop is not a loophole.");
@@ -3871,7 +4811,11 @@
         return;
       }
       S.coins -= item.cost;
-      if (key === "temptations" || key === "fancyFeast" || key === "chicken") {
+      if (key === "churu") {
+        if (S.mode === "sleep") wakeForTreats();
+        feedChuru();
+      }
+      else if (key === "temptations" || key === "fancyFeast" || key === "chicken") {
         if (S.mode === "sleep") wakeForTreats();
         if (S.mode === "box" && key === "temptations") lureOutOfBox();
         S.counters.treats++;
@@ -3883,6 +4827,7 @@
         if (key === "temptations") { S.fullness = Math.min(100, S.fullness + Math.round(14 * mult)); S.joy = Math.min(100, S.joy + Math.round(12 * mult)); }
         if (key === "fancyFeast") { S.fullness = Math.min(100, S.fullness + Math.round(45 * mult)); S.joy = Math.min(100, S.joy + Math.round(14 * mult)); }
         if (key === "chicken") { S.fullness = Math.min(100, S.fullness + Math.round(30 * mult)); S.joy = Math.min(100, S.joy + Math.round(12 * mult)); S.energy = Math.min(100, S.energy + 4); }
+        if (key === "fancyFeast" || key === "chicken") S.litterSoon = true; /* a real meal in — the litter box calls, later, inevitably */
         recitePoem();
         log(chefMeal
           ? "<b>" + item.name + "</b>, plated by <b>Chef Toasty</b> himself — the chef-hat bonus is real: half again the feast, half again the feel. He is at maximum happiness, loud and clear. The poem was inevitable. The poem is law here."
@@ -3950,6 +4895,7 @@
         coins: S.coins,
         totalEarned: S.totalEarned,
         postcards: S.postcards,
+        churuUnlocked: !!S.churuUnlocked,
         outfit: S.outfit,
         scene: S.scene,
         pride: !!S.pride,
@@ -4044,6 +4990,8 @@
       S.coins = Math.round(numOr(data.coins, 30, 0, 999999));
       S.totalEarned = Math.round(numOr(data.totalEarned, 0, 0, 999999));
       S.postcards = Math.round(numOr(data.postcards, 0, 0, 999999));
+      S.churuUnlocked = !!data.churuUnlocked;
+      if (typeof syncChuruSlot === "function") syncChuruSlot();
       S.coldDone = !!data.coldDone;
       S.scene = data.scene === "house" ? "house" : "yard";
       $("btnYard").setAttribute("aria-pressed", S.scene === "yard" ? "true" : "false");

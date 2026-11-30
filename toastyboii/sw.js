@@ -1,4 +1,4 @@
-const CACHE = 'toastyboii-v9';
+const CACHE = 'toastyboii-v10';
 const ASSETS = [
   './',
   'index.html',
