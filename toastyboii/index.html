@@ -826,9 +826,9 @@
 
     /* ---------------- pixel sprite helpers ---------------- */
     const PAL = {
-      W: "#f8f3e6", w: "#e2d7bd", D: "#3b2b26", d: "#5d4234",
-      B: "#7a5236", b: "#9c6c46", P: "#f6a3ba", p: "#e87b9c",
-      A: "#8a7360", E: "#2e8fe8", K: "#221e26", G: "#f2c230", R: "#d64541",
+      W: "#f2f0e6", w: "#d5d1c2", D: "#4d453d", d: "#6b5d4c",
+      B: "#8a6f4e", b: "#a5855f", P: "#e59aa6", p: "#cf8296",
+      A: "#87796a", E: "#6b8fae", K: "#221e26", G: "#f2c230", R: "#d64541",
       U: "#4666c9", u: "#33499c", O: "#ef7d1a", Y: "#dfe06a",
       S: "#cfd4d8", X: "#8a5a2b", x: "#a9743f", T: "#57b8a2",
       H: "#f2c48d", h: "#d9a066"
@@ -864,9 +864,9 @@
        a brown patch on one side, a grey-brown patch on the other, a big two-tone
        brown-grey tail, and pink paw pads. */
     const CAT_SIT = [
-      ".....DD..........DD.....",
-      "....DppD........DppD....",
-      "...DDDbbbbbbbbbbbbDDD...",
+      ".....KK..........KK.....",
+      "....KppK........KppK....",
+      "...KKKbbbbbbbbbbbbKKK...",
       "..DDbbbbbbWWWWbbbbbbDD..",
       "..DbbbDDDDWWWWDDDDbbbD..",
       "..DbDDDDDDWWWWDDDDDDbD..",
@@ -887,8 +887,8 @@
     ];
     /* Belly-up base (no back paws — those are separate overlays so they can knead) */
     const CAT_SLEEP = [
-      "..DD....DD....PP....PP......",
-      ".DDDD..DDDD...WW....WW......",
+      "..KK....KK....PP....PP......",
+      ".KKKK..KKKK...WW....WW......",
       ".DbbDDDWWDDDbbWWWWWWWWWWW...",
       ".DDDDDDDWWDDDDDDWWWWWWWWBB..",
       ".DDDddDWWDddDWWWWWWWWWWWBBBB",
@@ -1410,6 +1410,9 @@
       bird: null,             /* {x, until} */
       patCombo: 0, lastPat: 0,
       blinkAt: 0, blinking: false,
+      /* movement-only state: stretch, ears, blinks — no sprite data */
+      stretchAt: 0, earFlatUntil: 0, earPerkUntil: 0, slowBlink: null,
+      blinkNextAt: 0, blinkUntilAt: 0, blinkDouble: false,
       coldDone: false,
       fight: null,            /* {phase, phaseUntil, wiggles, excitement, handShake, kickBoostUntil, fromX, fromY} */
       zoomUntil: 0, zoomDir: 1,
@@ -1725,13 +1728,36 @@
       revealRitualPanel();
     });
 
-    /* ---------------- knead frames per outfit ---------------- */
+    /* ---------------- knead frames per outfit ----------------
+       The real Toasty kneads the boyfriend pillow with his BACK legs —
+       the front paws stay tucked. The paw overlays are his back paws;
+       here each overlay is split into its left and right half (the
+       same art, the same pixels) so the two back legs can press
+       ALTERNATELY — one pressing down while the other lifts — instead
+       of both pumping up and down together. */
+    function pawHalves(grid) {
+      const cols = {};
+      grid.forEach(r => { for (let x = 0; x < r.length; x++) if (r[x] !== ".") cols[x] = 1; });
+      const xs = Object.keys(cols).map(Number).sort((a, b) => a - b);
+      let split = Math.ceil(grid[0].length / 2), best = 0;
+      for (let i = 1; i < xs.length; i++) {
+        const gap = xs[i] - xs[i - 1];
+        if (gap > best) { best = gap; split = xs[i - 1] + Math.ceil(gap / 2); }
+      }
+      return [
+        grid.map(r => r.split("").map((c, x) => x < split ? c : ".").join("")),
+        grid.map(r => r.split("").map((c, x) => x >= split ? c : ".").join(""))
+      ];
+    }
+    const pawsUpHalves = pawHalves(PAWS_UP), pawsDownHalves = pawHalves(PAWS_DOWN);
+    const pawsUpLCv = gridCanvas(pawsUpHalves[0]), pawsUpRCv = gridCanvas(pawsUpHalves[1]);
+    const pawsDownLCv = gridCanvas(pawsDownHalves[0]), pawsDownRCv = gridCanvas(pawsDownHalves[1]);
     const kneadCv = {};
     Object.keys(OUTFITS).forEach(k => {
       const hat = OUTFITS[k].sleepHat ? [gridCanvas(OUTFITS[k].sleepHat)] : [];
       kneadCv[k] = [
-        composite(sleepBase, hat.concat([pawsUpCv])),
-        composite(sleepBase, hat.concat([pawsDownCv]))
+        composite(sleepBase, hat.concat([pawsDownLCv, pawsUpRCv])),
+        composite(sleepBase, hat.concat([pawsUpLCv, pawsDownRCv]))
       ];
     });
     const tailCv = gridCanvas([
@@ -2075,7 +2101,9 @@
         }
         const lash = reducedMotion ? 0 : Math.sin(t / 140) * 3;
         ctx.drawImage(tailCv, dx - 22 + lash * 2, dy + 52, 8 * 3, 6 * 3);
-        ctx.drawImage(spr, dx, dy, spr.width * 5, spr.height * 5);
+        /* head locked onto the hand — face tracking it, ears perked */
+        ctx.drawImage(spr, 0, 10, spr.width, 10, dx, dy + 50, spr.width * 5, 50);
+        drawHeadSlice(spr, dx + 10, dy, { earMode: "perk", twitchSide: 0 });
         drawHand(hp.x, hp.y, t, false);
         if (f.excitement > 45 && !reducedMotion) ctx.drawImage(sparkCv, dx + 52, dy - 6 + Math.sin(t / 150) * 2, 10, 10);
       } else if (f.phase === "pounce") {
@@ -2186,9 +2214,282 @@
       else if (f.phase === "celebrate") endFight("done");
     }
 
+    /* ---------------- movement: walks, stretch, ears, tail, blinks ----------------
+       Everything here MOVES the existing sprite — slices of the very
+       same pre-rendered canvases, drawn at offsets — nothing is
+       redrawn, recoloured or reshaped. The grids above stay exactly
+       as they are; only the motion changes. */
+    const drawState = {
+      animX: null, animY: null, scene: null, walk: null,
+      lastKind: null, lastX: 0, lastY: 0,
+      transFrom: null, transAt: 0, transX: 0, transY: 0,
+      nextTwitchAt: 0, twitchSide: 0, twitchUntil: 0,
+      nextIdleActAt: 0, idleAct: null, idleActUntil: 0
+    };
+    /* ---- the wake-up stretch: 2.4s, front paws pressing out, back arched, then a yawn ---- */
+    function startStretch() { S.stretchAt = Date.now(); }
+    function stretchProfile(now) {
+      if (!S.stretchAt) return null;
+      const dur = reducedMotion ? 1000 : 2400;
+      const p = (now - S.stretchAt) / dur;
+      if (p >= 1) { S.stretchAt = 0; return null; }
+      if (reducedMotion) return { p: p, sx: 1 + 0.05 * Math.sin(p * Math.PI), sy: 1 - 0.03 * Math.sin(p * Math.PI), dip: 0, yawn: p > 0.6, eyes: false, tremble: 0 };
+      const eo = x => 1 - (1 - x) * (1 - x);
+      let sx, sy, dip;
+      if (p < 0.18) { const e = eo(p / 0.18); sx = 1 + 0.27 * e; sy = 1 - 0.19 * e; dip = 3 * e; }
+      else if (p < 0.62) { sx = 1.27; sy = 0.81; dip = 3; }
+      else if (p < 0.85) { const e = eo((p - 0.62) / 0.23); sx = 1.27 - 0.27 * e; sy = 0.81 + 0.19 * e; dip = 3 - 3 * e; }
+      else { sx = 1; sy = 1; dip = 0; }
+      return { p: p, sx: sx, sy: sy, dip: dip, yawn: p >= 0.8, eyes: p >= 0.15 && p < 0.68, tremble: (p >= 0.18 && p < 0.62) ? Math.sin(now / 40) * 0.6 : 0 };
+    }
+    function drawStretch(spr, dx, dy, sp) {
+      const W = spr.width, FW = W * 5, cxp = dx + FW / 2, tr = sp.tremble;
+      /* e: 0 = the normal sitting pose, 1 = the full stretch. It rides
+         the profile's own sx envelope, so the phases and timing are
+         exactly as before — only the pose drawn from them changes.
+         The pose is built from the sitting sprite's own bands, pushed
+         far past the sitting silhouette so a single still frame reads
+         as a stretch, not a sit: the body goes long and low with the
+         back arched down, the head stays full size and rides up on
+         top of it, and the front paws slide out flat on the ground,
+         well past the body's front corners. */
+      const e = Math.max(0, Math.min(1, (sp.sx - 1) / 0.27));
+      const L = (a, b) => a + (b - a) * e;
+      const ground = dy + 100;
+      /* base band (rows 15–19): widens and flattens onto the ground */
+      const bW = L(FW, FW * 1.4), bH = L(25, 19);
+      ctx.drawImage(spr, 0, 15, W, 5, cxp - bW / 2, ground - bH + sp.dip * e, bW, bH);
+      /* body band (rows 9–15): stretched long, back arched low */
+      const oW = L(FW, FW * 1.48), oH = L(30, 19), oBot = L(dy + 75, dy + 95);
+      ctx.drawImage(spr, 0, 9, W, 6, cxp - oW / 2, oBot - oH + tr, oW, oH);
+      /* head band (rows 0–10): full size, lifted up on the long body */
+      const hW = L(FW, FW * 1.07), hTop = L(dy, oBot - oH - 40) + tr, hx = cxp - hW / 2;
+      ctx.drawImage(spr, 0, 0, W, 10, hx, hTop, hW, 50);
+      /* front paws reach out flat, far past the body's front corners —
+         the sprite's own paw slices (pink pads and all), slid outward */
+      const pW = L(45, 76), pH = L(25, 21), pY = ground - pH + sp.dip * e;
+      ctx.drawImage(spr, 1, 15, 9, 5, L(dx + 5, cxp - 102), pY, pW, pH);
+      ctx.drawImage(spr, 14, 15, 9, 5, L(dx + 70, cxp + 102 - pW), pY, pW, pH);
+      if (sp.eyes && S.outfit !== "hiphop") {
+        /* eyes squeezed shut — bars laid over the head band's own eyes */
+        ctx.fillStyle = PAL.D;
+        ctx.fillRect(hx + hW * 0.25, hTop + 32, 11, 3);
+        ctx.fillRect(hx + hW * 0.667, hTop + 32, 11, 3);
+      }
+      if (sp.yawn) {
+        ctx.fillStyle = "#6e3527";
+        ctx.fillRect(hx + hW / 2 - 6, hTop + 46 + sp.dip, 13, 7);
+        ctx.fillStyle = PAL.P;
+        ctx.fillRect(hx + hW / 2 - 2, hTop + 50 + sp.dip, 5, 3);
+      }
+    }
+    /* ---- blinking: randomised 2.5–6s gaps, occasional double-blink,
+       and a slow blink after pats (armed by the pat action) ---- */
+    function eyesClosed(now) {
+      if (S.slowBlink && now >= S.slowBlink.from && now <= S.slowBlink.to) return true;
+      if (!S.blinkNextAt) S.blinkNextAt = now + 1600;
+      if (now >= S.blinkNextAt) {
+        S.blinkUntilAt = now + 140;
+        if (S.blinkDouble) { S.blinkDouble = false; S.blinkNextAt = S.blinkUntilAt + 2500 + Math.random() * 3500; }
+        else if (Math.random() < 0.25) { S.blinkDouble = true; S.blinkNextAt = S.blinkUntilAt + 280; }
+        else S.blinkNextAt = S.blinkUntilAt + 2500 + Math.random() * 3500;
+      }
+      return now < (S.blinkUntilAt || 0);
+    }
+    function drawBlinkBars(hx, hy) {
+      ctx.fillStyle = PAL.D;
+      ctx.fillRect(hx + 7 * 5, hy + 6 * 5 + 2, 10, 3);
+      ctx.fillRect(hx + 15 * 5, hy + 6 * 5 + 2, 10, 3);
+    }
+    /* ---- ear language, drawn from the sprite's own ear rows ----
+       flat: the ear tips are cropped away (ears pressed to the head);
+       perk: the same ear pixels lifted above the crown line;
+       twitch: one ear cropped for a split second. */
+    function drawEarHalf(spr, side, hx, hy, o) {
+      const sx = side ? 12 : 0;
+      const cropped = o.earMode === "flat" || o.twitchSide === side + 1;
+      if (cropped) ctx.drawImage(spr, sx, 1, 12, 2, hx + sx * 5, hy + 5, 60, 10);
+      else ctx.drawImage(spr, sx, 0, 12, 3, hx + sx * 5, hy, 60, 15);
+    }
+    function drawHeadSlice(spr, hx, hy, o) {
+      const W = spr.width;
+      ctx.drawImage(spr, 0, 3, W, 7, hx, hy + 15, W * 5, 35);
+      drawEarHalf(spr, 0, hx, hy, o);
+      drawEarHalf(spr, 1, hx, hy, o);
+      if (o.earMode === "perk") {
+        ctx.drawImage(spr, 3, 0, 6, 3, hx + 15, hy - 3, 30, 15);
+        ctx.drawImage(spr, 16, 0, 6, 3, hx + 80, hy - 3, 30, 15);
+      }
+    }
+    /* the sitting sprite in bands — legs / body / head — so the head
+       can track, tilt and turn while the body stays planted */
+    function drawSitBanded(spr, dx, dy, act) {
+      const W = spr.width;
+      ctx.drawImage(spr, 0, 15, W, 5, dx, dy + 75, W * 5, 25);
+      ctx.drawImage(spr, 0, 10, W, 5, dx, dy + 50, W * 5, 25);
+      ctx.save();
+      if (act.tilt) {
+        ctx.translate(dx + W * 5 / 2, dy + 50); ctx.rotate(act.tilt);
+        ctx.translate(-(dx + W * 5 / 2), -(dy + 50));
+      }
+      drawHeadSlice(spr, dx + act.headDx, dy + act.headDy, act);
+      ctx.restore();
+    }
+    function currentHeadAct(pos, t, now, annoyed) {
+      const act = { headDx: 0, headDy: 0, tilt: 0, earMode: "normal", twitchSide: 0 };
+      if (annoyed) act.earMode = "flat";
+      if (reducedMotion) return act;
+      if (S.mode === "play") {
+        /* head follows the feather toy as it bobs */
+        act.headDx = 10;
+        act.headDy = Math.round(Math.sin(t / 70)) * 4;
+        if (!annoyed) act.earMode = "perk";
+      } else if (S.bird && S.scene === "yard") {
+        /* head turned to the bird on the fence, ears up */
+        act.headDx = S.bird.x >= pos.x ? 8 : -8;
+        if (!annoyed) act.earMode = "perk";
+      } else if (S.earPerkUntil && now < S.earPerkUntil) {
+        if (!annoyed) act.earMode = "perk";
+      } else if (S.mode === "idle") {
+        /* idle variety: a head tilt, a look left, a look right */
+        if (now > drawState.nextIdleActAt) {
+          const r = Math.random();
+          drawState.idleAct = r < 0.38 ? "tiltL" : r < 0.52 ? "tiltR" : r < 0.78 ? "lookL" : "lookR";
+          drawState.idleActUntil = now + 1500 + Math.random() * 1000;
+          drawState.nextIdleActAt = drawState.idleActUntil + 5000 + Math.random() * 7000;
+        }
+        if (now < drawState.idleActUntil) {
+          if (drawState.idleAct === "tiltL") act.tilt = -0.055;
+          else if (drawState.idleAct === "tiltR") act.tilt = 0.055;
+          else if (drawState.idleAct === "lookL") act.headDx = -10;
+          else if (drawState.idleAct === "lookR") act.headDx = 10;
+        }
+      }
+      /* random one-ear twitches */
+      if (now > drawState.nextTwitchAt) {
+        drawState.twitchSide = Math.random() < 0.5 ? 1 : 2;
+        drawState.twitchUntil = now + 170;
+        drawState.nextTwitchAt = now + 3500 + Math.random() * 5500;
+      }
+      if (now < drawState.twitchUntil && act.earMode === "normal") act.twitchSide = drawState.twitchSide;
+      return act;
+    }
+    /* ---- tail language: up walking, slow swish content, quick lash
+       annoyed, wrapped around the paws when sitting idle ---- */
+    function drawSitTail(dx, dy, t, now, annoyed) {
+      if (annoyed) {
+        const wag = reducedMotion ? 0 : Math.sin(t / 65) * 4.5;
+        ctx.drawImage(tailCv, dx - 20 + wag * 2, dy + 56, 24, 18);
+        return;
+      }
+      if (S.mode === "idle" && !reducedMotion && now - S.lastInteraction > 9000) {
+        ctx.save();
+        ctx.translate(dx + 118, dy + 76); ctx.scale(-1, 1);
+        ctx.drawImage(tailCv, 0, 0, 24, 18);
+        ctx.restore();
+        return;
+      }
+      const wag = reducedMotion ? 0 : (S.mode === "play" ? Math.sin(t / 110) * 2.6 : Math.sin(t / 620) * 3);
+      ctx.drawImage(tailCv, dx - 20 + wag * 2, dy + 56, 24, 18);
+    }
+    function drawSitCat(spr, dx, dy, pos, t, now) {
+      const annoyed = (S.earFlatUntil && now < S.earFlatUntil) ||
+        (S.strike && (S.strike.phase === "strike" || S.strike.phase === "boycott"));
+      if (S.mode !== "sun") drawSitTail(dx, dy, t, now, annoyed);
+      let sp = null;
+      if (S.mode === "idle" || S.mode === "sun") sp = stretchProfile(now);
+      else if (S.stretchAt) S.stretchAt = 0; /* play pre-empts a stretch */
+      if (sp) {
+        drawStretch(spr, dx, dy, sp);
+      } else {
+        const act = currentHeadAct(pos, t, now, annoyed);
+        drawSitBanded(spr, dx, dy, act);
+        if (S.outfit !== "hiphop" && eyesClosed(now)) drawBlinkBars(dx + act.headDx, dy + act.headDy);
+      }
+      if (S.pride) {
+        /* rainbow bowtie / collar — sits at the neck, works with any outfit */
+        const bx = dx + 11 * 5, by = dy + 11 * 5;
+        RAINBOW.slice(0, 6).forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(bx + i * 4, by, 4, 5); });
+        ctx.fillStyle = "#ff6fb5"; ctx.fillRect(bx + 10, by - 2, 6, 9);
+      }
+    }
+    /* ---- the walk cycle: the sprite's own bottom rows, split into
+       left and right legs, stepping alternately; the body bobs on the
+       stride and the tail rides up ---- */
+    function drawWalkingCat(spr, ux, uy, t) {
+      const dx = ux * U, dy = uy * U;
+      const step = reducedMotion ? 0 : Math.floor(t / 150) % 2;
+      const bob = reducedMotion ? 0 : -Math.abs(Math.sin(t / 150 * Math.PI)) * 3;
+      ctx.save();
+      ctx.translate(dx - 6, dy + 44); ctx.scale(1, -1);
+      ctx.drawImage(tailCv, 0, 0, 24, 18);
+      ctx.restore();
+      const lo = step === 0 ? 5 : 0, ro = step === 0 ? 0 : 5;
+      ctx.drawImage(spr, 0, 15, 12, 5, dx, dy + 75 + bob + lo, 60, 25);
+      ctx.drawImage(spr, 12, 15, 12, 5, dx + 60, dy + 75 + bob + ro, 60, 25);
+      ctx.drawImage(spr, 0, 0, spr.width, 15, dx, dy + bob, spr.width * 5, 75);
+      if (S.outfit !== "hiphop" && eyesClosed(Date.now())) drawBlinkBars(dx, dy + bob);
+    }
+    /* ---- walking between spots: ground-level spots in the same scene
+       are walked to; elevated spots (bed, chairs) keep today's hop ---- */
+    function makeWalk(fx, fy, tx, ty, now) {
+      const d = Math.hypot(tx - fx, ty - fy);
+      return { fx: fx, fy: fy, tx: tx, ty: ty, start: now, dur: Math.max(450, Math.min(2600, d / 26 * 1000)) };
+    }
+    function updateMovement(pos, now) {
+      if (drawState.scene !== S.scene || drawState.animX === null) {
+        drawState.scene = S.scene; drawState.animX = pos.x; drawState.animY = pos.y; drawState.walk = null;
+        return null;
+      }
+      if (now < S.returningUntil) {
+        /* walking back in from work — a stride, not a slide */
+        const rp = Math.max(0, Math.min(1, 1 - (S.returningUntil - now) / 1800));
+        drawState.animX = pos.x + (1 - rp) * 85; drawState.animY = pos.y;
+        return { x: drawState.animX, y: pos.y };
+      }
+      if (drawState.walk) {
+        const w = drawState.walk;
+        const p = Math.max(0, Math.min(1, (now - w.start) / w.dur));
+        const cx = w.fx + (w.tx - w.fx) * p, cy = w.fy + (w.ty - w.fy) * p;
+        if (w.tx !== pos.x || w.ty !== pos.y) {
+          drawState.walk = makeWalk(cx, cy, pos.x, pos.y, now);
+          drawState.animX = cx; drawState.animY = cy;
+          return { x: cx, y: cy };
+        }
+        if (p >= 1) { drawState.walk = null; drawState.animX = pos.x; drawState.animY = pos.y; return null; }
+        drawState.animX = cx; drawState.animY = cy;
+        return { x: cx, y: cy };
+      }
+      const dist = Math.hypot(pos.x - drawState.animX, pos.y - drawState.animY);
+      const stretchOn = S.stretchAt && now - S.stretchAt < 2400;
+      if (dist > 6 && !reducedMotion && !stretchOn && !S.work && S.mode !== "fight" &&
+          drawState.animY >= 50 && pos.y >= 50) {
+        drawState.walk = makeWalk(drawState.animX, drawState.animY, pos.x, pos.y, now);
+        return { x: drawState.animX, y: drawState.animY };
+      }
+      drawState.animX = pos.x; drawState.animY = pos.y;
+      return null;
+    }
+    /* ---- pose transitions: sit <-> lie-down eased over ~450ms ---- */
+    function spriteForKind(kind, t) {
+      if (kind === "sleep" || kind === "window") return outfitSleepCv[S.outfit];
+      if (kind === "knead") return kneadCv[S.outfit][Math.floor(t / 260) % 2];
+      return outfitSitCv[S.outfit];
+    }
+    function drawSquashSprite(spr, ux, uy, sy, alpha) {
+      const w = spr.width * 5, h = spr.height * 5;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.translate(ux * U + w / 2, uy * U + h); ctx.scale(1, sy); ctx.translate(-(ux * U + w / 2), -(uy * U + h));
+      ctx.drawImage(spr, ux * U, uy * U, w, h);
+      ctx.restore();
+    }
+
     /* ---------------- the cat himself ---------------- */
     function drawCat(t) {
       if (S.mode === "hide") {
+        drawState.lastKind = "hide"; drawState.walk = null;
+        const hp = catPos(); drawState.animX = hp.x; drawState.animY = hp.y;
         /* only the tail gives him away */
         const flick = reducedMotion ? 0 : (Math.floor(t / 900) % 2 === 0 ? 0 : 1);
         if (S.scene === "house") ctx.drawImage(tailCv, (110 + flick) * U, 62 * U, 8 * 3, 6 * 3);
@@ -2198,26 +2499,36 @@
       if (S.work) {
         if (S.work.phase === "away") return; /* he's at work — no cat to draw */
         if (S.work.phase === "leaving") {
-          const sprW = outfitSitCv["work"];
+          /* out the door with a real stride: legs stepping, bob on the
+             beat, tail up — the work outfit's own sprite, walking */
           const base = catPos();
           const p = Math.max(0, Math.min(1, 1 - (S.work.phaseUntil - Date.now()) / 2400));
-          const lx = (base.x + p * 98) * U;
-          const ly = base.y * U + (reducedMotion ? 0 : Math.abs(Math.sin(t / 130)) * 2.5);
-          ctx.drawImage(sprW, lx, ly, sprW.width * 5, sprW.height * 5);
+          drawWalkingCat(outfitSitCv["work"], base.x + p * 98, base.y, t);
           return;
         }
       }
-      if (S.mode === "fight" && S.fight) { drawFightCat(t); return; }
+      if (S.mode === "fight" && S.fight) { drawState.lastKind = "fight"; drawFightCat(t); return; }
       const pos = catPos();
+      const now = Date.now();
+      /* walking between spots (and walking back in from work) comes
+         before every posed draw: while a walk is live, the walking
+         cat is what gets drawn, wherever he was headed */
+      const walkDraw = updateMovement(pos, now);
+      if (walkDraw) {
+        drawWalkingCat(outfitSitCv[S.outfit], walkDraw.x, walkDraw.y, t);
+        drawState.lastKind = "sit"; drawState.lastX = pos.x; drawState.lastY = pos.y;
+        if (S.pride) drawPrideSparklesAroundCat(t);
+        return;
+      }
       if (pos.kind === "box") {
+        drawState.lastKind = "box"; drawState.lastX = pos.x; drawState.lastY = pos.y;
         /* sitting in the Costco box: full cat, box front over the lower half */
         const sprB = outfitSitCv[S.outfit];
         let dxb = pos.x * U, dyb = pos.y * U;
         if (!reducedMotion) dyb += Math.sin(t / 520) * 0.9;
         ctx.drawImage(sprB, dxb, dyb, sprB.width * 5, sprB.height * 5);
         if (S.outfit !== "hiphop") {
-          const cycB = t % 3400;
-          if (cycB < 140) {
+          if (eyesClosed(now)) {
             ctx.fillStyle = PAL.D;
             ctx.fillRect(dxb + 7 * 5, dyb + 6 * 5 + 2, 10, 3);
             ctx.fillRect(dxb + 15 * 5, dyb + 6 * 5 + 2, 10, 3);
@@ -2227,10 +2538,37 @@
         if (S.pride) drawPrideSparklesAroundCat(t);
         return;
       }
+      /* pose transitions: sitting up and lying down ease into each
+         other over ~450ms (crossfade + squash) instead of snapping */
+      const lyingKind = k => k === "sleep" || k === "window" || k === "knead";
+      let trans = null;
+      if (drawState.lastKind && drawState.lastKind !== pos.kind &&
+          lyingKind(drawState.lastKind) !== lyingKind(pos.kind) &&
+          pos.kind !== "box" && drawState.lastKind !== "box" &&
+          pos.kind !== "fight" && drawState.lastKind !== "fight" &&
+          pos.kind !== "hide" && drawState.lastKind !== "hide") {
+        drawState.transFrom = drawState.lastKind;
+        drawState.transAt = now;
+        drawState.transX = drawState.lastX;
+        drawState.transY = drawState.lastY;
+      }
+      if (drawState.transFrom) {
+        const tp = (now - drawState.transAt) / 450;
+        if (tp < 1) trans = { from: drawState.transFrom, p: tp, fx: drawState.transX, fy: drawState.transY };
+        else drawState.transFrom = null;
+      }
+      drawState.lastKind = pos.kind; drawState.lastX = pos.x; drawState.lastY = pos.y;
+      if (trans) {
+        const e = trans.p * trans.p * (3 - 2 * trans.p);
+        drawSquashSprite(spriteForKind(trans.from, t), trans.fx, trans.fy, 1 - 0.45 * e, 1 - e);
+        drawSquashSprite(spriteForKind(pos.kind, t), pos.x, pos.y, 0.55 + 0.45 * e, e);
+        if (S.pride) drawPrideSparklesAroundCat(t);
+        return;
+      }
       let spr;
       if (pos.kind === "sleep" || pos.kind === "window") { spr = outfitSleepCv[S.outfit]; }
       else if (pos.kind === "knead") {
-        spr = kneadCv[S.outfit][Math.floor(t / 170) % 2];
+        spr = kneadCv[S.outfit][Math.floor(t / 260) % 2];
       } else { spr = outfitSitCv[S.outfit]; }
       let dx = pos.x * U, dy = pos.y * U;
       if (!reducedMotion) {
@@ -2248,43 +2586,27 @@
         }
         if (S.mode === "sleep") dy += Math.sin(t / 620) * (1.4 + (S.sleepDepth || 0) / 55);  /* big sleepy breathing, deeper as the nap deepens */
         if (S.mode === "window") dy += Math.sin(t / 620) * 1.1;  /* slow, contented breathing while he lays in the window light */
-        if (Date.now() < S.returningUntil) { const rp = 1 - (S.returningUntil - Date.now()) / 1800; dx += (1 - rp) * 85 * U; } /* walking back in from work */
-        if (S.mode === "knead") dx += Math.sin(t / 170) * 1.6;  /* rocking along with the knead */
+        if (S.mode === "knead") { dx += Math.sin(t / 260) * 1.8; dy += Math.abs(Math.sin(t / 260)) * 1.3; }  /* rocking + pressing along with the back-leg knead */
         if (Date.now() < S.zoomUntil) {                          /* ZOOMIES */
           const zp = 1 - (S.zoomUntil - Date.now()) / 1200;
           dx += Math.sin(zp * Math.PI * 2) * 24 * S.zoomDir;
           dy -= Math.abs(Math.sin(zp * Math.PI * 4)) * 3;
         }
       }
-      /* wagging tail behind a sitting cat */
-      if (pos.kind === "sit" && S.mode !== "sun") {
-        const wag = reducedMotion ? 0 : Math.sin(t / (S.mode === "play" ? 110 : 230)) * 2.6;
-        ctx.drawImage(tailCv, dx - 20 + wag * 2, dy + 56, 8 * 3, 6 * 3);
-      }
-      ctx.drawImage(spr, dx, dy, spr.width * 5, spr.height * 5);
-      if (pos.kind === "sleep" && S.sleepDepth > 35) {
-        ctx.fillStyle = "#4666c9";
-        ctx.font = (11 + Math.sin(t / 500) * 2 + S.sleepDepth / 12) + "px 'Press Start 2P', monospace";
-        ctx.fillText("Z z z", dx + 12, dy - 8 + Math.sin(t / 700) * 2);
-        if (Math.floor(t / 1400) % 2 === 0) { ctx.font = "9px 'Press Start 2P', monospace"; ctx.fillText("HONK… SHOO…", dx + 30, dy + 2); }
-      }
-      if (S.pride && pos.kind === "sit") {
-        /* rainbow bowtie / collar — sits at the neck, works with any outfit */
-        const bx = dx + 11 * 5, by = dy + 11 * 5;
-        RAINBOW.slice(0,6).forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(bx + i * 4, by, 4, 5); });
-        ctx.fillStyle = "#ff6fb5"; ctx.fillRect(bx + 10, by - 2, 6, 9);
-        drawPrideSparklesAroundCat(t);
-      }
-      if (S.pride && pos.kind !== "sit") drawPrideSparklesAroundCat(t);
-      /* blink */
-      if (pos.kind === "sit" && S.outfit !== "hiphop") {
-        const cyc = t % 3400;
-        if (cyc < 140) {
-          ctx.fillStyle = PAL.D;
-          ctx.fillRect(dx + 7 * 5, dy + 6 * 5 + 2, 10, 3);
-          ctx.fillRect(dx + 15 * 5, dy + 6 * 5 + 2, 10, 3);
+      if (pos.kind === "sit") {
+        /* the full movement treatment: tail language, stretch, head
+           tracking, ear language, randomised blinks, idle variety */
+        drawSitCat(spr, dx, dy, pos, t, now);
+      } else {
+        ctx.drawImage(spr, dx, dy, spr.width * 5, spr.height * 5);
+        if (pos.kind === "sleep" && S.sleepDepth > 35) {
+          ctx.fillStyle = "#4666c9";
+          ctx.font = (11 + Math.sin(t / 500) * 2 + S.sleepDepth / 12) + "px 'Press Start 2P', monospace";
+          ctx.fillText("Z z z", dx + 12, dy - 8 + Math.sin(t / 700) * 2);
+          if (Math.floor(t / 1400) % 2 === 0) { ctx.font = "9px 'Press Start 2P', monospace"; ctx.fillText("HONK… SHOO…", dx + 30, dy + 2); }
         }
       }
+      if (S.pride) drawPrideSparklesAroundCat(t);
       /* feather toy while playing */
       if (S.mode === "play") {
         const fx = dx + spr.width * 5 + 2, fy = dy + 6 + (reducedMotion ? 0 : Math.sin(t / 70) * 7);
@@ -2501,6 +2823,7 @@
         S.counters.pats++;
         patSound();
         S.wiggleUntil = now + 320;
+        S.slowBlink = { from: now + 200, to: now + 950 }; /* a slow blink of pure bliss after pats */
         S.joy = Math.min(100, S.joy + 2.5);
         spawn("heart", pos.x + 22, pos.y + 8, 1);
         if (S.patCombo === 6) {
@@ -2844,6 +3167,7 @@
       hideEvent(); scheduleNext();
       S.joy = Math.max(0, S.joy - 6);
       grumbleSound();
+      S.earFlatUntil = Date.now() + 2600; /* ears flat: the tax was REFUSED */
       say("…I ATE. I performed the eating. In front of you. And THIS—\nUnbelievable. I'm telling Brooklyn about this.");
       log("You refused the treat tax after the full performance. He will never forget this. The ledger has been updated. The next strike is already being planned, and it will be worse.");
       clampStats(); refreshHUD();
@@ -3003,6 +3327,7 @@
       $("summaryPanel").hidden = true;
       log("<b>Day " + S.day + ".</b> 6:00 AM, and the living room rings: a ragdoll is waiting, and crying — for things. For treats. For Temptations. The morning begins.");
       startRitual();
+      startStretch(); /* the big morning stretch, first thing */
       clampStats(); refreshHUD();
     });
     $("btnSleep").textContent = "Nap";
@@ -3047,7 +3372,7 @@
       if (S.modeTicksLeft === 0 && S.modeMs > 0) {
         const was = S.mode;
         setMode("idle", 0);
-        if (was === "sleep") { S.sleepDepth = 0; S.wakeAttempts = 0; $("bubble").classList.remove("snoring"); /* A finished nap counts as activity: without this, lastInteraction is still minutes old, so the champion-sleeper check below re-naps him in this same tick — the wake line is overwritten, the banner jumps straight back to ~60s, and the nap looks endless. He now gets a real awake window first. */ S.lastInteraction = Date.now(); say("…I'm up. I'm up. That nap was elite.\nA championship snooze. Now — where is my treat?"); }
+        if (was === "sleep") { S.sleepDepth = 0; S.wakeAttempts = 0; $("bubble").classList.remove("snoring"); /* A finished nap counts as activity: without this, lastInteraction is still minutes old, so the champion-sleeper check below re-naps him in this same tick — the wake line is overwritten, the banner jumps straight back to ~60s, and the nap looks endless. He now gets a real awake window first. */ S.lastInteraction = Date.now(); startStretch(); say("…I'm up. I'm up. That nap was elite.\nA championship snooze. Now — where is my treat?"); }
         if (was === "play") say("Okay — toy defeated, battle complete.\nNow we flop. Flopping cannot be beat.");
         if (was === "knead") say("The boyfriend's been kneaded, front to back, side to side —\nback legs only, with champion pride.");
       }
@@ -3260,6 +3585,7 @@
     }
     function fullWake(msg) {
       setMode("idle", 0);
+      startStretch(); /* every proper wake-up starts with the big stretch */
       S.lastInteraction = Date.now(); /* waking him is an interaction — don't let the idle auto-nap re-trigger instantly and resurrect the sleeping banner */
       S.sleepDepth = 0; S.wakeAttempts = 0;
       $("bubble").classList.remove("snoring");
@@ -3268,6 +3594,7 @@
     }
     function wakeForTreats() {
       fullWake(null);
+      S.earPerkUntil = Date.now() + 2200; /* ears straight up at the crinkle */
       meow(true);
       say("*SNIFF SNIFF* …is that TEMPTATIONS I smell in the air?!\nI'M UP. I'M UP. I'm awake. I'm right there!");
       log("The crinkle of a Temptations bag, crisp and clear: the <b>only</b> alarm clock a champion sleeper can hear.");
@@ -3279,6 +3606,7 @@
       grumbleSound();
       spawn("z", catPos().x + 6, catPos().y - 4, 1);
       if (S.wakeAttempts < needed) {
+        S.earFlatUntil = Date.now() + 1800; /* ears flat: deeply annoyed at being poked awake */
         say(GRUMBLE_LINES[Math.floor(Math.random() * GRUMBLE_LINES.length)] + " (poke him " + (needed - S.wakeAttempts) + " more time" + (needed - S.wakeAttempts > 1 ? "s" : "") + "… or use treats — treats end debates)");
         log("You try to wake him. He grumbles and sighs and sinks <b>deeper</b> — the mark of a true champion sleeper. Treats would do it instantly. Treats always do.");
         return false;
@@ -3565,6 +3893,7 @@
         S.counters.kibble++;
         S.joy = Math.max(0, S.joy - 8);
         grumbleSound();
+        S.earFlatUntil = Date.now() + 2600; /* ears flat, tail lashing: KIBBLE. */
         say("…kibble? KIBBLE? Absolutely not, no way!\nNot even the good kind. Not today. Not any day.");
         log("You offered kibble — <b>free, so no coins were burned</b> on the guaranteed no. Toasty sniffed it once, gave you the look of betrayal, and walked away as he should. <b>He hates kibble.</b> The poem warned you plain: he hates good kibbles. The poem does not lie. The poem is law. Again.");
         spawn("z", pos.x + 8, pos.y - 2, 1);
@@ -3844,6 +4173,7 @@
       if (!S.ritualDone && S.minutes < 11 * 60) { $("ritualPanel").hidden = false; revealRitualPanel(); }
     } else {
       startRitual();
+      startStretch(); /* day one starts with the big morning stretch too */
       log("<b>Day 1.</b> 6:00 AM. Toasty is in the living room, crying for treats. This is not a drill — it happens each morning, it's simply the deal. Five people. Ten treats. Keep it real.");
       autoSave(true);
     }
