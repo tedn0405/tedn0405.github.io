@@ -174,9 +174,11 @@
         padding: 6px 12px 8px; font-size: 20px; line-height: 1.15;
         box-shadow: 0 3px 0 rgba(63,39,18,.4);
         pointer-events: auto; cursor: pointer;
+        touch-action: manipulation;
         white-space: pre-line;
         transition: opacity .45s ease, visibility .45s;
       }
+      #bubble { touch-action: manipulation; }
       .bubble.gone { opacity: 0; visibility: hidden; pointer-events: none; }
       /* If a line runs long, the text steps down a size (see fitBubble
          in the script) so the bubble stays within ~25% of the scene
@@ -194,7 +196,14 @@
         font-size: 12.5px; line-height: 1.5; letter-spacing: .03em; white-space: nowrap;
         color: var(--ink-soft); background: #fff3d0;
         border: 1.5px solid var(--wood); border-radius: 999px; padding: 0 7px;
-        pointer-events: none;
+        pointer-events: auto;
+        touch-action: manipulation;
+      }
+      .version-label {
+        width: fit-content; margin: 0 auto 14px; text-align: center;
+        font-size: 18px; line-height: 1.2; letter-spacing: .04em;
+        color: var(--ink-soft); background: var(--parchment);
+        border: 2px solid var(--wood); border-radius: 999px; padding: 3px 14px;
       }
       /* Phones: the bubble auto-sizes to its text — small type, tight
          lines, nothing clipped — so a 3-line rhyme can never bury
@@ -278,6 +287,15 @@
       .scene-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
       .scene-row .btn { flex: 1 1 auto; }
       .scene-row .btn[aria-pressed="true"] { background: var(--gold); }
+      /* room buttons: same chunky pattern as the House/Yard scene row,
+         sitting directly above the stage so the rooms read as part of
+         the stage itself. Three across, full labels, ≥44px tall. */
+      .room-row { display: flex; gap: 4px; margin: 6px 0 8px; }
+      .room-row .btn {
+        flex: 1 1 0; min-width: 0; min-height: 44px;
+        font-size: 15px; padding: 4px 4px; white-space: nowrap; text-align: center;
+      }
+      .room-row .btn[aria-pressed="true"] { background: var(--gold); outline: 3px solid #fff3d0; }
       /* ---- GHEY ENERGY / PRIDE MODE ---- */
       #btnPride { font-weight: bold; letter-spacing: .02em; }
       #btnPride[aria-pressed="true"] {
@@ -370,13 +388,9 @@
       .save-status b { color: var(--ink); }
       .save-status.error { color: var(--accent); }
 
-      /* ---------- pop panels (ritual / wardrobe / summary) ---------- */
+      /* ---------- pop panels (wardrobe / shop / summary) ---------- */
       .pop h2 { font-size: 15px; margin-bottom: 10px; }
       .pop p { margin: 0 0 10px; }
-      .people { display: flex; flex-wrap: wrap; gap: 8px; }
-      .person { flex: 1 1 118px; }
-      .person.done { background: var(--leaf); color: #fff; }
-      .treat-count { font-family: "Press Start 2P", monospace; font-size: 14px; margin: 6px 0 12px; }
       .outfits { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; align-items: start; }
       .outfit {
         background: var(--slot); border: 3px solid var(--wood-dark); border-radius: 8px;
@@ -467,7 +481,7 @@
         .mode-banner.in-box { background: #6b5518; color: #fff6da; }
         .mode-banner.in-window { background: #6b4a18; color: #fff6da; }
       }
-      /* Pop panels (ritual / wardrobe / shop / day summary) are game dialogs:
+      /* Pop panels (wardrobe / shop / day summary) are game dialogs:
          they appear centred over the game, on top of everything, instead of
          opening screens down the page where nobody sees them. */
       .pop {
@@ -478,7 +492,6 @@
       }
       .pop[hidden] { display: none !important; }
       #summaryPanel { z-index: 95; }
-      #ritualPanel { padding-bottom: 22px; }
       /* Overlay close / continue buttons ride a sticky footer inside
          the scrolling pop panels — always reachable without scrolling
          to the bottom of a long list to find them. */
@@ -494,76 +507,11 @@
       .slot.locked { opacity: .55; filter: grayscale(.7); }
       /* the Sleep button lights up when the night lockout is on */
       #btnSleep.sleep-now { outline: 3px solid var(--accent); outline-offset: 2px; }
-      /* The morning ritual must never swallow the care buttons again.
-         It auto-opens on load, and as a full-height centred dialog it
-         sat right on top of the hotbar — a tap on Nap hit the dialog,
-         not the button, so the nap looked dead. Now: an explicit close
-         button in its corner, a tap anywhere outside it puts it away
-         (see the pointerdown handler in the script), and on phones it
-         is not an overlay at all (see the media query below): it sits
-         in flow in the scrolling controls under the full-size pinned
-         stage, and the script scrolls it to the top of the
-         controls strip — the whole ritual, all five treat buttons
-         included, on one screen, with nothing painted over anything
-         else. Dismiss it with ✕ / Later, and the gold reminder above
-         the care buttons brings it back — Nap and Sleep are never
-         trapped under it. */
-      #ritualPanel h2 { padding-right: 48px; }
-      .ritual-close {
-        position: absolute; top: 6px; right: 6px;
-        min-height: 44px; min-width: 44px; padding: 2px 10px;
-        font-size: 17px; line-height: 1;
-      }
-      @media (max-width: 640px) {
-        /* On phones the ritual is not an overlay at all: it sits in
-           flow at the top of the scrolling controls, under Toasty's
-           pinned stage. Nothing is painted over anything else — the
-           HUD, the tabs, Toasty and his bubble all stay tappable.
-           Two things make the ritual reachable at once, where the
-           plain in-flow card failed (500px+ of card in a ~230px-tall
-           controls strip, treat buttons lost below the fold):
-           1. the needs bars step aside while it is open, handing
-              their height to the controls strip (the stage itself
-              stays full size, so Toasty and his speech bubble are
-              never squashed into a thumbnail);
-           2. the script scrolls the panel to the top of the strip the
-              moment it opens (see revealRitualPanel), so the strip
-              shows the ritual — heading, story, count, all five treat
-              buttons and Later — instead of the stats above it.
-           The base .pop rule centres fixed dialogs with left:50% /
-           top:50%. Under position:relative those become OFFSETS that
-           shove the panel 50% right and 50% down — half off-screen,
-           treat buttons unreachable. They must be cancelled here. */
-        #ritualPanel {
-          position: relative; transform: none;
-          left: auto; top: auto;
-          width: auto; max-height: none; overflow: visible;
-          margin: 10px 0 16px; padding: 10px 10px 14px;
-          scroll-margin-top: 4px;
-          box-shadow: 0 3px 0 rgba(63,39,18,.35), inset 0 0 0 3px #fff3d0;
-        }
-        /* The stage does NOT shrink while the ritual is open: at
-           thumbnail size the speech bubble covered most of the scene
-           and hid the cat entirely, whatever fitBubble did. At full
-           size the bubble's ~25%-of-stage cap holds, no text clips,
-           and Toasty stays visible — the ritual lives in the
-           scrolling strip below instead. */
-        /* while the ritual is open the needs bars step aside too —
-           every pixel of the strip belongs to the ritual and the
-           care buttons until it's done */
-        .panel.game-panel:has(#ritualPanel:not([hidden])) .stats { display: none; }
-        #ritualPanel h2 { font-size: 12.5px; margin-bottom: 5px; }
-        #ritualPanel p { font-size: 14px; line-height: 1.12; margin-bottom: 5px; }
-        /* the ✕ in the corner is 44px tall — it hangs over the first
-           paragraph's first line too, so that line clears it */
-        #ritualPanel > p:first-of-type { padding-right: 48px; }
-        #ritualPanel .treat-count { font-size: 12px; margin: 2px 0 6px; }
-        #ritualPanel .people { gap: 5px; }
-        #ritualPanel .person { flex: 1 1 30%; font-size: 15px; min-height: 44px; padding: 4px 3px; }
-        #ritualPanel .ritual-later-row { margin-top: 6px !important; }
-        #ritualPanel #ritualLater { font-size: 16px; min-height: 44px; padding: 5px 8px; width: 100%; }
-        #ritualPanel .ritual-close { top: 4px; right: 4px; min-height: 44px; min-width: 44px; }
-      }
+      /* The morning ritual has no panel at all any more — nothing to
+         swallow the care buttons, cover Toasty, or block a tap. The
+         roommates feed him on their own at random moments; Ted's two
+         treats are the one tap on the gold .ritual-reminder line
+         above the care buttons. */
       /* On phones the whole game fits one screen like a phone game:
          HUD + tabs on top, Toasty's stage pinned under them, and only the
          controls underneath scroll — so tapping a button below never
@@ -635,6 +583,11 @@
 
       <div class="view" id="viewGame">
       <section class="panel game-panel" id="gamePanel" aria-label="Toasty's homestead">
+        <div class="room-row" role="group" aria-label="Rooms in the house — tap one to look in">
+          <button class="btn" id="btnRoomBed" aria-pressed="false">Bedroom</button>
+          <button class="btn" id="btnRoomLiving" aria-pressed="true">Living Room</button>
+          <button class="btn" id="btnRoomBath" aria-pressed="false">Bathroom</button>
+        </div>
         <div class="stage">
           <canvas id="game" width="640" height="360" aria-label="Pixel-art homestead. Toasty the cat is in the scene."></canvas>
           <div class="bubble" id="bubble" role="button" tabindex="0" aria-label="Toasty is talking — tap to hide this speech bubble"><span class="bubble-text" id="bubbleText">Mrrp!</span><span class="bubble-hint" aria-hidden="true">tap to hide ×</span></div>
@@ -659,16 +612,12 @@
 
         <div class="mode-banner in-window" id="nightNote" hidden role="status">🌙 It's past 9 PM — Toasty's day is done. The care buttons are closed for the night: tap <b>Sleep for the night</b> below to end the day, and come back in the morning.</div>
 
-      <section class="panel pop" id="ritualPanel" hidden aria-label="Morning treat ritual">
-        <button class="btn ritual-close" id="ritualClose" type="button" aria-label="Put the morning ritual away">✕</button>
-        <h2>THE MORNING RITUAL</h2>
-        <p>Every morning he waits in the living room light, crying for Temptations — his favourite bite. Five people live here; nobody's exempt from the tax: tap each person twice. Ten treats. No slacks — he'll count them.</p>
-        <div class="treat-count" id="treatCount">TREATS: 0 / 10</div>
-        <div class="people" id="peopleRow"></div>
-        <p class="ritual-later-row" style="margin-top:12px"><button class="btn" id="ritualLater">Later (he'll remember — cats always do)</button></p>
-      </section>
-
-        <button class="ritual-reminder" id="ritualReminder" type="button" hidden>☀ Morning ritual waiting — tap to finish it</button>
+        <!-- The morning ritual has no panel any more: the day starts
+             playable, the roommates wander by with their treats on
+             their own, and this gold line is Ted's whole part — one
+             tap gives both of his treats at once. It never covers
+             Toasty and never blocks a tap. -->
+        <button class="ritual-reminder" id="ritualReminder" type="button" hidden>☀ Your treats are still owed — tap to give Ted's 2 at once</button>
 
         <div class="hotbar" id="hotbar" role="toolbar" aria-label="Care actions"></div>
 
@@ -696,7 +645,7 @@
 
       <section class="panel pop" id="wardrobePanel" hidden aria-label="Wardrobe">
         <h2>TOASTY'S WARDROBE</h2>
-        <p>The big wardrobe waits in the house, full of looks — pick one, any one; he out-dresses the books. Mailman to hip-hop to hard-hatted pro: he wears all of them like he invented the show. And two of them pay, in their own special way: the <b>Mailman</b> earns delivery tips at work (bigger shifts, bigger pay), and meals served in the <b>Chef</b> hat simply hit harder — better feasts, fuller cat.</p>
+        <p>The big wardrobe waits in the bedroom, full of looks — pick one, any one; he out-dresses the books. Mailman to hip-hop to hard-hatted pro: he wears all of them like he invented the show. And two of them pay, in their own special way: the <b>Mailman</b> earns delivery tips at work (bigger shifts, bigger pay), and meals served in the <b>Chef</b> hat simply hit harder — better feasts, fuller cat.</p>
         <div class="outfits" id="outfitGrid"></div>
         <div class="pop-footer"><button class="btn" id="wardrobeClose">Close wardrobe</button></div>
       </section>
@@ -856,6 +805,7 @@
         <p>Somewhere in Brooklyn, a ragdoll of twelve lies asleep on his back, belly up to the skies — waiting for morning, as every day spins, and for ten treats. The ritual begins.</p>
         <div class="back-row"><button class="btn primary" data-back-game>← Back to the game</button></div>
       </section>
+      <div class="version-label" aria-label="Game version">v13</div>
       </div><!-- /viewCards -->
 
       <footer>
@@ -1557,6 +1507,7 @@
       day: 1, minutes: 6 * 60,
       fullness: 55, joy: 70, energy: 85, bond: 0,
       outfit: "none", scene: "yard",
+      room: "living",         /* which house room is on view: bedroom | living | bathroom (house scene only) */
       mode: "idle",           /* idle | sleep | knead | play | sun | hide | fight */
       modeUntil: 0,
       modeMs: 0,              /* duration the current mode was set with (0 = untimed) */
@@ -1589,7 +1540,7 @@
     const RAINBOW = ["#ff5a5a","#ff9f2e","#ffe14d","#5ecb5e","#4aa8ff","#b06bff","#ff6fb5"];
     const FAB_LINES = ["SLAY. Nap, but make it fashion, I say —\nbelly up, fabulous, every day.", "Yasss — belly to the sky and I'm glowing,\nthe fabulous in me is simply overflowing.", "I'm not dramatic, I'm theatrical, dear —\nthe stage is this house and the star is right here.", "Serving fluff, serving face, serving looks —\nput my portrait inside all the history books.", "Rainbow energy: MAXIMUM, set to the top —\nI'm the best thing this house has got. Full stop.", "Born to be adored, and I know it, it's true —\nadoration accepted. Yes, even from you.", "Sparkle's a lifestyle, I live it each day —\nI shimmer, I shine, in a fabulous way.", "Too glam to give a damn — pass the treats, hold the calls —\nI'm the most fabulous cat in these walls."];
     function resetCounters() {
-      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0, strikes: 0, slurps: 0, loafs: 0, personSits: 0, litter: 0 };
+      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0, strikes: 0, slurps: 0, loafs: 0, personSits: 0, litter: 0, scratches: 0 };
     }
     resetCounters();
 
@@ -1699,6 +1650,10 @@
         el.hidden = false;
         el.className = "mode-banner in-window";
         el.textContent = "🚽 In the litter box — business first, then he scratches the WALL of the box instead of burying. Wait for it…";
+      } else if (S.mode === "scratch") {
+        el.hidden = false;
+        el.className = "mode-banner in-window";
+        el.textContent = "🐾 Raking the scratching post — front paws alternating, sisal shreds flying. The post is his gym, his art, his pole.";
       } else {
         el.hidden = true;
       }
@@ -1719,7 +1674,7 @@
         else if (b.id !== "act-churu") b.disabled = false;
         /* act-churu's disabled state belongs to syncChuruSlot (coins) */
       });
-      ["btnYard", "btnHouse", "btnShop", "btnAlbum", "btnPride"].forEach(id => {
+      ["btnYard", "btnHouse", "btnShop", "btnAlbum", "btnPride", "btnRoomBed", "btnRoomLiving", "btnRoomBath"].forEach(id => {
         const el = $(id); if (el) el.disabled = locked;
       });
       const sb = $("btnSleep");
@@ -1853,13 +1808,14 @@
     $("wardrobeClose").addEventListener("click", () => { $("wardrobePanel").hidden = true; });
     function openWardrobe() {
       if (S.scene !== "house") {
-        say("The wardrobe's inside — through the door, down the hall!\nHead into the house; the clothes await all.");
-        log("The wardrobe is <b>inside the house</b> — head in through the door, then tap Wardrobe once more.");
+        say("The wardrobe's in the bedroom — through the door, down the hall!\nHead into the house; the clothes await all.");
+        log("The wardrobe is <b>in the bedroom</b> — head into the house, then tap Wardrobe once more.");
         return;
       }
-      /* Never stack dialogs: the ritual steps aside (its gold reminder
-         stays above the care buttons) so the wardrobe is the only panel up. */
-      $("ritualPanel").hidden = true;
+      /* The wardrobe opens only in the bedroom: from any other room,
+         the hotbar takes him there first, then it opens. */
+      if (S.room !== "bedroom") setRoom("bedroom");
+      /* Never stack dialogs: the wardrobe is the only panel up. */
       $("shopPanel").hidden = true;
       if (typeof syncRitualReminder === "function") syncRitualReminder();
       $("wardrobePanel").hidden = false;
@@ -1867,114 +1823,113 @@
       say("Pick a look, any look — he rocks them all,\nfrom mailman to rapper, he answers the call.");
     }
 
-    /* ---------------- morning ritual ---------------- */
+    /* ---------------- morning ritual ----------------
+       Ten treats every morning, but only ONE tap from the player:
+       Ted's own two treats, given together from the gold reminder
+       above the care buttons. The four roommates feed him on their
+       own — one treat at a time, in a shuffled order, at random
+       staggered moments while the day plays out (the countdown runs
+       in the clock tick). No panel opens at day start: the game is
+       playable from the first second, and the gold reminder line is
+       the ritual's only footprint until all ten are in. */
     const PEOPLE = ["Ted", "Roommate 1", "Roommate 2", "Roommate 3", "Roommate 4"];
+    const ROOMMATES = PEOPLE.slice(1); /* the roommates have no names — and get none here */
     const fedBy = {};
-    const peopleRow = $("peopleRow");
-    PEOPLE.forEach(p => {
-      fedBy[p] = 0;
-      const b = document.createElement("button");
-      b.className = "btn person"; b.id = "person-" + p.replace(/ /g, "-");
-      b.textContent = p + " — give treats";
-      b.addEventListener("click", () => feedFrom(p, b));
-      peopleRow.appendChild(b);
-    });
-    function feedFrom(p, btn) {
-      if (fedBy[p] >= 2) return;
+    PEOPLE.forEach(p => { fedBy[p] = 0; });
+    /* The roommates' feeding plan for this morning: a shuffled queue
+       of the treats they still owe, plus a tick countdown to the next
+       wander-by. Runtime only — a save stores fedBy / ritualCount,
+       and the plan is rebuilt from what's still owed whenever a game
+       loads, so an old save left mid-ritual just carries on. */
+    const feedPlan = { queue: [], ticks: 0 };
+    function planRoommateFeeds() {
+      feedPlan.queue = [];
+      feedPlan.ticks = 0;
+      if (S.ritualDone) return;
+      ROOMMATES.forEach(p => { for (let i = fedBy[p]; i < 2; i++) feedPlan.queue.push(p); });
+      /* shuffle: random order, random spacing — never all at once,
+         never on a fixed schedule */
+      for (let i = feedPlan.queue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = feedPlan.queue[i]; feedPlan.queue[i] = feedPlan.queue[j]; feedPlan.queue[j] = t;
+      }
+      if (feedPlan.queue.length) feedPlan.ticks = 14 + Math.floor(Math.random() * 20); /* first wander-by ~4–10s in */
+    }
+    const ROOMMATE_FEED_LINES = [
+      "A roommate wanders by — treat delivered, no fuss.\nThat's {n} of ten. The tax collects itself, plus.",
+      "One of your roommates slips him a treat on the sly —\n{n} of ten, and the king doesn't even ask why.",
+      "A roommate passes through — a Temptation changes hands.\n{n} of ten. The morning tax proceeds as planned.",
+      "Someone's roommate duties call: a treat, on the spot.\n{n} of ten in the bowl of the belly he's got.",
+      "A roommate detours past the living-room light —\n{n} of ten. Two each. It's the law, it's the rite."
+    ];
+    function roommateFeed(p) {
+      if (S.ritualDone || fedBy[p] >= 2) return;
       fedBy[p]++;
       S.ritualCount++;
       S.counters.treats++; /* ritual treats count toward the day summary's "Treats eaten", like any other treat */
-      meow(S.ritualCount % 3 === 0);
-      spawn("treat", catPos().x + 12, catPos().y - 2, 1);
-      $("treatCount").textContent = "TREATS: " + S.ritualCount + " / 10";
-      say(S.ritualCount >= 10 ? "TEN! The ritual's done, every treat in its place —\nnow watch the king nap with a smile on his face." : "MEEP! That's " + S.ritualCount + " of ten — the tax is being paid!\nKeep them coming; don't let the tribute fade.");
-      if (fedBy[p] >= 2) { btn.classList.add("done"); btn.textContent = p + " — paid up ✓"; btn.disabled = true; }
+      /* quiet, not flashy: one small treat, one bubble line, and the
+         count on the gold reminder goes up — no jingle, no fanfare */
+      if (!reducedMotion) spawn("treat", catPos().x + 12, catPos().y - 2, 1);
+      say(ROOMMATE_FEED_LINES[Math.floor(Math.random() * ROOMMATE_FEED_LINES.length)].replace("{n}", S.ritualCount));
       if (S.ritualCount >= 10) completeRitual();
+      syncRitualReminder();
+      if (typeof scheduleAutoSave === "function") scheduleAutoSave();
+    }
+    /* Ted's whole part in the ritual: ONE tap, both treats at once. */
+    function giveTedTreats() {
+      if (S.ritualDone || fedBy["Ted"] >= 2) return;
+      fedBy["Ted"] = 2;
+      S.ritualCount += 2;
+      S.counters.treats += 2;
+      meow(true);
+      if (!reducedMotion) spawn("treat", catPos().x + 12, catPos().y - 2, 2);
+      say("Two from Ted, in a single tap —\nboth treats down. Now: back to the nap.");
+      log("<b>Ted's treats: given.</b> Both of them, one tap, no ten-tap slog — the roommates are wandering by with the rest, on their own time. The king approves of this system.");
+      if (S.ritualCount >= 10) completeRitual();
+      syncRitualReminder();
+      if (typeof scheduleAutoSave === "function") scheduleAutoSave();
     }
     function completeRitual() {
       S.ritualDone = true;
+      feedPlan.queue = []; feedPlan.ticks = 0;
       S.fullness = 100;
       jingle(); purrBurst();
       spawn("heart", catPos().x + 12, catPos().y - 4, 4);
+      say("TEN! The ritual's done, every treat in its place —\nnow watch the king nap with a smile on his face.");
       log("<b>The morning ritual is complete.</b> Ten treats, five people, no exceptions to meet. Toasty can now start his day-long feat: sleeping on his back. Rinse and repeat.");
       addBond(2);
-      setTimeout(() => { $("ritualPanel").hidden = true; $("controlsScroll").scrollTop = 0; if (typeof fitBubble === "function") fitBubble(); }, 1600);
       clampStats(); refreshHUD();
+      syncRitualReminder();
     }
-    /* On phones the ritual panel lives in the scrolling controls strip
-       under the pinned stage. The moment it opens, scroll it to the top
-       of that strip, so the whole ritual, treat buttons included, is
-       on screen instead of lost below the fold. Desktop's centred
-       dialog needs no scrolling. */
-    function revealRitualPanel() {
-      if (!window.matchMedia || !window.matchMedia("(max-width: 640px)").matches) return;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        const p = $("ritualPanel");
-        if (p && !p.hidden) p.scrollIntoView({ block: "start", behavior: "auto" });
-      }));
-    }
+    /* A new morning: the counts reset, the roommates' plan is dealt
+       fresh, and the day starts PLAYABLE — no panel, nothing covering
+       Toasty, just the morning bubble line and the gold reminder. */
     function startRitual() {
       S.ritualCount = 0; S.ritualDone = false;
-      PEOPLE.forEach(p => {
-        fedBy[p] = 0;
-        const b = $("person-" + p.replace(/ /g, "-"));
-        b.classList.remove("done"); b.disabled = false;
-        b.textContent = p + " — give treats";
-      });
-      $("treatCount").textContent = "TREATS: 0 / 10";
-      $("ritualPanel").hidden = false;
-      revealRitualPanel();
-      say("MEEP! MEEP! MEEP! The morning's begun —\ntreats are now due, from everyone, two from each one!");
+      PEOPLE.forEach(p => { fedBy[p] = 0; });
+      planRoommateFeeds();
+      say("MEEP! MEEP! Morning's here and the treats are due —\nmy roommates will wander by with theirs. Ted: just two, from you.");
       meow(true);
+      syncRitualReminder();
     }
-    $("ritualLater").addEventListener("click", () => {
-      $("ritualPanel").hidden = true;
-      $("controlsScroll").scrollTop = 0; /* back to the top of the controls — stats, reminder and the whole hotbar in view */
-      say("…he's still in the living room, crying away.\nJust so you know. He'll be there all day.");
-      log("You skipped the ritual — a bold thing to do. Toasty stays in the living room, <b>crying for treats</b> at you. The panel returns tomorrow at dawn. It always returns. The tax marches on.");
-      syncRitualReminder();
-    });
-    /* Put the ritual away without the scolding: the ✕ in its corner.
-       The gold reminder stays above the care buttons, so it is never
-       lost — and Nap / Sleep are never blocked by it again. */
-    $("ritualClose").addEventListener("click", () => {
-      $("ritualPanel").hidden = true;
-      $("controlsScroll").scrollTop = 0;
-      syncRitualReminder();
-      if (typeof fitBubble === "function") fitBubble();
-    });
-    /* Tap anywhere outside the ritual and it gets out of the way. This
-       deliberately does NOT stop the tap: pointerdown only hides the
-       panel, so the same tap still lands on whatever was tapped. */
-    document.addEventListener("pointerdown", (e) => {
-      const p = $("ritualPanel");
-      if (!p || p.hidden) return;
-      if (p.contains(e.target)) return;
-      if (e.target === $("ritualReminder")) return;
-      /* A tap on another button is that button's business, not a
-         dismissal: Nap's own handler sweeps the ritual away as the nap
-         starts (startChampionNap / endDay hide every pop panel), and
-         yanking the panel away mid-tap could move the very button
-         being tapped. Non-button taps — the scene, the page — dismiss
-         it, and the gold reminder brings it back. */
-      if (e.target.closest && e.target.closest("button")) return;
-      p.hidden = true;
-      syncRitualReminder();
-    });
-    /* If the ritual dialog is dismissed unfinished, a gold reminder sits
-       right above the care buttons — no scrolling, no hunting for it. */
+    /* The gold line above the care buttons is the ritual's whole UI:
+       while Ted's two treats are owed it IS the one-tap action; after
+       that it quietly tracks the roommates' progress until ten. It
+       sits in the controls flow — it never covers Toasty and never
+       blocks a tap. */
     function syncRitualReminder() {
       const el = $("ritualReminder"); if (!el) return;
-      const show = !S.ritualDone && S.ritualCount < 10 && $("ritualPanel").hidden && !dayEnded;
+      const show = !S.ritualDone && S.ritualCount < 10 && !dayEnded;
       el.hidden = !show;
-      if (show) el.textContent = "☀ Morning ritual waiting — " + S.ritualCount + " / 10 treats given. Tap to finish it";
+      if (!show) return;
+      el.textContent = fedBy["Ted"] < 2
+        ? "☀ Your treats are still owed — tap to give Ted's 2 at once. The roommates wander by with theirs (" + S.ritualCount + " / 10 given)"
+        : "☀ Morning treats: " + S.ritualCount + " / 10 — yours are in; the roommates are still wandering by…";
     }
     $("ritualReminder").addEventListener("click", () => {
       ac(); S.lastInteraction = Date.now();
-      $("ritualPanel").hidden = false;
-      syncRitualReminder();
-      revealRitualPanel();
-      if (typeof fitBubble === "function") fitBubble(); /* the stage just shrank — re-check the bubble against it */
+      if (fedBy["Ted"] < 2 && !S.ritualDone) { giveTedTreats(); return; }
+      say("Patience — a roommate will wander by in a bit.\nThe tax collects itself now. Mostly. Sit.");
     });
 
     /* ---------------- knead frames per outfit ----------------
@@ -2045,10 +2000,12 @@
       ];
     });
 
-    /* ---------------- where is the cat ---------------- */
+    /* ---------------- where is the cat ----------------
+       The house is three rooms now. Each room has its own spots with
+       open floor between them; a mode only ever resolves to a spot in
+       the room it belongs to, so he is never drawn somewhere the
+       furniture isn't. */
     function catPos() {
-      if (S.mode === "box") return { x: 25, y: 61, kind: "box" };
-      if (S.mode === "window") return { x: 64, y: 35, kind: "window" };
       if (S.scene === "yard") {
         if (S.mode === "sun") return { x: 57, y: 34, kind: "sit" };
         if (S.mode === "sleep") return { x: 60, y: 72, kind: "sleep" };
@@ -2057,15 +2014,33 @@
         if (S.mode === "fight") return { x: 65, y: 64, kind: "fight" };
         return { x: 65, y: 64, kind: "sit" };
       }
-      if (S.mode === "knead") return { x: 60, y: 64, kind: "knead" };
-      if (S.mode === "sleep") return { x: 115, y: 33, kind: "sleep" };
-      if (S.mode === "person") return { x: 70, y: 30, kind: "person" };
-      if (S.mode === "litter") return { x: 1, y: 62, kind: "litter" };
-      if (S.mode === "drink") return { x: 128, y: 58, kind: "drink" };
-      if (S.mode === "fight") return { x: 103, y: 58, kind: "fight" };
-      if (S.mode === "loaf") return { x: 103, y: 58, kind: "loaf" };
-      if (S.mode === "churu") return { x: 103, y: 58, kind: "churu" };
-      return { x: 103, y: 58, kind: "sit" };
+      if (S.room === "bedroom") {
+        if (S.mode === "sleep") return { x: 105, y: 34, kind: "sleep" };
+        if (S.mode === "knead") return { x: 56, y: 63, kind: "knead" };
+        if (S.mode === "loaf") return { x: 97, y: 62, kind: "loaf" };
+        if (S.mode === "churu") return { x: 97, y: 62, kind: "churu" };
+        if (S.mode === "fight") return { x: 97, y: 62, kind: "fight" };
+        return { x: 97, y: 62, kind: "sit" };
+      }
+      if (S.room === "bathroom") {
+        if (S.mode === "litter") return { x: 55, y: 58, kind: "litter" };
+        if (S.mode === "loaf") return { x: 100, y: 62, kind: "loaf" };
+        if (S.mode === "churu") return { x: 100, y: 62, kind: "churu" };
+        if (S.mode === "fight") return { x: 100, y: 62, kind: "fight" };
+        if (S.mode === "sleep") return { x: 100, y: 66, kind: "sleep" };
+        return { x: 100, y: 62, kind: "sit" };
+      }
+      /* living room */
+      if (S.mode === "box") return { x: 29, y: 62, kind: "box" };
+      if (S.mode === "window") return { x: 35, y: 34, kind: "window" };
+      if (S.mode === "person") return { x: 84, y: 27, kind: "person" };
+      if (S.mode === "drink") return { x: 89, y: 64, kind: "drink" };
+      if (S.mode === "scratch") return { x: 96, y: 60, kind: "scratch" };
+      if (S.mode === "sleep") return { x: 64, y: 66, kind: "sleep" };
+      if (S.mode === "fight") return { x: 64, y: 61, kind: "fight" };
+      if (S.mode === "loaf") return { x: 64, y: 61, kind: "loaf" };
+      if (S.mode === "churu") return { x: 64, y: 61, kind: "churu" };
+      return { x: 64, y: 61, kind: "sit" };
     }
     /* the cartoon hand's home spot during a play fight (scene units) */
     function handPos() {
@@ -2162,10 +2137,11 @@
     }
 
     /* ---------------- HIS water bowl ----------------
-       Always in the house, on the floor by the bed — always full,
-       always free. It's his water, not a shop item. He drinks from
-       it LOUDLY. */
-    const BOWL = { x: 139, y: 65 };
+       In the LIVING ROOM, on the open floor — always full, always
+       free. It's his water, not a shop item. He drinks from it
+       LOUDLY. (Never, ever next to the litter box. A cat does not
+       drink where he poops.) */
+    const BOWL = { x: 100, y: 71 };
     function drawWaterBowlBase() {
       ctx.fillStyle = "rgba(0,0,0,0.18)";
       ctx.fillRect((BOWL.x - 1) * U, (BOWL.y + 7) * U, 16 * U, 2 * U);
@@ -2196,13 +2172,13 @@
 
     /* ---------------- YARD scene ---------------- */
     /* ---------------- HIS litter box ----------------
-       Bottom-left corner, against the room's left wall, reserved by
-       the declutter and kept clear of furniture. An open tray with a
-       tall back wall — THE wall. He does his business in the litter,
-       then scratches the WALL of the box instead of burying. Always
-       the wall. Never the litter. Not gross, just true: no mess is
-       ever drawn, only the squat, the scratching, and the rhyme. */
-    const LITTER = { x: 2, y: 74 };
+       Alone in the BATHROOM, with open floor around it — the only
+       thing in there that is his. An open tray with a tall back
+       wall — THE wall. He does his business in the litter, then
+       scratches the WALL of the box instead of burying. Always the
+       wall. Never the litter. Not gross, just true: no mess is ever
+       drawn, only the squat, the scratching, and the rhyme. */
+    const LITTER = { x: 56, y: 70 };
     function drawLitterBoxBase() {
       ctx.fillStyle = "rgba(0,0,0,0.18)";
       ctx.fillRect((LITTER.x - 1) * U, (LITTER.y + 13) * U, 22 * U, 2 * U);
@@ -2326,103 +2302,196 @@
       }
     }
 
-    /* ---------------- HOUSE scene ---------------- */
-    function drawHouse(t) {
+    /* ---------------- HOUSE: three rooms ----------------
+       The house is split into rooms, one on view at a time, each with
+       its own furniture and open floor between things — nothing is
+       crammed into one box any more. Same palette, same pixel style.
+       BEDROOM: bed, wardrobe, rug + boyfriend pillow, cable stub.
+       LIVING ROOM: front door, window chair, sun spot, couch, side
+       table + plant, scratching post, Costco box, WATER BOWL.
+       BATHROOM: the LITTER BOX, alone (plus light dressing). */
+    function drawRoomBase() {
       R(0, 0, 160, 58, "#eecfa3");
       R(0, 0, 160, 4, "#8a5a2b"); R(0, 48, 160, 10, "#c99e67"); R(0, 48, 160, 2, "#a97c46");
       R(0, 58, 160, 32, "#b07a3f");
       for (let y = 64; y < 90; y += 7) R(0, y, 160, 1, "#96622e");
-      /* window with the day outside */
-      R(66, 8, 32, 30, "#5d3a1a");
+    }
+    function drawWindowArt(ox, t) {
+      /* the window with the day outside — ox is its left edge */
+      R(ox + 2, 8, 32, 30, "#5d3a1a");
       const ph = skyPhase();
-      R(68, 10, 28, 26, ph === "night" ? "#22335e" : ph === "evening" ? "#f2a56b" : "#a9cbf7");
-      if (ph === "day") { R(88, 13, 5, 5, "#f7cf4a"); R(71, 16, 8, 2, "#ffffff"); R(78, 27, 10, 2, "#ffffff"); }
-      if (ph === "night") { R(88, 13, 4, 4, "#e8ecf5"); }
-      R(80, 10, 2, 26, "#5d3a1a"); R(68, 22, 28, 2, "#5d3a1a");
-      R(64, 8, 4, 32, "#d64541"); R(96, 8, 4, 32, "#d64541"); R(64, 38, 36, 2, "#8a5a2b");
+      R(ox + 4, 10, 28, 26, ph === "night" ? "#22335e" : ph === "evening" ? "#f2a56b" : "#a9cbf7");
+      if (ph === "day") { R(ox + 24, 13, 5, 5, "#f7cf4a"); R(ox + 7, 16, 8, 2, "#ffffff"); R(ox + 14, 27, 10, 2, "#ffffff"); }
+      if (ph === "night") { R(ox + 24, 13, 4, 4, "#e8ecf5"); }
+      R(ox + 16, 10, 2, 26, "#5d3a1a"); R(ox + 4, 22, 28, 2, "#5d3a1a");
+      R(ox, 8, 4, 32, "#d64541"); R(ox + 32, 8, 4, 32, "#d64541"); R(ox, 38, 36, 2, "#8a5a2b");
       /* the chair by the window — HIS chair, for laying in the light all day */
-      R(63, 40, 38, 3, "#6e4525");
-      R(65, 41, 34, 9, "#b5503c"); R(65, 41, 34, 2, "#c96a52");
-      R(67, 43, 30, 1, "#c96a52");
-      R(62, 47, 40, 3, "#8a5a2b");
-      R(62, 50, 5, 9, "#8a5a2b"); R(97, 50, 5, 9, "#8a5a2b");
-      R(67, 50, 30, 5, "#d64541"); R(67, 50, 30, 2, "#e2607e");
-      R(67, 55, 30, 2, "#8a5a2b");
-      R(68, 57, 3, 6, "#6e4525"); R(93, 57, 3, 6, "#6e4525");
-      /* wardrobe — tap it! */
+      R(ox + 1, 40, 38, 3, "#6e4525");
+      R(ox + 3, 41, 34, 9, "#b5503c"); R(ox + 3, 41, 34, 2, "#c96a52");
+      R(ox + 5, 43, 30, 1, "#c96a52");
+      R(ox, 47, 40, 3, "#8a5a2b");
+      R(ox, 50, 5, 9, "#8a5a2b"); R(ox + 35, 50, 5, 9, "#8a5a2b");
+      R(ox + 5, 50, 30, 5, "#d64541"); R(ox + 5, 50, 30, 2, "#e2607e");
+      R(ox + 5, 55, 30, 2, "#8a5a2b");
+      R(ox + 6, 57, 3, 6, "#6e4525"); R(ox + 31, 57, 3, 6, "#6e4525");
+    }
+    function drawBedroom(t) {
+      drawRoomBase();
+      /* wardrobe — tap it! (left wall, with floor to spare) */
       const wOpen = !$("wardrobePanel").hidden;
-      R(6, 15, 26, 45, "#5d3a1a");
+      R(8, 15, 26, 45, "#5d3a1a");
       if (wOpen) {
-        R(8, 17, 22, 41, "#3a2410");
-        R(10, 22, 4, 12, "#d64541"); R(15, 22, 4, 10, "#4666c9"); R(20, 22, 4, 12, "#f2c230"); R(25, 22, 3, 9, "#57b8a2");
-        R(10, 20, 18, 2, "#8a5a2b");
-        R(6, 17, 3, 41, "#a9743f"); R(29, 17, 3, 41, "#a9743f");
+        R(10, 17, 22, 41, "#3a2410");
+        R(12, 22, 4, 12, "#d64541"); R(17, 22, 4, 10, "#4666c9"); R(22, 22, 4, 12, "#f2c230"); R(27, 22, 3, 9, "#57b8a2");
+        R(12, 20, 18, 2, "#8a5a2b");
+        R(8, 17, 3, 41, "#a9743f"); R(31, 17, 3, 41, "#a9743f");
       } else {
-        R(8, 17, 11, 41, "#8a5a2b"); R(20, 17, 11, 41, "#8a5a2b");
-        R(10, 20, 7, 14, "#a9743f"); R(22, 20, 7, 14, "#a9743f");
-        R(10, 40, 7, 14, "#a9743f"); R(22, 40, 7, 14, "#a9743f");
-        R(17, 36, 2, 3, "#f2c230"); R(20, 36, 2, 3, "#f2c230");
+        R(10, 17, 11, 41, "#8a5a2b"); R(22, 17, 11, 41, "#8a5a2b");
+        R(12, 20, 7, 14, "#a9743f"); R(24, 20, 7, 14, "#a9743f");
+        R(12, 40, 7, 14, "#a9743f"); R(24, 40, 7, 14, "#a9743f");
+        R(19, 36, 2, 3, "#f2c230"); R(22, 36, 2, 3, "#f2c230");
       }
-      R(5, 12, 28, 3, "#6e4525");
-      /* framed portrait of himself, obviously */
-      R(110, 9, 17, 16, "#f2c230"); R(112, 11, 13, 12, "#f8f3e6");
-      R(114, 12, 2, 2, "#3b2b26"); R(121, 12, 2, 2, "#3b2b26");
-      R(115, 15, 7, 5, "#3b2b26"); R(118, 16, 1, 1, "#f8f3e6"); R(117, 19, 3, 1, "#f6a3ba");
-      /* table + noodle bowl (he is watching the noodles) */
-      R(36, 44, 24, 3, "#8a5a2b"); R(38, 47, 3, 13, "#6e4525"); R(55, 47, 3, 13, "#6e4525");
-      R(43, 40, 11, 4, "#f8f3e6"); R(43, 40, 11, 1, "#d64541");
-      R(45, 38, 7, 2, "#f2c230");
+      R(7, 12, 28, 3, "#6e4525");
+      /* framed portrait of himself, obviously — above the bed */
+      R(116, 8, 17, 16, "#f2c230"); R(118, 10, 13, 12, "#f8f3e6");
+      R(120, 11, 2, 2, "#3b2b26"); R(127, 11, 2, 2, "#3b2b26");
+      R(121, 14, 7, 5, "#3b2b26"); R(124, 15, 1, 1, "#f8f3e6"); R(123, 18, 3, 1, "#f6a3ba");
+      /* bed — right side of the room, teal blanket over the whole
+         sleeping area with a warm red pillow at the head end, so the
+         white cat stays visible on the bed */
+      R(102, 33, 5, 27, "#8a5a2b"); R(102, 33, 44, 4, "#8a5a2b");
+      R(104, 44, 42, 7, "#f8f3e6");
+      R(104, 45, 42, 10, "#57b8a2"); R(104, 50, 42, 2, "#3f9682");
+      R(105, 40, 15, 7, "#b5503c"); R(105, 40, 15, 2, "#c96a52");
+      R(104, 55, 42, 5, "#8a5a2b");
+      ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(104 * U, 60 * U, 42 * U, 4 * U);
+      /* nightstand + lamp beside the bed — dressing, nothing more */
+      R(149, 50, 10, 2, "#8a5a2b"); R(150, 52, 2, 9, "#6e4525"); R(156, 52, 2, 9, "#6e4525");
+      R(152, 43, 2, 7, "#6e4525"); R(149, 37, 8, 6, "#f2c230"); R(149, 37, 8, 1, "#ffe89a");
+      /* rug + the BOYFRIEND (big pillow), centred on the rug */
+      R(50, 74, 44, 12, "#b5503c"); R(52, 76, 40, 8, "#c96a52"); R(55, 78, 34, 4, "#b5503c");
+      const kneadFrame = (S.mode === "knead" && !reducedMotion) ? Math.floor(t / 260) % 2 : -1;
+      R(56, 68, 36, 12, "#dfae99");
+      R(57, 67, 34, 12, "#f7ddd0");
+      R(60, 66, 28, 2, "#f7ddd0"); R(64, 65, 20, 1, "#f7ddd0");
+      R(59, 69, 30, 2, "#ffffff");
+      ctx.fillStyle = "#dfae99";
+      for (let sx = 59; sx <= 88; sx += 3) { ctx.fillRect(sx * U, 77 * U, 1.4 * U, U); ctx.fillRect(sx * U, 68.5 * U, 1.4 * U, U); }
+      if (kneadFrame >= 0) {
+        R(79, 67, 8, kneadFrame === 0 ? 3 : 1, "#eec9b8");
+        R(86, 67, 8, kneadFrame === 1 ? 3 : 1, "#eec9b8");
+      }
+      /* outlet + plug + the infamous cable, now just a short stub on
+         the open wall between wardrobe and rug — still there for the
+         cable event to flash red */
+      R(44, 44, 7, 8, "#f8f3e6"); R(46, 46, 1, 2, "#3b2b26"); R(48, 46, 1, 2, "#3b2b26");
+      R(46, 49, 1, 2, "#8a8a8a"); R(48, 49, 1, 2, "#8a8a8a");
+      R(45, 51, 5, 3, "#33302e");
+      const cableCol = (S.event && S.event.type === "cable" && Math.floor(t / 300) % 2 === 0) ? "#d64541" : "#33302e";
+      [[46, 54], [45, 57], [46, 60]].forEach(p => R(p[0], p[1], 2, 3, cableCol));
+      drawPrideFlag(150, 16, t);
+      if (S.pride) {
+        RAINBOW.forEach((c, i) => { R(52 + i * 9, 5 + Math.sin(i * 1.1) * 1, 8, 2, c); });
+      }
+    }
+    /* ---------------- the scratching post ----------------
+       A tall sisal-wrapped pole on a round base, standing in the
+       living room with open floor around it. His. Obviously his. */
+    const POLE = { x: 128, top: 34, base: 82 };
+    function drawScratchPost() {
+      /* round base */
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillRect((POLE.x - 10) * U, (POLE.base + 3) * U, 22 * U, 2 * U);
+      R(POLE.x - 9, POLE.base, 20, 4, "#8a5a2b");
+      R(POLE.x - 7, POLE.base - 2, 16, 3, "#a9743f");
+      /* the sisal pole: tan wrap with darker banding all the way up */
+      R(POLE.x - 3, POLE.top, 7, POLE.base - POLE.top - 1, "#c9a05e");
+      for (let y = POLE.top + 3; y < POLE.base - 3; y += 4) R(POLE.x - 3, y, 7, 1, "#a97c46");
+      R(POLE.x - 3, POLE.top, 1, POLE.base - POLE.top - 1, "#b07a3f");
+      R(POLE.x + 3, POLE.top, 1, POLE.base - POLE.top - 1, "#b07a3f");
+      /* top perch cap */
+      R(POLE.x - 6, POLE.top - 4, 13, 4, "#b5503c");
+      R(POLE.x - 6, POLE.top - 4, 13, 1, "#c96a52");
+    }
+    function drawLiving(t) {
+      drawRoomBase();
+      /* the front door — strangers arrive here (he hides) */
+      R(3, 16, 24, 44, "#5d3a1a");
+      R(5, 18, 20, 42, "#8a5a2b");
+      R(8, 22, 14, 12, "#a9743f"); R(8, 38, 14, 14, "#a9743f");
+      R(22, 40, 2, 2, "#f2c230");
+      R(5, 61, 20, 4, "#4666c9"); R(5, 62, 20, 1, "#57b8a2");
+      /* window + window chair, left-centre in the light */
+      drawWindowArt(32, t);
+      /* the couch — court is held here (person-sit) */
+      R(76, 32, 46, 16, "#b5503c"); R(76, 32, 46, 3, "#c96a52");
+      R(78, 36, 42, 2, "#c96a52");
+      R(74, 40, 8, 18, "#a34a2e"); R(114, 40, 8, 18, "#a34a2e");
+      R(80, 48, 36, 7, "#d64541"); R(80, 52, 36, 3, "#b5503c");
+      R(76, 55, 46, 4, "#8a5a2b");
+      R(78, 59, 4, 5, "#6e4525"); R(114, 59, 4, 5, "#6e4525");
+      /* side table + noodle bowl (he is watching the noodles) + plant */
+      R(134, 44, 22, 3, "#8a5a2b"); R(136, 47, 3, 13, "#6e4525"); R(151, 47, 3, 13, "#6e4525");
+      R(137, 40, 11, 4, "#f8f3e6"); R(137, 40, 11, 1, "#d64541");
+      R(139, 38, 7, 2, "#f2c230");
       if (!reducedMotion) {
         const s1 = Math.sin(t / 500) * 1;
         ctx.fillStyle = "rgba(255,255,255,0.8)";
-        ctx.fillRect((46 + s1) * U, 34 * U, 2, 3); ctx.fillRect((50 - s1) * U, 33 * U, 2, 3);
+        ctx.fillRect((140 + s1) * U, 34 * U, 2, 3); ctx.fillRect((144 - s1) * U, 33 * U, 2, 3);
       }
-      /* the potted plant lives on the side table now, next to the noodles */
-      R(56, 41, 5, 3, "#b5503c"); R(56, 41, 5, 1, "#c96a52");
-      R(57, 38, 1, 3, "#4e8a3a"); R(58, 36, 2, 5, "#5c9843"); R(60, 38, 1, 3, "#4e8a3a");
-      /* rug + the BOYFRIEND (big pillow), centred on the rug */
-      R(58, 74, 40, 12, "#b5503c"); R(60, 76, 36, 8, "#c96a52"); R(63, 78, 30, 4, "#b5503c");
-      /* the pillow: a plump rounded top edge and seam stitching, so it
-         reads as a pillow and not a flat pad — and while he kneads,
-         the top dips under whichever back paw is pressing */
-      const kneadFrame = (S.mode === "knead" && !reducedMotion) ? Math.floor(t / 260) % 2 : -1;
-      R(60, 68, 36, 12, "#dfae99");
-      R(61, 67, 34, 12, "#f7ddd0");
-      R(64, 66, 28, 2, "#f7ddd0"); R(68, 65, 20, 1, "#f7ddd0");
-      R(63, 69, 30, 2, "#ffffff");
-      ctx.fillStyle = "#dfae99";
-      for (let sx = 63; sx <= 92; sx += 3) { ctx.fillRect(sx * U, 77 * U, 1.4 * U, U); ctx.fillRect(sx * U, 68.5 * U, 1.4 * U, U); }
-      if (kneadFrame >= 0) {
-        R(83, 67, 8, kneadFrame === 0 ? 3 : 1, "#eec9b8");
-        R(90, 67, 8, kneadFrame === 1 ? 3 : 1, "#eec9b8");
-      }
-      /* bed — shifted a touch left, and the teal blanket now covers
-         the whole sleeping area (with a warm red pillow at the head
-         end), so the white cat stays visible on the bed */
-      R(111, 33, 5, 27, "#8a5a2b"); R(111, 33, 44, 4, "#8a5a2b");
-      R(113, 44, 42, 7, "#f8f3e6");
-      R(113, 45, 42, 10, "#57b8a2"); R(113, 50, 42, 2, "#3f9682");
-      R(114, 40, 15, 7, "#b5503c"); R(114, 40, 15, 2, "#c96a52");
-      R(113, 55, 42, 5, "#8a5a2b");
-      ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(113 * U, 60 * U, 42 * U, 4 * U);
-      /* HIS water bowl — tucked against the right wall at the foot of the bed */
+      R(149, 41, 5, 3, "#b5503c"); R(149, 41, 5, 1, "#c96a52");
+      R(150, 38, 1, 3, "#4e8a3a"); R(151, 36, 2, 5, "#5c9843"); R(153, 38, 1, 3, "#4e8a3a");
+      /* the sun spot: a warm patch of light pooled on the open floor */
+      R(62, 68, 34, 4, "rgba(247,207,74,.30)");
+      R(60, 72, 38, 10, "rgba(247,207,74,.38)");
+      R(63, 82, 32, 4, "rgba(247,207,74,.30)");
+      /* the scratching post, standing clear on the right */
+      drawScratchPost();
+      /* HIS water bowl — on the open floor, in the LIVING ROOM */
       drawWaterBowlBase();
-      /* HIS litter box — bottom-left corner, against the left wall,
-         in the spot the declutter kept clear for it */
-      drawLitterBoxBase();
-      /* outlet + plug + the infamous cable, now just a short stub —
-         still there for the cable event to flash red */
-      R(149, 50, 7, 8, "#f8f3e6"); R(151, 52, 1, 2, "#3b2b26"); R(153, 52, 1, 2, "#3b2b26");
-      R(151, 55, 1, 2, "#8a8a8a"); R(153, 55, 1, 2, "#8a8a8a");
-      R(150, 57, 5, 3, "#33302e");
-      const cableCol = (S.event && S.event.type === "cable" && Math.floor(t / 300) % 2 === 0) ? "#d64541" : "#33302e";
-      [[152, 60], [151, 63], [152, 66]].forEach(p => R(p[0], p[1], 2, 3, cableCol));
       /* the COSTCO box — if it fits, he sits; if it doesn't, he also sits */
-      if (S.mode !== "box") drawEmptyBox(24, 63);
-      drawPrideFlag(142, 6, t);
+      if (S.mode !== "box") drawEmptyBox(28, 64);
+      drawPrideFlag(150, 6, t);
       if (S.pride) {
         RAINBOW.forEach((c, i) => { R(38 + i * 12, 5 + Math.sin(i * 1.1) * 1, 10, 2, c); });
       }
+    }
+    function drawBathroom(t) {
+      /* tiles, not wood: a pale aqua room, dressed lightly — a bath
+         mat, a towel on its hook, a frosted window, a mirror, and a
+         little shelf. The only thing in here that is HIS is the
+         litter box. */
+      R(0, 0, 160, 42, "#dcefe9");
+      R(0, 42, 160, 16, "#bcd8d2"); R(0, 42, 160, 2, "#9fc4bb");
+      for (let x = 8; x < 160; x += 12) R(x, 44, 1, 14, "#a8c9c1");
+      R(0, 58, 160, 32, "#cfe0da");
+      for (let y = 66; y < 90; y += 8) R(0, y, 160, 1, "#b3ccc4");
+      for (let x = 10; x < 160; x += 14) R(x, 59, 1, 31, "#b3ccc4");
+      /* frosted window, high on the left wall */
+      R(12, 10, 22, 16, "#5d3a1a"); R(14, 12, 18, 12, "#eaf6ff");
+      R(22, 12, 2, 12, "#5d3a1a"); R(14, 17, 18, 2, "#5d3a1a");
+      /* mirror over nothing in particular — he admires himself */
+      R(52, 8, 26, 20, "#5d3a1a"); R(54, 10, 22, 16, "#cfe8f2");
+      R(57, 12, 6, 10, "#eaf6ff"); R(66, 20, 7, 3, "#eaf6ff");
+      /* a little shelf with a rubber duck and bottles — dressing only */
+      R(92, 24, 32, 3, "#8a5a2b"); R(94, 27, 2, 4, "#6e4525"); R(120, 27, 2, 4, "#6e4525");
+      R(95, 18, 3, 6, "#57b8a2"); R(113, 17, 4, 7, "#e2607e");
+      R(101, 20, 6, 4, "#f2c230"); R(105, 17, 4, 4, "#f2c230"); R(109, 18, 3, 2, "#ef7d1a");
+      /* towel hook + towel, right wall */
+      R(128, 12, 3, 3, "#8a5a2b");
+      R(122, 15, 15, 24, "#f8f3e6"); R(122, 15, 15, 2, "#e8dcc0");
+      R(122, 21, 15, 2, "#4666c9"); R(122, 34, 15, 2, "#4666c9");
+      /* bath mat on the tiles, in front of the litter box */
+      R(48, 84, 46, 5, "#4666c9"); R(48, 84, 46, 1, "#57b8a2"); R(48, 88, 46, 1, "#33499c");
+      for (let x = 54; x < 94; x += 6) R(x, 85, 1, 3, "#57b8a2");
+      /* HIS litter box — alone in the bathroom, as it should be */
+      drawLitterBoxBase();
+      drawPrideFlag(148, 6, t);
+    }
+    function drawHouse(t) {
+      if (S.room === "bedroom") drawBedroom(t);
+      else if (S.room === "bathroom") drawBathroom(t);
+      else drawLiving(t);
     }
 
     /* ---------------- the cartoon hand & the play fight ---------------- */
@@ -2841,8 +2910,11 @@
       return { fx: fx, fy: fy, tx: tx, ty: ty, start: now, dur: Math.max(450, Math.min(2600, d / 26 * 1000)) };
     }
     function updateMovement(pos, now) {
-      if (drawState.scene !== S.scene || drawState.animX === null) {
-        drawState.scene = S.scene; drawState.animX = pos.x; drawState.animY = pos.y; drawState.walk = null;
+      /* the view key includes the room: switching rooms (or scenes)
+         is instant — he is simply there, no cross-room walk */
+      const viewKey = S.scene + ":" + (S.scene === "house" ? S.room : "");
+      if (drawState.scene !== viewKey || drawState.animX === null) {
+        drawState.scene = viewKey; drawState.animX = pos.x; drawState.animY = pos.y; drawState.walk = null;
         return null;
       }
       if (now < S.returningUntil) {
@@ -2983,6 +3055,57 @@
       drawLitterBoxFront(scratching, t);
       if (S.angryUntil && Date.now() < S.angryUntil) drawAngerMark(dx + 28, dy - 18, t);
     }
+    /* ---- the SCRATCHING POST: sitting tall beside the pole, front
+       paws raking it in turns — his own paw slices (pink pads and
+       all) sliding up the sisal and dragging down — while little
+       shreds of sisal drift off the pole and pile at its base. Built
+       from the sitting sprite's own bands, exactly like the drink
+       and the litter poses. Reduced motion stills the raking: one
+       paw rests mid-pole and the finished shred pile simply shows. ---- */
+    function drawScratchCat(t) {
+      const spr = outfitSitCv[S.outfit];
+      const pos = catPos();
+      const dx = pos.x * U, dy = pos.y * U, W = spr.width;
+      /* tail, slow and pleased at his side */
+      const wag = reducedMotion ? 0 : Math.sin(t / 620) * 3;
+      ctx.drawImage(tailCv, dx - 20 + wag * 2, dy + 62, 24, 18);
+      /* legs band, planted; body band, stretched up tall to reach */
+      ctx.drawImage(spr, 0, 15, W, 5, dx, dy + 75, W * 5, 25);
+      ctx.drawImage(spr, 0, 9, W, 6, dx - 3, dy + 46, W * 5 + 6, 32);
+      /* head band riding high, chin up, watching his own work */
+      ctx.drawImage(spr, 0, 0, W, 10, dx, dy + 2, W * 5, 50);
+      /* the raking front paws: his own paw slices against the pole,
+         alternating — one slides up while the other drags down.
+         The pole stands at POLE.x; the cat sits just left of it. */
+      const poleDx = POLE.x * U;
+      const phase = reducedMotion ? 0 : Math.floor(t / 240) % 2;
+      const pawA = reducedMotion ? 26 : (phase === 0 ? 8 : 34);
+      const pawB = reducedMotion ? 40 : (phase === 0 ? 34 : 8);
+      ctx.drawImage(spr, 14, 15, 10, 5, poleDx - 34, dy + 18 + pawA, 42, 21);
+      ctx.drawImage(spr, 3, 15, 10, 5, poleDx - 30, dy + 18 + pawB, 42, 21);
+      /* shreds: little sisal flecks working loose at paw height and
+         drifting down to a growing pile on the base */
+      ctx.fillStyle = "#d9b878";
+      if (reducedMotion) {
+        ctx.fillRect(poleDx - 12, (POLE.base - 2) * U, 16, 3);
+        ctx.fillRect(poleDx - 6, (POLE.base - 4) * U, 9, 3);
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const seed = Math.floor(t / 90) + i * 13;
+          const fx = poleDx - 14 + (seed % 9);
+          const fy = dy + 34 + ((seed * 7) % 52);
+          ctx.fillRect(fx, fy, 4, 2);
+        }
+        const pile = 8 + (Math.floor(t / 900) % 3) * 4;
+        ctx.fillRect(poleDx - 12, (POLE.base - 2) * U, pile + 8, 3);
+      }
+      if (!reducedMotion && Math.floor(t / 560) % 2 === 0) {
+        ctx.fillStyle = "#8a5a2b";
+        ctx.font = "8px 'Press Start 2P', monospace";
+        ctx.fillText("SKRITCH! SKRATCH!", (POLE.x - 26) * U, (POLE.top - 8) * U + Math.sin(t / 90) * 1.5);
+      }
+      if (S.angryUntil && Date.now() < S.angryUntil) drawAngerMark(dx + 28, dy - 18, t);
+    }
     /* ---- the Churu: tube held in both front paws, tongue flicking
        at the tip, happy eyes squeezed shut. An overlay on the very
        same sitting sprite — nothing redrawn. ---- */
@@ -3089,10 +3212,14 @@
       if (S.mode === "hide") {
         drawState.lastKind = "hide"; drawState.walk = null;
         const hp = catPos(); drawState.animX = hp.x; drawState.animY = hp.y;
-        /* only the tail gives him away */
+        /* only the tail gives him away — behind the couch in the
+           living room, the wardrobe in the bedroom, the towel in the
+           bathroom, the bush in the yard */
         const flick = reducedMotion ? 0 : (Math.floor(t / 900) % 2 === 0 ? 0 : 1);
-        if (S.scene === "house") ctx.drawImage(tailCv, (110 + flick) * U, 62 * U, 8 * 3, 6 * 3);
-        else ctx.drawImage(tailCv, (124 + flick) * U, 58 * U, 8 * 3, 6 * 3);
+        if (S.scene === "yard") ctx.drawImage(tailCv, (124 + flick) * U, 58 * U, 8 * 3, 6 * 3);
+        else if (S.room === "bedroom") ctx.drawImage(tailCv, (35 + flick) * U, 52 * U, 8 * 3, 6 * 3);
+        else if (S.room === "bathroom") ctx.drawImage(tailCv, (138 + flick) * U, 66 * U, 8 * 3, 6 * 3);
+        else ctx.drawImage(tailCv, (119 + flick) * U, 48 * U, 8 * 3, 6 * 3);
         return;
       }
       if (S.work) {
@@ -3141,7 +3268,7 @@
           if (S.outfit !== "hiphop") drawAngryEyes(dxb, dyb);
           drawAngerMark(dxb + 28, dyb - 36, t);
         }
-        drawBoxFront(24, 63);
+        drawBoxFront(28, 64);
         if (S.pride) drawPrideSparklesAroundCat(t);
         return;
       }
@@ -3166,6 +3293,12 @@
       if (pos.kind === "litter") {
         drawState.lastKind = "litter"; drawState.lastX = pos.x; drawState.lastY = pos.y;
         drawLitterCat(t);
+        if (S.pride) drawPrideSparklesAroundCat(t);
+        return;
+      }
+      if (pos.kind === "scratch") {
+        drawState.lastKind = "scratch"; drawState.lastX = pos.x; drawState.lastY = pos.y;
+        drawScratchCat(t);
         if (S.pride) drawPrideSparklesAroundCat(t);
         return;
       }
@@ -3309,7 +3442,7 @@
       "I'm not stuck, I'm enthroned — there's a difference, you see.\nOnly Temptations could possibly move me."
     ];
     function startBoxSit(auto) {
-      if (S.scene !== "house") return false;
+      if (S.scene !== "house" || S.room !== "living") return false;
       setMode("box", 0);
       S.counters.box++;
       S.joy = Math.min(100, S.joy + 6);
@@ -3326,7 +3459,7 @@
     }
     /* ---------------- the chair by the window: he lays there all the time ---------------- */
     function startWindowLay(auto) {
-      if (S.scene !== "house") return false;
+      if (S.scene !== "house" || S.room !== "living") return false;
       setMode("window", 0);
       S.counters.window++;
       S.joy = Math.min(100, S.joy + 5);
@@ -3394,7 +3527,7 @@
       "Behold how a gentleman sits: tall, straight, grand —\none paw in the air, like I'm raising my hand."
     ];
     function startPersonSit(auto) {
-      if (S.scene !== "house") return false;
+      if (S.scene !== "house" || S.room !== "living") return false;
       setMode("person", 13000);
       S.counters.personSits++;
       S.joy = Math.min(100, S.joy + 6);
@@ -3428,7 +3561,7 @@
       "I scratch the WALL, not the litter — the litter stays flat.\nDon't question the system. The system is that."
     ];
     function startLitter(auto) {
-      if (S.scene !== "house") return false;
+      if (S.scene !== "house" || S.room !== "bathroom") return false;
       setMode("litter", 9500);
       S.counters.litter++;
       S.joy = Math.min(100, S.joy + 3);
@@ -3479,7 +3612,7 @@
       "SLURP! Hydration, performed at full blast —\nsubtlety's never been part of the cast."
     ];
     function startDrink(auto) {
-      if (S.scene !== "house") return false;
+      if (S.scene !== "house" || S.room !== "living") return false;
       setMode("drink", 4500);
       S.counters.slurps++;
       S.joy = Math.min(100, S.joy + 4);
@@ -3493,6 +3626,64 @@
       }
       clampStats(); refreshHUD();
       return true;
+    }
+
+    /* ---------------- HIS scratching post: the pole gets it ----------------
+       A tall sisal post in the living room. No hotbar button (the
+       hotbar is full): tap the post itself on the canvas, or leave
+       him to it — left alone in the living room, he wanders over and
+       rakes it on his own sometimes, like the litter box in the
+       bathroom. Front paws, shreds flying, extremely pleased. */
+    const SCRATCH_LINES = [
+      "SKRITCH-SKRATCH! Front paws raking, shreds in the air —\nthe post is my gym, my art, my favourite chair. (It's a pole.)",
+      "Rake rake rake — hear the sisal sing!\nSharpening the classics: paw, claw, everything.",
+      "This pole was put here for ME, and I use it with pride —\nshreds on the floor, pure joy, nothing to hide."
+    ];
+    function startScratchPost(auto) {
+      if (S.scene !== "house" || S.room !== "living") return false;
+      setMode("scratch", 8000);
+      S.counters.scratches++;
+      S.joy = Math.min(100, S.joy + 5);
+      scratchSound();
+      if (auto) {
+        say("…and he's at the scratching post. Rake, rake, rake.\nNobody told him to. The post simply called, and he answered.");
+        log("Toasty wandered over to his <b>scratching post</b> in the living room and gave it a proper raking — front paws alternating, sisal shreds drifting to the base. His post, his ritual, his floor to shed on.");
+      } else {
+        say(SCRATCH_LINES[Math.floor(Math.random() * SCRATCH_LINES.length)]);
+        log("<b>Scratching post session</b> — front paws raking the sisal pole in turns, little shreds flying and piling on the round base. He is extremely pleased with his work. The post has seen things. The post will see them again tomorrow.");
+      }
+      clampStats(); refreshHUD();
+      return true;
+    }
+    /* tapping the post itself — the post is its own button */
+    function tapScratchPost() {
+      ac();
+      S.lastInteraction = Date.now();
+      if (S.paused) { say("He's at work earning coin — he's not home, he's away!\nResume to welcome him back from the day."); return; }
+      if (dayEnded) return;
+      if (S.minutes >= NIGHT_LOCK_MINUTES) {
+        say("It's past 9 PM — I'm done for the day, through and through.\nSleep for the night, and come back in the morning — I'll be brand new.");
+        return;
+      }
+      if (S.mode === "scratch") {
+        say("Already raking! The post is being handled.\nObserve the technique. Learn from the technique.");
+        return;
+      }
+      if (S.mode === "box") {
+        say("I'm in the Costco box. The post can wait.\nOne obsession at a time — that's the rule, that's fate.");
+        log("He's in the <b>Costco box</b> and he is not leaving it for the scratching post. <b>Temptations</b> remain the only key that opens this lock.");
+        return;
+      }
+      if (S.mode === "sleep") {
+        say("…zzz. (He's asleep. The post will still be there when he wakes. It is patient. It is a pole.)");
+        return;
+      }
+      if (S.strike || S.event || S.fight) {
+        say("Not NOW. There's a situation. The post keeps.\nPriorities, human. Priorities.");
+        return;
+      }
+      wake();
+      startScratchPost(false);
     }
 
     /* ---------------- Churu: the lickable puree tube ---------------- */
@@ -3542,8 +3733,7 @@
        makes it taller, step the text down a size — never clip a line,
        never let the bubble swallow the scene or the cat's head. The
        cap is measured against the bubble's actual stage height, so
-       it holds in every state — including while the stage is shrunk
-       with the morning ritual open above the hotbar. */
+       it holds in every state the stage can be in. */
     function fitBubble() {
       const b = $("bubble"); if (!b) return;
       const stage = b.parentElement;
@@ -3575,7 +3765,7 @@
       S.modeTicksLeft = ms ? Math.max(1, Math.round(ms / 300)) : 0;
       if (mode === "sleep") S.snoreTicks = 4; /* first snore lands ~1s in */
     }
-    function wake() { if (S.mode === "sleep" || S.mode === "knead" || S.mode === "sun" || S.mode === "window" || S.mode === "drink" || S.mode === "churu" || S.mode === "loaf" || S.mode === "person") setMode("idle", 0); }
+    function wake() { if (S.mode === "sleep" || S.mode === "knead" || S.mode === "sun" || S.mode === "window" || S.mode === "drink" || S.mode === "churu" || S.mode === "loaf" || S.mode === "person" || S.mode === "scratch") setMode("idle", 0); }
 
     function doAction(id) {
       ac(); /* unlock audio on first tap */
@@ -3698,10 +3888,11 @@
       }
       else if (id === "knead") {
         if (S.scene !== "house") {
-          say("The boyfriend is inside — through the door, down the hall!\nHe waits in the house, the best pillow of all.");
-          log("The boyfriend (a big cat pillow) lives <b>inside the house</b> — head in through the door to give him a knead and a rouse.");
+          say("The boyfriend is in the bedroom — through the door, down the hall!\nHe waits on the rug, the best pillow of all.");
+          log("The boyfriend (a big cat pillow) lives <b>in the bedroom</b>, on the rug — head into the house to give him a knead and a rouse.");
           return;
         }
+        if (S.room !== "bedroom") setRoom("bedroom");
         setMode("knead", 5200);
         S.joy = Math.min(100, S.joy + 9);
         S.energy = Math.min(100, S.energy + 2);
@@ -3712,30 +3903,41 @@
       }
       else if (id === "nap") {
         if (S.minutes >= NIGHT_START_MINUTES) { endDay(false); return; }
+        /* naps happen on the bed: from any other room in the house,
+           he takes himself to the bedroom first */
+        if (S.scene === "house" && S.room !== "bedroom") setRoom("bedroom");
         startChampionNap(false);
       }
       else if (id === "box") {
         if (S.scene !== "house") {
-          say("The Costco box is inside — through the door, on the floor!\nHead into the house; the box awaits more.");
-          log("The <b>Costco box</b> lives <b>inside the house</b> — head in through the door, then tap Box once more.");
+          say("The Costco box is in the living room — through the door, on the floor!\nHead into the house; the box awaits more.");
+          log("The <b>Costco box</b> lives <b>in the living room</b> — head in through the door, then tap Box once more.");
           return;
         }
+        if (S.room !== "living") setRoom("living");
         startBoxSit(false);
         return;
       }
       else if (id === "window") {
         if (S.scene !== "house") {
-          say("My window chair's inside — by the window, in the light!\nHead into the house; the chair's there by right.");
-          log("The <b>chair by the window</b> is <b>inside the house</b>, right under the window — head in through the door, then tap Window once more.");
+          say("My window chair's in the living room — in the light!\nHead into the house; the chair's there by right.");
+          log("The <b>chair by the window</b> is <b>in the living room</b>, right under the window — head in through the door, then tap Window once more.");
           return;
         }
+        if (S.room !== "living") setRoom("living");
         startWindowLay(false);
         return;
       }
       else if (id === "sun") {
-        if (S.scene !== "yard") {
-          say("His chair's in the yard, by the door, in the sun!\nHead outside, human — the bird-watch has begun.");
-          log("The sun chair is <b>in the yard</b>, by the door — his balcony-chair spot, farm edition, with birds to adore (and judge).");
+        if (S.scene === "house") {
+          /* indoors, the sun spot is the pool of light on the living
+             room floor — he bakes there, and chatters at the birds
+             he can see through the window */
+          if (S.room !== "living") setRoom("living");
+          if (S.mode === "sun") { setMode("idle", 0); say("Sun time is over — for now, just for now.\nThe light will return and so will the wow."); return; }
+          setMode("sun", 0);
+          say("Sun spot. Floor. Warmth pooled in the light.\nBirds outside the window to judge on sight. This is the good life.");
+          log("Toasty settles into the <b>sun spot</b> on the living room floor — a pool of warm light under the window, made for baking in. The birds outside have no idea they're being judged. They are being judged.");
           return;
         }
         if (S.mode === "sun") { setMode("idle", 0); say("Chair time is over — for now, just for now.\nThe sun will return and so will the wow."); return; }
@@ -3743,13 +3945,19 @@
         say("Chair. Sun. Birds to judge from my throne.\nThis is the good life. Leave the king alone. (To bake.)");
         log("Toasty takes his chair by the door: sun on the fluff, eyes on the birds evermore. If a bird lands on the fence — <b>chatter at it</b>, encore!");
       }
-      else if (id === "loaf") { startLoaf(false); return; }
+      else if (id === "loaf") {
+        /* loafing is a living-room art indoors: from the bedroom or
+           bathroom he takes himself through first */
+        if (S.scene === "house" && S.room !== "living") setRoom("living");
+        startLoaf(false); return;
+      }
       else if (id === "person") {
         if (S.scene !== "house") {
-          say("The couch is inside — through the door, down the hall!\nHe holds court indoors, for one and for all.");
-          log("The <b>couch</b> is <b>inside the house</b> — head in through the door, then tap Person Sit once more.");
+          say("The couch is in the living room — through the door, down the hall!\nHe holds court indoors, for one and for all.");
+          log("The <b>couch</b> is <b>in the living room</b> — head in through the door, then tap Person Sit once more.");
           return;
         }
+        if (S.room !== "living") setRoom("living");
         startPersonSit(false);
         return;
       }
@@ -3760,10 +3968,11 @@
       }
       else if (id === "water") {
         if (S.scene !== "house") {
-          say("My water bowl's inside — by the bed, on the floor!\nHead into the house; hydration's indoors.");
-          log("The <b>water bowl</b> lives <b>inside the house</b> — head in through the door, then tap Water once more. It's always full, always free: it's his water.");
+          say("My water bowl's in the living room!\nHead into the house; hydration's indoors — and nowhere near the litter box.");
+          log("The <b>water bowl</b> lives <b>in the living room</b> — head in through the door, then tap Water once more. It's always full, always free: it's his water. (The litter box is in the bathroom. These two facts are related. A cat does not drink where he poops.)");
           return;
         }
+        if (S.room !== "living") setRoom("living");
         startDrink(false);
         return;
       }
@@ -3782,6 +3991,55 @@
       clampStats(); refreshHUD();
     }
 
+    /* ---------------- room switching (inside the house) ----------------
+       Switching rooms is instant: the view changes, he is simply
+       there — no walk animation for the view change itself. Modes
+       that belong to the room being left are put away, exactly like
+       scene changes do. The Costco box still does not travel. */
+    const ROOM_NAMES = { bedroom: "Bedroom", living: "Living Room", bathroom: "Bathroom" };
+    const ROOM_BTNS = { bedroom: "btnRoomBed", living: "btnRoomLiving", bathroom: "btnRoomBath" };
+    function syncRoomButtons() {
+      Object.keys(ROOM_BTNS).forEach(r => {
+        const el = $(ROOM_BTNS[r]);
+        if (el) el.setAttribute("aria-pressed", S.scene === "house" && S.room === r ? "true" : "false");
+      });
+    }
+    function setRoom(name) {
+      if (S.scene !== "house" || S.room === name) return true;
+      if (S.mode === "box") {
+        say("I'm in the box. The box is in the living room.\nWe are not relocating. Neither of us. No how.");
+        log("He's in the <b>Costco box</b> — room changes are cancelled until <b>Temptations</b> lure him out. The box does not travel. The cat does not travel. This is box law.");
+        return false;
+      }
+      S.room = name;
+      if (S.mode === "fight") endFight("done");
+      if (["knead", "window", "person", "box", "litter", "drink", "scratch"].indexOf(S.mode) >= 0) setMode("idle", 0);
+      if (S.mode === "sun") setMode("idle", 0);
+      if (name !== "bedroom") $("wardrobePanel").hidden = true;
+      /* snap the movement + pose state: no cross-room walk, no
+         crossfade from a pose in another room */
+      drawState.animX = null; drawState.walk = null; drawState.lastKind = null; drawState.transFrom = null;
+      syncRoomButtons();
+      if (name === "bedroom") { say("The bedroom: bed, wardrobe, and the boyfriend on the rug.\nNap country. Knead country. Cable country. (Don't.)"); log("The <b>bedroom</b>: the <b>bed</b> for champion naps, the <b>wardrobe</b> (tap it), the rug with the <b>boyfriend</b> pillow for back-leg kneading — and a certain cable stub on the wall. You know the one."); }
+      else if (name === "bathroom") { say("The bathroom. One box. MY box. The wall knows.\nNo water bowl in here — I don't drink where I… you know."); log("The <b>bathroom</b>: the <b>litter box</b>, alone, as it should be — plus a bath mat, a towel, and a rubber duck who has seen nothing. Tap the litter box for the full wall-scratching ceremony."); }
+      else { say("The living room: window light, the couch, the post —\nand my water bowl, right where it belongs. Obviously."); log("The <b>living room</b>: the <b>window chair</b>, the <b>sun spot</b>, the <b>couch</b>, the <b>scratching post</b> (tap it), the <b>Costco box</b>, and his <b>water bowl</b> — in the living room, NOT by the litter box. A cat does not drink where he poops."); }
+      if (typeof scheduleAutoSave === "function") scheduleAutoSave();
+      return true;
+    }
+    /* Room buttons: from the yard they bring you into the house,
+       straight to that room; inside the house they just switch. */
+    function goToRoom(name) {
+      ac();
+      S.lastInteraction = Date.now();
+      if (S.paused) { say("He's at work earning coin — he's not home, he's away!\nResume to welcome him back from the day."); return; }
+      if (dayEnded) return;
+      if (S.scene !== "house") { setScene("house"); if (S.scene !== "house") return; }
+      setRoom(name);
+    }
+    $("btnRoomBed").addEventListener("click", () => goToRoom("bedroom"));
+    $("btnRoomLiving").addEventListener("click", () => goToRoom("living"));
+    $("btnRoomBath").addEventListener("click", () => goToRoom("bathroom"));
+
     /* ---------------- scene switching ---------------- */
     function setScene(name) {
       if (S.scene === name) return;
@@ -3798,7 +4056,8 @@
       if (name === "yard") $("wardrobePanel").hidden = true;
       $("btnYard").setAttribute("aria-pressed", name === "yard" ? "true" : "false");
       $("btnHouse").setAttribute("aria-pressed", name === "house" ? "true" : "false");
-      if (name === "house") { say("Home sweet home — boyfriend's here, wardrobe's here.\nEverything I love is conveniently near."); log("Inside: the <b>wardrobe</b> (tap it), the <b>boyfriend</b> pillow, the <b>chair by the window</b> for laying in the light, the <b>Costco box</b> on the floor, the bed so wide, his <b>water bowl</b> by the bed — he drinks from it LOUDLY — and a bowl of noodles under surveillance, eagle-eyed."); }
+      syncRoomButtons();
+      if (name === "house") { say("Home sweet home — three rooms, everything in its place.\nBedroom for naps, living room for lounging, bathroom for… business."); log("Inside, split into <b>rooms</b> now — tap <b>Bedroom</b>, <b>Living Room</b> or <b>Bathroom</b> above the scene to look in. The hotbar works from anywhere: tap an action and he takes himself to the room it belongs to."); }
       else { say("Outside! Sun's out, fluff's out, let's play!\nThe yard is my kingdom by light of the day."); log("The yard: his <b>chair by the door</b>, the garden in bloom, and birds who don't know they're being watched from his room. (The yard. From the yard.)"); }
     }
     $("btnYard").addEventListener("click", () => setScene("yard"));
@@ -3834,7 +4093,11 @@
 
     function spawnEvent() {
       const valid = ["stranger"];
-      if (S.scene === "house") valid.push("cable", "noodle");
+      /* the cable stub lives in the bedroom; the noodle bowl sits on
+         the living room side table — each event only strikes in the
+         room it belongs to */
+      if (S.scene === "house" && S.room === "bedroom") valid.push("cable");
+      if (S.scene === "house" && S.room === "living") valid.push("noodle");
       if (S.minutes >= 17 * 60 && !S.coldDone) valid.push("cold");
       /* no NEW strikes after 4 PM: the full cycle needs ~6 game-hours
          of clock, and a strike that cannot finish before the 10 PM
@@ -3879,7 +4142,7 @@
       if (ok) {
         S.joy = Math.min(100, S.joy + 6);
         addBond(1, "Citrus peel deployed — the cable survives the day. The hunter retreats in a citrusy way.");
-        spawn("spark", 148, 66, 3);
+        spawn("spark", 46, 60, 3);
         startCitrusAnger(); /* the peel did its job — and he is FURIOUS about the method */
       } else {
         S.joy = Math.max(0, S.joy - 6);
@@ -4175,7 +4438,6 @@
       if (dayEnded) return;
       dayEnded = true;
       /* The day summary is the only dialog that should be up now. */
-      $("ritualPanel").hidden = true;
       $("wardrobePanel").hidden = true;
       $("shopPanel").hidden = true;
       if (S.event) { S.event = null; hideEvent(); }
@@ -4215,6 +4477,7 @@
       items.push("Loafs loafed: " + (c.loafs || 0) + " (paws tucked, fully bread, eyes at half-mast — loaf mode was ACTIVATED, repeatedly and smugly)");
       items.push("Person-sits held: " + (c.personSits || 0) + " (sat up on the couch like a human, one paw raised — extremely dignified, extremely pleased with himself)");
       items.push("Times he scratched the wall instead of burying: " + (c.litter || 0) + " (business done in the box, then the WALL of the box got the scratches — the litter left pristine, every single time. It's the law.)");
+      items.push("Scratches scratched: " + (c.scratches || 0) + " (the living-room scratching post took a raking — front paws, full commitment, sisal shreds everywhere. The pole has seen things.)");
       items.push("Delivery tips earned: " + c.tips + " coins · Brooklyn postcards brought home: " + c.postcards + " (the mail route provides — the real Toasty, by post, besides)");
       items.push("Bond so far: ♥ " + S.bond + " (and growing each day, like the fluff — here to stay)");
       items.push(auto ? "He fell asleep mid-everything, flat on his back — as is tradition, the champion's knack." : "He curls up for the night, on his back, belly high — a king at his rest 'neath the evening sky.");
@@ -4284,6 +4547,8 @@
       /* the wall-scratching, on the same heartbeat: a scrape every
          third tick once the squat phase gives way to the scratching */
       else if (S.mode === "litter" && S.modeTicksLeft <= 18 && S.modeTicksLeft % 3 === 0) scratchSound();
+      /* the post-raking, on the same heartbeat: a scrape every third tick */
+      else if (S.mode === "scratch" && S.modeTicksLeft % 3 === 0) scratchSound();
       ["f", "j", "e"].forEach(k => {
         if (frac[k] >= 1) {
           const whole = Math.floor(frac[k]); frac[k] -= whole;
@@ -4306,6 +4571,7 @@
         if (was === "loaf") { S.lastInteraction = Date.now(); say("Loaf complete. The paws return from their tuck.\nBread no more — but the smugness? Permanent."); }
         if (was === "person") { S.lastInteraction = Date.now(); say("Court adjourned. The person-sit concludes.\nHe's a cat again. The dignity, however, remains."); }
         if (was === "litter") { S.lastInteraction = Date.now(); say("Wall: scratched. Litter: untouched. Business: concluded.\nAnother perfect visit. The wall took it like a champ."); }
+        if (was === "scratch") { S.lastInteraction = Date.now(); say("Post: raked. Paws: sharpened. Shreds: everywhere.\nA job well done. The pole respects me. I respect the pole."); }
       }
       /* event deadlines */
       if (S.event && Date.now() > S.event.deadline) {
@@ -4381,6 +4647,19 @@
         }
         updateStrikeStatus();
       }
+      /* the morning ritual, on the game's own heartbeat: the
+         roommates wander by one at a time, at random staggered
+         moments, until their eight treats are in. (This interval
+         already halts while he's at work or the day is over, so the
+         wander-bys pause then too.) Ted's two are never in this
+         queue — his are the one tap on the gold reminder. */
+      if (!S.ritualDone && feedPlan.queue.length) {
+        feedPlan.ticks--;
+        if (feedPlan.ticks <= 0) {
+          roommateFeed(feedPlan.queue.shift());
+          if (feedPlan.queue.length) feedPlan.ticks = 16 + Math.floor(Math.random() * 46); /* ~5–19s between wander-bys */
+        }
+      }
       /* events & birds */
       if (!S.event && !S.strike && !dayEnded && Date.now() > S.nextEventAt && S.minutes < 21 * 60) spawnEvent();
       if (S.scene === "yard" && !S.bird && !S.event && !S.strike && S.minutes > 7 * 60 && S.minutes < 19 * 60 && Math.random() < 0.006) landBird();
@@ -4406,18 +4685,34 @@
          Same story in the payoff wait: he napped again and the
          treat-tax invoice arrived while he was asleep. */
       if (S.mode === "idle" && !S.event && !S.strike && !S.fight && Date.now() - S.lastInteraction > 26000 && S.minutes > 7 * 60) {
-        if (S.scene === "house") {
-          /* just ate a real meal? The litter box calls — he wanders
-             over after eating, like clockwork, like biology */
-          let pick = Math.random();
-          if (S.litterSoon) { S.litterSoon = false; pick = 0.88; }
-          if (pick < 0.20) { if (!startPersonSit(true)) startChampionNap(true); } /* the person-sit: a healthy slice now — at 9% it was always pre-empted and never seen */
-          else if (pick < 0.34) { if (!startLoaf(true)) startChampionNap(true); }
-          else if (pick < 0.52) { if (!startWindowLay(true)) startChampionNap(true); }
-          else if (pick < 0.70) { if (!startBoxSit(true)) startWindowLay(true); }
-          else if (pick < 0.84) { if (!startDrink(true)) startChampionNap(true); }
-          else if (pick < 0.93) { if (!startLitter(true)) startChampionNap(true); }
-          else startChampionNap(true);
+        if (S.scene === "house" && S.room === "living") {
+          /* living room defaults: the window chair or the Costco box
+             claim him most often — plus the couch, the post, a loaf,
+             or a loud drink, all in this room */
+          const pick = Math.random();
+          if (pick < 0.26) { if (!startWindowLay(true)) startBoxSit(true); }
+          else if (pick < 0.50) { if (!startBoxSit(true)) startWindowLay(true); }
+          else if (pick < 0.62) { if (!startScratchPost(true)) startWindowLay(true); }
+          else if (pick < 0.74) { if (!startPersonSit(true)) startLoaf(true); }
+          else if (pick < 0.87) { if (!startLoaf(true)) startWindowLay(true); }
+          else { if (!startDrink(true)) startBoxSit(true); }
+        }
+        else if (S.scene === "house" && S.room === "bedroom") {
+          /* in the bedroom, left alone, he naps on the bed — that's
+             what the bedroom is FOR */
+          startChampionNap(true);
+        }
+        else if (S.scene === "house" && S.room === "bathroom") {
+          /* the bathroom never yanks him across the house: after a
+             real meal the litter box calls (it's right here); the
+             rest of the time he sits or grooms in place, or loafs
+             on the bath mat */
+          if (S.litterSoon) { S.litterSoon = false; startLitter(true); }
+          else if (Math.random() < 0.45) { startLoaf(true); }
+          else {
+            S.lastInteraction = Date.now();
+            say("…he sits in the bathroom and grooms one paw, thoroughly,\nlike it's a job. Then the other paw. Union rules.");
+          }
         }
         else if (Math.random() < 0.3) { if (!startLoaf(true)) startChampionNap(true); }
         else startChampionNap(true);
@@ -4441,17 +4736,23 @@
       /* during a play fight, any tap on the scene wiggles the hand */
       if (S.mode === "fight" && S.fight && (S.fight.phase === "stalk" || S.fight.phase === "grab")) { wiggleHand(); return; }
       const pos = catPos();
-      const catW = (pos.kind === "sit" || pos.kind === "box" || pos.kind === "loaf" || pos.kind === "person" || pos.kind === "litter") ? 30 : 35, catH = pos.kind === "person" ? 30 : (pos.kind === "sit" || pos.kind === "box" || pos.kind === "loaf" || pos.kind === "litter") ? 25 : 15;
+      const catW = (pos.kind === "sit" || pos.kind === "box" || pos.kind === "loaf" || pos.kind === "person" || pos.kind === "litter" || pos.kind === "scratch") ? 30 : 35, catH = pos.kind === "person" ? 30 : (pos.kind === "sit" || pos.kind === "box" || pos.kind === "loaf" || pos.kind === "litter" || pos.kind === "scratch") ? 25 : 15;
       if (S.mode !== "hide" && ux >= pos.x - 2 && ux <= pos.x + catW + 2 && uy >= pos.y - 2 && uy <= pos.y + catH + 2) { doAction("pat"); return; }
-      if (S.scene === "house") {
-        if (ux >= 4 && ux <= 34 && uy >= 11 && uy <= 62) { openWardrobe(); return; }
-        if (ux >= 146 && ux <= 160 && uy >= 46 && uy <= 70) { doAction("peel"); return; }
+      if (S.scene === "house" && S.room === "bedroom") {
+        if (ux >= 6 && ux <= 36 && uy >= 11 && uy <= 62) { openWardrobe(); return; }
+        if (ux >= 40 && ux <= 56 && uy >= 42 && uy <= 68) { doAction("peel"); return; }
+        if (ux >= 48 && ux <= 96 && uy >= 62 && uy <= 88) { doAction("knead"); return; }
+        if (ux >= 100 && ux <= 148 && uy >= 28 && uy <= 66) { doAction("nap"); return; }
+      } else if (S.scene === "house" && S.room === "bathroom") {
+        if (ux >= LITTER.x - 6 && ux <= LITTER.x + 26 && uy >= 62 && uy <= 89) { tapLitterBox(); return; }
+      } else if (S.scene === "house") {
+        /* living room */
+        if (ux >= POLE.x - 10 && ux <= POLE.x + 11 && uy >= 26 && uy <= 88) { tapScratchPost(); return; }
         if (ux >= BOWL.x - 4 && ux <= BOWL.x + 18 && uy >= BOWL.y - 3 && uy <= 89) { doAction("water"); return; }
-        if (ux >= 0 && ux <= 23 && uy >= 68 && uy <= 89) { tapLitterBox(); return; }
-        if (ux >= 22 && ux <= 56 && uy >= 66 && uy <= 89) { doAction("box"); return; }
-        if (ux >= 61 && ux <= 103 && uy >= 38 && uy <= 64) { doAction("window"); return; }
-        if (ux >= 58 && ux <= 98 && uy >= 64 && uy <= 82) { doAction("knead"); return; }
-        if (ux >= 109 && ux <= 157 && uy >= 31 && uy <= 66) { doAction("nap"); return; }
+        if (ux >= 26 && ux <= 60 && uy >= 62 && uy <= 89) { doAction("box"); return; }
+        if (ux >= 30 && ux <= 72 && uy >= 36 && uy <= 64) { doAction("window"); return; }
+        if (ux >= 58 && ux <= 98 && uy >= 64 && uy <= 88) { doAction("sun"); return; }
+        if (ux >= 72 && ux <= 124 && uy >= 28 && uy <= 62) { doAction("person"); return; }
       } else {
         if (ux >= 50 && ux <= 90 && uy >= 32 && uy <= 68) { doAction("sun"); return; }
         if (ux >= 24 && ux <= 66 && uy >= 42 && uy <= 66) { setScene("house"); return; }
@@ -4507,9 +4808,8 @@
     /* ---------------- champion sleeper ---------------- */
     function startChampionNap(auto) {
       /* Get every pop dialog out of the way first: a nap that starts
-         behind the morning-ritual (or shop / wardrobe) overlay runs its
-         whole 60 seconds invisibly and looks exactly like a dead button. */
-      $("ritualPanel").hidden = true;
+         behind a shop / wardrobe overlay runs its whole 60 seconds
+         invisibly and looks exactly like a dead button. */
       $("wardrobePanel").hidden = true;
       $("shopPanel").hidden = true;
       if (typeof syncRitualReminder === "function") syncRitualReminder();
@@ -4720,9 +5020,7 @@
     }
     function openShop() {
       if (S.paused) { say("He's at work earning — the shop must wait.\nIt opens when he's home, with coins on his plate."); return; }
-      /* Never stack dialogs: the ritual steps aside (its gold reminder
-         stays above the care buttons) so the shop is the only panel up. */
-      $("ritualPanel").hidden = true;
+      /* Never stack dialogs: the shop is the only panel up. */
       $("wardrobePanel").hidden = true;
       if (typeof syncRitualReminder === "function") syncRitualReminder();
       $("shopPanel").hidden = false;
@@ -4904,12 +5202,12 @@
         churuUnlocked: !!S.churuUnlocked,
         outfit: S.outfit,
         scene: S.scene,
+        room: S.room,
         pride: !!S.pride,
         soundOn: !!soundOn,
         coldDone: !!S.coldDone,
         ritualDone: !!S.ritualDone,
         ritualCount: S.ritualCount,
-        ritualOpen: !$("ritualPanel").hidden,
         fedBy: Object.assign({}, fedBy),
         counters: Object.assign({}, S.counters)
       };
@@ -5000,8 +5298,12 @@
       if (typeof syncChuruSlot === "function") syncChuruSlot();
       S.coldDone = !!data.coldDone;
       S.scene = data.scene === "house" ? "house" : "yard";
+      /* additive: saves from before the room split have no room —
+         they start in the living room, like any sensible cat */
+      S.room = (data.room === "bedroom" || data.room === "bathroom" || data.room === "living") ? data.room : "living";
       $("btnYard").setAttribute("aria-pressed", S.scene === "yard" ? "true" : "false");
       $("btnHouse").setAttribute("aria-pressed", S.scene === "house" ? "true" : "false");
+      syncRoomButtons();
 
       resetCounters();
       if (data.counters && typeof data.counters === "object") {
@@ -5010,19 +5312,21 @@
         });
       }
 
-      /* morning ritual progress */
+      /* Morning ritual progress — additive migration: a save left
+         mid-ritual (even one from the old ten-tap panel days, panel
+         open and all) just carries on. The roommates' remaining
+         treats are re-planned from what fedBy says they still owe
+         and keep arriving on their own; Ted's two stay pending
+         until the one tap on the gold reminder. The old save's
+         ritualOpen flag is simply ignored — there is no panel. */
       S.ritualDone = !!data.ritualDone;
       S.ritualCount = Math.round(numOr(data.ritualCount, 0, 0, 10));
       PEOPLE.forEach(p => {
-        const fed = data.fedBy && typeof data.fedBy === "object"
+        fedBy[p] = data.fedBy && typeof data.fedBy === "object"
           ? Math.round(numOr(data.fedBy[p], 0, 0, 2)) : 0;
-        fedBy[p] = fed;
-        const b = $("person-" + p.replace(/ /g, "-"));
-        if (fed >= 2) { b.classList.add("done"); b.textContent = p + " — paid up ✓"; b.disabled = true; }
-        else { b.classList.remove("done"); b.disabled = false; b.textContent = p + " — give treats"; }
       });
-      $("treatCount").textContent = "TREATS: " + S.ritualCount + " / 10";
-      $("ritualPanel").hidden = S.ritualDone ? true : !data.ritualOpen;
+      planRoommateFeeds();
+      syncRitualReminder();
 
       applyOutfit(OUTFITS[data.outfit] ? data.outfit : "none");
 
@@ -5097,7 +5401,7 @@
         kind: SAVE_KIND, version: 1, day: 1, minutes: 6 * 60,
         fullness: 55, joy: 70, energy: 85, bond: 0, coins: 30, totalEarned: 0,
         postcards: 0, outfit: "none", scene: "yard", pride: false, soundOn: soundOn,
-        coldDone: false, ritualDone: false, ritualCount: 0, ritualOpen: true,
+        coldDone: false, ritualDone: false, ritualCount: 0,
         fedBy: {}, counters: {}
       });
       autoSaveReady = true;
@@ -5118,13 +5422,15 @@
       }
     } catch (e) { restored = false; }
     autoSaveReady = true;
+    syncRoomButtons();
     refreshHUD();
     requestAnimationFrame(loop);
     if (restored) {
       setSaveStatus("<b>Welcome back — auto-save loaded.</b> Day " + S.day + ", " + fmtTime(S.minutes) + " — " + S.coins + " coins, Bond ♥ " + S.bond + ". You're right where you left off; the game keeps saving itself as you play.");
       log("<b>Welcome back.</b> Your auto-save loaded — Day " + S.day + ", " + fmtTime(S.minutes) + ", wearing the <b>" + OUTFITS[S.outfit].name + "</b> look, " + S.postcards + " Brooklyn postcard" + (S.postcards === 1 ? "" : "s") + " brought home. No file needed — the game remembered on its own.");
       say("You're back! Day " + S.day + ", just where we left it —\nthe game remembered. Now: treats. Credit it.");
-      if (!S.ritualDone && S.minutes < 11 * 60) { $("ritualPanel").hidden = false; revealRitualPanel(); }
+      /* a ritual left unfinished resumes itself: applySave already
+         re-planned the roommates' remaining treats */
     } else {
       startRitual();
       startStretch(); /* day one starts with the big morning stretch too */
