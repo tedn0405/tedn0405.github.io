@@ -273,7 +273,7 @@
 
       /* ---------- stats ---------- */
       .stats { margin-top: 12px; display: grid; gap: 7px; }
-      .stat { display: grid; grid-template-columns: 92px 1fr 40px; align-items: center; gap: 10px; }
+      .stat { display: grid; grid-template-columns: 120px 1fr 40px; align-items: center; gap: 10px; } /* 120px: "Hydration" measures 114px at 21px VT323 — 100px clipped it */
       .stat .name { font-size: 21px; }
       .stat .num { text-align: right; font-size: 20px; color: var(--ink-soft); }
       .bar {
@@ -288,6 +288,7 @@
       .bar.fullness > div { background-color: #e07b39; }
       .bar.joy > div { background-color: #e2607e; }
       .bar.energy > div { background-color: #4a90d9; }
+      .bar.hydration > div { background-color: #29b6c9; }
       .bar.low > div { background-color: var(--accent); }
 
       /* ---------- hotbar ---------- */
@@ -628,7 +629,7 @@
         }
         .panel.game-panel .stats { margin-top: 8px; }
         .stats { gap: 5px; }
-        .stat { grid-template-columns: 74px 1fr 34px; gap: 8px; }
+        .stat { grid-template-columns: 108px 1fr 34px; gap: 8px; } /* 108px: "Hydration" measures ~103px at 19px VT323 on phones — 74px clipped it */
         .stat .name { font-size: 19px; }
         .bar { height: 15px; }
         footer { display: none; }
@@ -703,6 +704,7 @@
           <div class="stat"><span class="name">Treats</span><div class="bar fullness" id="barFullness"><div></div></div><span class="num" id="numFullness">70</span></div>
           <div class="stat"><span class="name">Joy</span><div class="bar joy" id="barJoy"><div></div></div><span class="num" id="numJoy">70</span></div>
           <div class="stat"><span class="name">Energy</span><div class="bar energy" id="barEnergy"><div></div></div><span class="num" id="numEnergy">80</span></div>
+          <div class="stat"><span class="name">Hydration</span><div class="bar hydration" id="barHydration"><div></div></div><span class="num" id="numHydration">80</span></div>
         </div>
 
         <div class="mode-banner" id="modeBanner" hidden role="status"></div>
@@ -995,7 +997,7 @@
         <p>Somewhere in Brooklyn, a ragdoll of twelve lies asleep on his back, belly up to the skies — waiting for morning, as every day spins, and for ten treats. The ritual begins.</p>
         <div class="back-row"><button class="btn primary" data-back-game>← Back to the game</button></div>
       </section>
-      <div class="version-label" aria-label="Game version">v18</div>
+      <div class="version-label" aria-label="Game version">v19</div>
       </div><!-- /viewCards -->
 
       <footer>
@@ -1730,7 +1732,7 @@
     /* ---------------- game state ---------------- */
     const S = {
       day: 1, minutes: 6 * 60,
-      fullness: 55, joy: 70, energy: 85, bond: 0,
+      fullness: 55, joy: 70, energy: 85, hydration: 80, bond: 0,
       outfit: "none", scene: "yard",
       room: "living",         /* which house room is on view: bedroom | living | bathroom (house scene only) */
       mode: "idle",           /* idle | sleep | knead | play | sun | hide | fight */
@@ -1822,7 +1824,7 @@
       if (h < NIGHT_START_MINUTES / 60) return "Evening"; return "Night";
     }
     function clampStats() {
-      ["fullness", "joy", "energy"].forEach(k => { S[k] = Math.max(0, Math.min(100, S[k])); });
+      ["fullness", "joy", "energy", "hydration"].forEach(k => { S[k] = Math.max(0, Math.min(100, S[k])); });
     }
     function refreshHUD() {
       $("hudDay").textContent = "DAY " + S.day;
@@ -1834,7 +1836,7 @@
       if (typeof refreshShop === "function") refreshShop();
       if (typeof syncChuruSlot === "function") syncChuruSlot();
       if (typeof syncRitualReminder === "function") syncRitualReminder();
-      const map = [["Fullness", S.fullness], ["Joy", S.joy], ["Energy", S.energy]];
+      const map = [["Fullness", S.fullness], ["Joy", S.joy], ["Energy", S.energy], ["Hydration", S.hydration]];
       map.forEach(([n, v]) => {
         const bar = $("bar" + n);
         bar.firstElementChild.style.width = v + "%";
@@ -4146,18 +4148,26 @@
       "Lap lap lap — no dainty sips, no quiet pour:\nthe bowl is a drum and I play it once more!",
       "SLURP! Hydration, performed at full blast —\nsubtlety's never been part of the cast."
     ];
+    /* low hydration: a thirsty meow, never a punishment — he just
+       reminds you the bowl is in the living room, like always */
+    const THIRST_LINES = [
+      "*throat click* …Water. The bowl. The living room.\nI would go myself, but supervising is also work.",
+      "Mrrp. My throat's drier than a sunbeam.\nWater bowl. Living room. Chop chop.",
+      "Hydration check: low. Dignity: intact. Thirst: real.\nThe bowl's in the living room, in case you forgot."
+    ];
     function startDrink(auto) {
       if (S.scene !== "house" || S.room !== "living") return false;
       setMode("drink", 4500);
       S.counters.slurps++;
       S.joy = Math.min(100, S.joy + 4);
+      S.hydration = Math.min(100, S.hydration + 30); /* a proper loud drink tops the hydration bar right up */
       slurpSound();
       if (auto) {
         say("…and he's at the water bowl. SLURP. SLURP. SLURP.\nThe whole house can hear it. It's basically a concert.");
         log("Toasty wandered over to his <b>water bowl</b> for a drink — and by drink, we mean a <b>performance</b>: lap after lap, loud enough to hear from the next room. He has never once sipped quietly. Not once. Not ever.");
       } else {
         say(DRINK_LINES[Math.floor(Math.random() * DRINK_LINES.length)]);
-        log("Water break — and he makes it a <b>show</b>: head down, tongue flying, <b>SLURP SLURP SLURP</b> loud enough to carry through the whole house. A little Joy, a lot of noise. It's his water — always there, always free.");
+        log("Water break — and he makes it a <b>show</b>: head down, tongue flying, <b>SLURP SLURP SLURP</b> loud enough to carry through the whole house. A little Joy, a lot of noise, hydration topped right up. It's his water — always there, always free.");
       }
       clampStats(); refreshHUD();
       return true;
@@ -5188,6 +5198,7 @@
       S.energy = 92;
       S.joy = Math.max(S.joy, 62);
       S.fullness = 42; /* hungry — it is MORNING */
+      S.hydration = 60; /* a bit thirsty after the night — the bowl is waiting */
       S.coldDone = false;
       resetCounters();
       S.chatJoyToday = 0; /* fresh day: the chat Joy cap resets with the counters */
@@ -5202,7 +5213,7 @@
     $("btnSleep").textContent = "Nap";
 
     /* ---------------- the clock ---------------- */
-    let frac = { f: 0, j: 0, e: 0 };
+    let frac = { f: 0, j: 0, e: 0, h: 0 };
     setInterval(() => {
       if (dayEnded || S.paused) return;
       S.minutes += 1;
@@ -5222,9 +5233,9 @@
       } else if (S.mode === "sun") {
         S.joy = Math.min(100, S.joy + 0.3);
         S.energy = Math.max(0, S.energy - 0.18);
-        frac.f += 0.028;
+        frac.f += 0.028; frac.h += 0.03; /* sun makes a cat thirsty */
       } else {
-        frac.f += 0.036; frac.j += 0.026; frac.e += 0.03;
+        frac.f += 0.036; frac.j += 0.026; frac.e += 0.03; frac.h += 0.02; /* hydration drains slowest of the lot */
       }
       if (S.mode !== "sleep") frac.f += 0.012;
       /* the loud lap, on the game's own heartbeat: a slurp every tick
@@ -5238,14 +5249,19 @@
       else if (S.mode === "scratch" && S.modeTicksLeft % 3 === 0) scratchSound();
       /* the grooming, on the same heartbeat: a soft lick every few ticks */
       else if (S.mode === "groom" && S.modeTicksLeft % 4 === 0) lickSound();
-      ["f", "j", "e"].forEach(k => {
+      ["f", "j", "e", "h"].forEach(k => {
         if (frac[k] >= 1) {
           const whole = Math.floor(frac[k]); frac[k] -= whole;
           if (k === "f") S.fullness -= whole;
           if (k === "j") S.joy -= whole;
           if (k === "e") S.energy -= whole;
+          if (k === "h") S.hydration -= whole;
         }
       });
+      /* thirsty: low hydration gets an occasional meow, never a punishment */
+      if (S.hydration < 25 && S.mode === "idle" && Math.random() < 0.004) {
+        say(THIRST_LINES[Math.floor(Math.random() * THIRST_LINES.length)]);
+      }
       /* mode expiry — counted down in ticks (see setMode), so a nap
          ends after its 200 ticks even where the wall clock stalls */
       if (S.modeTicksLeft > 0) S.modeTicksLeft--;
@@ -6167,6 +6183,7 @@
         fullness: Math.round(S.fullness),
         joy: Math.round(S.joy),
         energy: Math.round(S.energy),
+        hydration: Math.round(S.hydration),
         bond: S.bond,
         coins: S.coins,
         totalEarned: S.totalEarned,
@@ -6267,6 +6284,9 @@
       S.fullness = numOr(data.fullness, 55, 0, 100);
       S.joy = numOr(data.joy, 70, 0, 100);
       S.energy = numOr(data.energy, 85, 0, 100);
+      /* additive: saves from before hydration have none — they start
+         at a comfortable 80, never penalised for their age */
+      S.hydration = numOr(data.hydration, 80, 0, 100);
       S.bond = Math.round(numOr(data.bond, 0, 0, 999999));
       S.coins = Math.round(numOr(data.coins, 30, 0, 999999));
       S.totalEarned = Math.round(numOr(data.totalEarned, 0, 0, 999999));
@@ -6391,7 +6411,7 @@
       clearAutoSave();
       applySave({
         kind: SAVE_KIND, version: 1, day: 1, minutes: 6 * 60,
-        fullness: 55, joy: 70, energy: 85, bond: 0, coins: 30, totalEarned: 0,
+        fullness: 55, joy: 70, energy: 85, hydration: 80, bond: 0, coins: 30, totalEarned: 0,
         postcards: 0, outfit: "none", scene: "yard", pride: false, soundOn: soundOn,
         coldDone: false, ritualDone: false, ritualCount: 0,
         fedBy: {}, counters: {}
