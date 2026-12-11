@@ -804,9 +804,11 @@
           <button class="btn shop-item" data-buy="fancyFeast"><span class="sname">Fancy Feast ★</span><span class="sdesc">His favourite food — pop the can, hear him run: two rooms away, fast asleep, he'll still come.</span><span class="scost">12 COINS</span></button>
           <button class="btn shop-item" data-buy="chicken"><span class="sname">Frozen Chicken Breast ★</span><span class="sdesc">Another true favourite, thawed just for him — served up like royalty, filled to the brim.</span><span class="scost">10 COINS</span></button>
           <button class="btn shop-item" data-buy="churu"><span class="sname">Churu ★</span><span class="sdesc">The lickable puree tube — he holds it with both front paws and licks it like it owes him money. A certified favourite. Churoos!</span><span class="scost">8 COINS</span></button>
+          <button class="btn shop-item" data-buy="catnip"><span class="sname">Catnip</span><span class="sdesc">The classic. He does not react to catnip. Nothing will happen. Buy it anyway — the stare is worth 3 coins.</span><span class="scost">3 COINS</span></button>
           <button class="btn shop-item" data-buy="kibble"><span class="sname">Kibble</span><span class="sdesc">Even the good kind. He hates it. He'll scoff. He will not touch it. Offer it free — watch him walk off. No coins wasted on a guaranteed no.</span><span class="scost">FREE</span></button>
           <button class="btn shop-item" data-buy="deluxeFeather"><span class="sname">Deluxe Feather Toy</span><span class="sdesc">A brand-new feather toy, fancy and fine — the Dollarama classic's rich cousin. Divine.</span><span class="scost">15 COINS</span></button>
           <button class="btn shop-item" data-buy="rainbowToy"><span class="sname">Rainbow Sparkle Toy</span><span class="sdesc">Rainbow feathers and sparkle for days — turns Ghey Energy on in a blaze.</span><span class="scost">20 COINS</span></button>
+          <button class="btn shop-item" data-buy="plasticStrap"><span class="sname">Plastic Strap Toy</span><span class="sdesc">A plastic packaging strap — the free toy, now with a price tag. He loves it best. Obviously.</span><span class="scost">2 COINS</span></button>
         </div>
         <div class="pop-footer"><button class="btn" id="shopClose">Close shop</button></div>
       </section>
@@ -1063,7 +1065,7 @@
         <p>Somewhere in Brooklyn, a ragdoll of twelve lies asleep on his back, belly up to the skies — waiting for morning, as every day spins, and for ten treats. The ritual begins.</p>
         <div class="back-row"><button class="btn primary" data-back-game>← Back to the game</button></div>
       </section>
-      <div class="version-label" aria-label="Game version">v23</div>
+      <div class="version-label" aria-label="Game version">v24</div>
       </div><!-- /viewCards -->
 
       <footer>
@@ -1867,6 +1869,8 @@
       coldDone: false,
       doorScratchDone: false, /* door-scratch night event: done once he is let in (or gives up) for the night */
       toyGifted: false, /* toy gift: his feather toy stays by Ted's pillow once given */
+      faceKneadDone: false, /* 5am face-knead: once a day, early morning in the bedroom */
+      faceKneading: false, /* true while a knead mode is a face-knead (not the boyfriend pillow) */
       sneakCooldownUntil: 0, /* kitchen sneak: next time he may try slipping in */
       fight: null,            /* {phase, phaseUntil, wiggles, excitement, handShake, kickBoostUntil, fromX, fromY} */
       zoomUntil: 0, zoomDir: 1,
@@ -1887,7 +1891,7 @@
     const RAINBOW = ["#ff5a5a","#ff9f2e","#ffe14d","#5ecb5e","#4aa8ff","#b06bff","#ff6fb5"];
     const FAB_LINES = ["SLAY. Nap, but make it fashion, I say —\nbelly up, fabulous, every day.", "Yasss — belly to the sky and I'm glowing,\nthe fabulous in me is simply overflowing.", "I'm not dramatic, I'm theatrical, dear —\nthe stage is this house and the star is right here.", "Serving fluff, serving face, serving looks —\nput my portrait inside all the history books.", "Rainbow energy: MAXIMUM, set to the top —\nI'm the best thing this house has got. Full stop.", "Born to be adored, and I know it, it's true —\nadoration accepted. Yes, even from you.", "Sparkle's a lifestyle, I live it each day —\nI shimmer, I shine, in a fabulous way.", "Too glam to give a damn — pass the treats, hold the calls —\nI'm the most fabulous cat in these walls."];
     function resetCounters() {
-      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0, strikes: 0, slurps: 0, loafs: 0, personSits: 0, litter: 0, scratches: 0, chats: 0, grooms: 0, sploots: 0, nails: 0, heists: 0, feetleans: 0 };
+      S.counters = { treats: 0, pats: 0, plays: 0, kneads: 0, chatters: 0, naps: 0, fights: 0, snores: 0, shifts: 0, earnedToday: 0, kibble: 0, box: 0, window: 0, postcards: 0, tips: 0, strikes: 0, slurps: 0, loafs: 0, personSits: 0, litter: 0, scratches: 0, chats: 0, grooms: 0, sploots: 0, nails: 0, heists: 0, feetleans: 0, catnips: 0, facekneads: 0, straps: 0 };
     }
     resetCounters();
 
@@ -4472,7 +4476,7 @@
       /* The real kneading photo lives only for the knead itself: any
          other mode — the knead ending, a wake, any interruption —
          takes it away. */
-      if (mode !== "knead") { const kp = $("kneadPhoto"); if (kp) kp.hidden = true; }
+      if (mode !== "knead") { const kp = $("kneadPhoto"); if (kp) kp.hidden = true; S.faceKneading = false; }
     }
     function wake() { if (S.mode === "sleep" || S.mode === "knead" || S.mode === "sun" || S.mode === "window" || S.mode === "drink" || S.mode === "churu" || S.mode === "loaf" || S.mode === "person" || S.mode === "scratch" || S.mode === "groom" || S.mode === "sploot" || S.mode === "feetlean") setMode("idle", 0); }
 
@@ -4921,6 +4925,9 @@
       /* the toy gift: once a day in the bedroom, he proudly drags his
          favourite feather toy over and drops it by Ted's pillow */
       if (S.scene === "house" && S.room === "bedroom" && !S.toyGifted && S.mode === "idle") valid.push("toygift");
+      /* the 5am face-knead: once a day, early morning in the bedroom —
+         he wakes Ted up kneading his face, like he used to in London */
+      if (S.scene === "house" && S.room === "bedroom" && S.minutes >= 6 * 60 && S.minutes < 8 * 60 && !S.faceKneadDone && S.mode === "idle") valid.push("faceknead");
       /* no NEW strikes after 4 PM: the full cycle needs ~6 game-hours
          of clock, and a strike that cannot finish before the 10 PM
          nightfall pause should never start */
@@ -4975,6 +4982,8 @@
         startNailEvent();
       } else if (type === "heist") {
         startHeist();
+      } else if (type === "faceknead") {
+        startFaceKnead();
       } else if (type === "strike") {
         startStrike();
       }
@@ -5075,6 +5084,51 @@
         S.joy = Math.min(100, S.joy + 2);
         say("He sits beside his gift, tail curled around it, waiting.\nIt is a very good toy. He knows it. You know it.");
         log("The feather toy stays by Ted's pillow — a gift, admired from a distance. Toasty sits beside it, tail curled around it, waiting to be thanked properly.");
+      }
+      clampStats(); refreshHUD();
+    }
+    /* ---------------- THE 5AM FACE-KNEAD ----------------
+       In London he woke Ted up at 5am kneading his face — front paws
+       and back legs, purring the whole time. Once a day, early morning
+       in the bedroom: the London wake-up call, live and in person.
+       Reuses the knead mode + the real kneading photo; no new sprite. */
+    function startFaceKnead() {
+      S.event = { type: "faceknead", deadline: Date.now() + 30000 };
+      S.counters.facekneads++;
+      S.faceKneading = true;
+      setMode("knead", 0); /* untimed: he kneads until the choice is made */
+      $("kneadPhoto").hidden = false; /* the real kneading photo, for the moment */
+      purrBurst();
+      say("…paws. On my FACE. At 5 AM. Kneading.\nHe woke you up like this in London, and he has NOT forgotten how.");
+      showEvent("5:00 AM. You wake up to two front paws kneading your face — slow, rhythmic, deeply pleased with themselves. Toasty is up. Therefore, you are up. This is the London wake-up call, live and in person.", [
+        { label: "Let him knead", cls: "primary", fn: () => resolveFaceKnead("knead") },
+        { label: "Move him to the boyfriend pillow", fn: () => resolveFaceKnead("pillow") }
+      ]);
+      clampStats(); refreshHUD();
+    }
+    function resolveFaceKnead(how) {
+      if (!S.event || S.event.type !== "faceknead") return;
+      S.event = null; hideEvent(); scheduleNext();
+      S.faceKneadDone = true;
+      if (how === "knead") {
+        S.joy = Math.min(100, S.joy + 6);
+        purrBurst();
+        setMode("knead", 5000); /* he keeps kneading your face — the expiry line knows it is a face-knead (S.faceKneading) */
+        say("Knead, knead, knead — front paws on your face, back legs going too.\nThe 5 AM alarm clock has fur. It purrs. It will not snooze.");
+        addBond(1, "The 5am face-knead: Toasty woke Ted up kneading his face, front paws and back legs, purring the whole time — the exact London wake-up call.");
+        log("The <b>5 AM face-knead</b>, live: Toasty woke Ted up kneading his face, front paws and back legs, purring the whole time — the exact London wake-up call. <b>Bond +1 ♥</b>");
+      } else if (how === "pillow") {
+        S.faceKneading = false; /* the rest of this knead is the boyfriend's, not your face's */
+        S.joy = Math.min(100, S.joy + 2);
+        setMode("knead", 5000);
+        say("Fine. The boyfriend pillow gets the knead instead.\nYour face is spared. This time. He is keeping score.");
+        log("Ted moved him to the boyfriend pillow — the face-knead became a pillow-knead. Your face lives to see another morning.");
+      } else {
+        /* timeout: nobody answered, so he kneaded your face anyway */
+        S.joy = Math.min(100, S.joy + 3);
+        setMode("knead", 4000);
+        say("You slept through the decision. He kneaded your face anyway.\nThe alarm clock does not wait for permission.");
+        log("Nobody answered the 5 AM face-knead, so he kneaded Ted's face anyway — the alarm clock does not take no for an answer.");
       }
       clampStats(); refreshHUD();
     }
@@ -5474,6 +5528,9 @@
       items.push("Chats chatted: " + (c.chats || 0) + " (he answered every word in rhyme, smug and slow — the king holds court, and the court steals the show)");
       items.push("Nail-trim escapes: " + (c.nails || 0) + " (the clippers appeared, he bolted for the Costco box — the Churu bribe is busted: he takes the treat and hides anyway, side-eye included)");
       items.push("Treat-jar heists attempted: " + (c.heists || 0) + " (paw on the Temptations lid, prying in silence — and if you caught him, the wide-eyed innocent look was deployed at once)");
+      items.push("5 AM face-kneads: " + (c.facekneads || 0) + " (two front paws on your face, back legs going — the London wake-up call, live and in person)");
+      items.push("Catnip duds: " + (c.catnips || 0) + " (offered catnip, got nothing — he does not react to catnip, so he sat and stared at you instead)");
+      items.push("Plastic straps bought: " + (c.straps || 0) + " (the free toy, now with a price tag — and he loves it best, obviously)");
       items.push("Bond so far: ♥ " + S.bond + " (and growing each day, like the fluff — here to stay)");
       items.push(auto ? "He fell asleep mid-everything, flat on his back — as is tradition, the champion's knack." : "He curls up for the night, on his back, belly high — a king at his rest 'neath the evening sky.");
       $("summaryList").innerHTML = items.map(i => "<li>" + i + "</li>").join("");
@@ -5499,7 +5556,7 @@
       S.fullness = 42; /* hungry — it is MORNING */
       S.hydration = 60; /* a bit thirsty after the night — the bowl is waiting */
       S.coldDone = false;
-      S.doorScratchDone = false; S.toyGifted = false;
+      S.doorScratchDone = false; S.toyGifted = false; S.faceKneadDone = false;
       resetCounters();
       S.chatJoyToday = 0; /* fresh day: the chat Joy cap resets with the counters */
       scheduleNext();
@@ -5568,10 +5625,11 @@
       if (S.modeTicksLeft > 0) S.modeTicksLeft--;
       if (S.modeTicksLeft === 0 && S.modeMs > 0) {
         const was = S.mode;
+        const wasFaceKnead = S.faceKneading;
         setMode("idle", 0);
         if (was === "sleep") { S.sleepDepth = 0; S.wakeAttempts = 0; $("bubble").classList.remove("snoring"); /* A finished nap counts as activity: without this, lastInteraction is still minutes old, so the champion-sleeper check below re-naps him in this same tick — the wake line is overwritten, the banner jumps straight back to ~60s, and the nap looks endless. He now gets a real awake window first. */ S.lastInteraction = Date.now(); startStretch(); say("…I'm up. I'm up. That nap was elite.\nA championship snooze. Now — where is my treat?"); }
         if (was === "play") say("Okay — toy defeated, battle complete.\nNow we flop. Flopping cannot be beat.");
-        if (was === "knead") say("The boyfriend's been kneaded, front to back, side to side —\nback legs only, with champion pride.");
+        if (was === "knead") say(wasFaceKnead ? "Face: kneaded. Front paws, back legs, the full London treatment.\nHe hops off, purring. The alarm clock is satisfied." : "The boyfriend's been kneaded, front to back, side to side —\nback legs only, with champion pride.");
         if (was === "drink") { S.lastInteraction = Date.now(); say("*head up, chin dripping, fluff soaked through*\n…What? Hydration is LOUD. Art takes noise."); }
         if (was === "churu") say("Tube: empty. Paws: still holding it, hopefully.\nChuroos are gone too soon. They always are.");
         if (was === "loaf") { S.lastInteraction = Date.now(); say("Loaf complete. The paws return from their tuck.\nBread no more — but the smugness? Permanent."); }
@@ -5608,6 +5666,8 @@
           say("He has left the gift by your pillow and gone to sit somewhere smug.\nThe toy remains. It is a good toy.");
           log("The toy gift went unthanked in person, but the feather toy stays by Ted's pillow all the same. Toasty has gone to sit somewhere smug about it.");
           clampStats(); refreshHUD();
+        } else if (S.event.type === "faceknead") {
+          resolveFaceKnead("timeout");
         } else { S.event = null; hideEvent(); scheduleNext(); }
       }
       updateStrangerStatus();
@@ -6151,9 +6211,11 @@
       fancyFeast: { cost: 12, name: "Fancy Feast" },
       chicken: { cost: 10, name: "Frozen Chicken Breast" },
       churu: { cost: 8, name: "Churu" },
+      catnip: { cost: 3, name: "Catnip" },
       kibble: { cost: 0, name: "Kibble" },
       deluxeFeather: { cost: 15, name: "Deluxe Feather Toy" },
-      rainbowToy: { cost: 20, name: "Rainbow Sparkle Toy" }
+      rainbowToy: { cost: 20, name: "Rainbow Sparkle Toy" },
+      plasticStrap: { cost: 2, name: "Plastic Strap Toy" }
     };
     function refreshShop() {
       document.querySelectorAll("#shopPanel [data-buy]").forEach(b => {
@@ -6565,6 +6627,31 @@
         say("RAINBOW SPARKLE TOY! The best day by far!\nI shine like a disco. I shine like a star.");
         log("The <b>Rainbow Sparkle Toy</b> (" + item.cost + " coins). Ghey Energy surges and climbs — he is unstoppable, and sparkly, at all times.");
       }
+      else if (key === "catnip") {
+        /* the catnip dud: he does not react to catnip. Nothing happens.
+           He just sits and stares at you. The stare is the whole event. */
+        S.counters.catnips++;
+        if (S.mode === "sleep") {
+          say("…nothing. He is asleep. The catnip is asleep too, probably.\nCatnip has never once touched him. It is not starting now.");
+          log("You waved catnip at a sleeping Toasty. <b>Nothing happened</b> — he does not react to catnip, asleep or awake. The catnip has been noted, and ignored.");
+        } else {
+          if (S.mode !== "box" && S.mode !== "fight") setMode("sit", 2600); /* he sits and STARES */
+          say("…nothing. Not a twitch. Not a sniff. Not a single braincell moved.\nHe just stares at you. The catnip stares back. Everyone is staring.");
+          log("The catnip dud, live: you offered him catnip and <b>nothing happened</b> — he does not react to catnip, so he sat down and stared at you instead. The stare is the whole event. The stare is elite.");
+        }
+      }
+      else if (key === "plasticStrap") {
+        /* the free toy, now with a price tag: a plastic packaging strap,
+           bought in the shop for 2 coins. He loves it best. Obviously. */
+        if (S.mode === "sleep") fullWake("A plastic strap?! …Okay. Fine. You win.\nFree is my favourite price. Let the games begin.");
+        setMode("play", 2200);
+        S.counters.plays++;
+        S.counters.straps++;
+        S.joy = Math.min(100, S.joy + 9);
+        meow(false);
+        say("A PLASTIC STRAP?! For ME?! You BOUGHT it?!\nIt was FREE, human. You paid 2 coins for free. Incredible. I love it.");
+        log("The <b>Plastic Strap Toy</b> (" + item.cost + " coins — for a strap. A strap! It was free and he loves it best). He is destroying it with love, unafraid.");
+      }
       clampStats(); refreshHUD(); refreshShop();
     }
 
@@ -6607,7 +6694,7 @@
         pride: !!S.pride,
         soundOn: !!soundOn,
         coldDone: !!S.coldDone,
-        doorScratchDone: !!S.doorScratchDone, toyGifted: !!S.toyGifted,
+        doorScratchDone: !!S.doorScratchDone, toyGifted: !!S.toyGifted, faceKneadDone: !!S.faceKneadDone,
         ritualDone: !!S.ritualDone,
         ritualCount: S.ritualCount,
         fedBy: Object.assign({}, fedBy),
@@ -6708,7 +6795,7 @@
       S.churuUnlocked = !!data.churuUnlocked;
       if (typeof syncChuruSlot === "function") syncChuruSlot();
       S.coldDone = !!data.coldDone;
-      S.doorScratchDone = !!data.doorScratchDone; S.toyGifted = !!data.toyGifted;
+      S.doorScratchDone = !!data.doorScratchDone; S.toyGifted = !!data.toyGifted; S.faceKneadDone = !!data.faceKneadDone;
       S.scene = data.scene === "house" ? "house" : "yard";
       /* additive: saves from before the room split have no room —
          they start in the living room, like any sensible cat */
