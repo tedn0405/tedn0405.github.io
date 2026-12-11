@@ -1065,7 +1065,7 @@
         <p>Somewhere in Brooklyn, a ragdoll of twelve lies asleep on his back, belly up to the skies — waiting for morning, as every day spins, and for ten treats. The ritual begins.</p>
         <div class="back-row"><button class="btn primary" data-back-game>← Back to the game</button></div>
       </section>
-      <div class="version-label" aria-label="Game version">v24</div>
+      <div class="version-label" aria-label="Game version">v25</div>
       </div><!-- /viewCards -->
 
       <footer>
@@ -1127,6 +1127,14 @@
       S: "#cfd4d8", X: "#8a5a2b", x: "#a9743f", T: "#57b8a2",
       H: "#f2c48d", h: "#d9a066"
     };
+    /* CAT_PAL — the same pixel grids, recolored from the real Toasty's
+       photo: darker warm-chocolate eye patches, warmer tans, brighter
+       blue-grey eyes, softer rose nose. Only the cat's own grids and
+       face details use it; outfits, props and the pig keep PAL. */
+    const CAT_PAL = Object.assign({}, PAL, {
+      D: "#33261c", d: "#52422f", B: "#8a7156", b: "#a89478",
+      A: "#8a7d6d", E: "#79a3c2", P: "#eaa8b1"
+    });
     function gridCanvas(grid, pal) {
       const w = Math.max.apply(null, grid.map(r => r.length));
       const h = grid.length;
@@ -1896,10 +1904,10 @@
     resetCounters();
 
     /* ---------------- pre-rendered sprites ---------------- */
-    const sitBase = gridCanvas(CAT_SIT);
-    const sleepBase = gridCanvas(CAT_SLEEP);
-    const pawsUpCv = gridCanvas(PAWS_UP);
-    const pawsDownCv = gridCanvas(PAWS_DOWN);
+    const sitBase = gridCanvas(CAT_SIT, CAT_PAL);
+    const sleepBase = gridCanvas(CAT_SLEEP, CAT_PAL);
+    const pawsUpCv = gridCanvas(PAWS_UP, CAT_PAL);
+    const pawsDownCv = gridCanvas(PAWS_DOWN, CAT_PAL);
     const outfitSitCv = {}, outfitSleepCv = {};
     Object.keys(OUTFITS).forEach(k => {
       outfitSitCv[k] = OUTFITS[k].sit ? composite(sitBase, [gridCanvas(OUTFITS[k].sit)]) : sitBase;
@@ -2317,8 +2325,8 @@
       ];
     }
     const pawsUpHalves = pawHalves(PAWS_UP), pawsDownHalves = pawHalves(PAWS_DOWN);
-    const pawsUpLCv = gridCanvas(pawsUpHalves[0]), pawsUpRCv = gridCanvas(pawsUpHalves[1]);
-    const pawsDownLCv = gridCanvas(pawsDownHalves[0]), pawsDownRCv = gridCanvas(pawsDownHalves[1]);
+    const pawsUpLCv = gridCanvas(pawsUpHalves[0], CAT_PAL), pawsUpRCv = gridCanvas(pawsUpHalves[1], CAT_PAL);
+    const pawsDownLCv = gridCanvas(pawsDownHalves[0], CAT_PAL), pawsDownRCv = gridCanvas(pawsDownHalves[1], CAT_PAL);
     const kneadCv = {};
     Object.keys(OUTFITS).forEach(k => {
       const hat = OUTFITS[k].sleepHat ? [gridCanvas(OUTFITS[k].sleepHat)] : [];
@@ -2334,7 +2342,7 @@
       "..BAAB..",
       "...BBA..",
       "....Bb.."
-    ], PAL);
+    ], CAT_PAL);
     const treatCv = gridCanvas(ICONS.treat);
     const featherCv = gridCanvas(ICONS.feather);
 
@@ -2353,7 +2361,7 @@
       "............................",
       "............................"
     ];
-    const pawsGrabCv = gridCanvas(PAWS_GRAB);
+    const pawsGrabCv = gridCanvas(PAWS_GRAB, CAT_PAL);
     const fightCv = {};
     Object.keys(OUTFITS).forEach(k => {
       const hat = OUTFITS[k].sleepHat ? [gridCanvas(OUTFITS[k].sleepHat)] : [];
@@ -3136,14 +3144,14 @@
       ctx.drawImage(spr, 14, 15, 9, 5, L(dx + 70, cxp + 102 - pW), pY, pW, pH);
       if (sp.eyes && S.outfit !== "hiphop") {
         /* eyes squeezed shut — bars laid over the head band's own eyes */
-        ctx.fillStyle = PAL.D;
+        ctx.fillStyle = CAT_PAL.D;
         ctx.fillRect(hx + hW * 0.25, hTop + 32, 11, 3);
         ctx.fillRect(hx + hW * 0.667, hTop + 32, 11, 3);
       }
       if (sp.yawn) {
         ctx.fillStyle = "#6e3527";
         ctx.fillRect(hx + hW / 2 - 6, hTop + 46 + sp.dip, 13, 7);
-        ctx.fillStyle = PAL.P;
+        ctx.fillStyle = CAT_PAL.P;
         ctx.fillRect(hx + hW / 2 - 2, hTop + 50 + sp.dip, 5, 3);
       }
     }
@@ -3161,7 +3169,7 @@
       return now < (S.blinkUntilAt || 0);
     }
     function drawBlinkBars(hx, hy) {
-      ctx.fillStyle = PAL.D;
+      ctx.fillStyle = CAT_PAL.D;
       ctx.fillRect(hx + 7 * 5, hy + 6 * 5 + 2, 10, 3);
       ctx.fillRect(hx + 15 * 5, hy + 6 * 5 + 2, 10, 3);
     }
@@ -3431,9 +3439,9 @@
       /* tongue flicking down to the water at the bottom of each lap */
       if (dip > 0.5) {
         const tl = (dip - 0.5) * 2 * 14;
-        ctx.fillStyle = PAL.P;
+        ctx.fillStyle = CAT_PAL.P;
         ctx.fillRect(dx + W * 5 / 2 - 3, headTop + 44, 6, tl);
-        ctx.fillStyle = PAL.p;
+        ctx.fillStyle = CAT_PAL.p;
         ctx.fillRect(dx + W * 5 / 2 - 3, headTop + 44 + tl - 2, 6, 2);
       }
       /* the bowl in front of his paws, rippling */
@@ -3475,7 +3483,7 @@
         ctx.drawImage(spr, 0, 9, W, 6, dx - 6 + shake, dy + 56, W * 5 + 12, 26);
         ctx.drawImage(spr, 0, 0, W, 10, dx + shake, dy + 24, W * 5, 50);
         /* eyes squeezed shut — a cat mid-business is a cat in deep thought */
-        ctx.fillStyle = PAL.D;
+        ctx.fillStyle = CAT_PAL.D;
         ctx.fillRect(dx + 35 + shake, dy + 24 + 32, 11, 3);
         ctx.fillRect(dx + 75 + shake, dy + 24 + 32, 11, 3);
       } else {
@@ -3565,10 +3573,10 @@
       ctx.fillStyle = "#f2c48d"; ctx.fillRect(tx + 5, ty - 3, 6, 4);
       /* tongue flicking at the tip, fast and eager — a long flick, so the lick reads */
       const fl = reducedMotion ? 6 : 5 + Math.abs(Math.sin(t / 95)) * 9;
-      ctx.fillStyle = PAL.P; ctx.fillRect(dx + 57, dy + 40, 6, fl);
+      ctx.fillStyle = CAT_PAL.P; ctx.fillRect(dx + 57, dy + 40, 6, fl);
       /* both front paws gripping the tube */
       ctx.fillStyle = PAL.W; ctx.fillRect(tx - 6, ty + 28, 8, 10); ctx.fillRect(tx + 14, ty + 28, 8, 10);
-      ctx.fillStyle = PAL.P; ctx.fillRect(tx - 4, ty + 33, 4, 4); ctx.fillRect(tx + 16, ty + 33, 4, 4);
+      ctx.fillStyle = CAT_PAL.P; ctx.fillRect(tx - 4, ty + 33, 4, 4); ctx.fillRect(tx + 16, ty + 33, 4, 4);
       /* happy eyes, squeezed shut with bliss most of the time */
       if (Math.floor(t / 420) % 3 !== 2) drawBlinkBars(dx, dy);
     }
@@ -3598,7 +3606,7 @@
       const hy = dy + 22 + breathe;
       ctx.drawImage(spr, 0, 0, W, 10, dx, hy, W * 5, 50);
       /* half-closed content eyes — lids resting halfway down */
-      ctx.fillStyle = PAL.D;
+      ctx.fillStyle = CAT_PAL.D;
       ctx.fillRect(dx + 35, hy + 34, 11, 3);
       ctx.fillRect(dx + 75, hy + 34, 11, 3);
       if (S.pride) {
@@ -3692,7 +3700,7 @@
            allowed anywhere near the face */
         ctx.drawImage(spr, 3, 15, 7, 5, dx + 43, dy + 30, 35, 25);
         const fl = reducedMotion ? 5 : 4 + Math.abs(Math.sin(t / 130)) * 6;
-        ctx.fillStyle = PAL.P;
+        ctx.fillStyle = CAT_PAL.P;
         ctx.fillRect(dx + 57, dy + 38, 6, fl);
       }
       if (S.angryUntil && Date.now() < S.angryUntil) drawAngerMark(dx + 28, dy - 14, t);
@@ -3724,7 +3732,7 @@
       const hy = dy + 20 + breathe;
       ctx.drawImage(spr, 0, 0, W, 10, dx + 2, hy, W * 5 - 4, 46);
       /* half-asleep, utterly unbothered eyes — the puddle is at peace */
-      ctx.fillStyle = PAL.D;
+      ctx.fillStyle = CAT_PAL.D;
       ctx.fillRect(dx + 36, hy + 32, 11, 3);
       ctx.fillRect(dx + 74, hy + 32, 11, 3);
       if (S.angryUntil && Date.now() < S.angryUntil) drawAngerMark(dx + 28, dy - 14, t);
@@ -3753,7 +3761,7 @@
            skull (dark wedges laid over the ear tips), eyes blown
            wide open — whites all around, pupils huge */
         ctx.drawImage(spr, 0, 0, W, 10, dx, dy + 6, W * 5, 50);
-        ctx.fillStyle = PAL.D;
+        ctx.fillStyle = CAT_PAL.D;
         ctx.fillRect(dx + 12, dy + 4, 26, 7); ctx.fillRect(dx + 8, dy + 9, 22, 5);
         ctx.fillRect(dx + 82, dy + 4, 26, 7); ctx.fillRect(dx + 90, dy + 9, 22, 5);
         ctx.fillStyle = "#ffffff";
@@ -3833,7 +3841,7 @@
         ctx.drawImage(sprB, dxb, dyb, sprB.width * 5, sprB.height * 5);
         if (S.outfit !== "hiphop") {
           if (eyesClosed(now)) {
-            ctx.fillStyle = PAL.D;
+            ctx.fillStyle = CAT_PAL.D;
             ctx.fillRect(dxb + 7 * 5, dyb + 6 * 5 + 2, 10, 3);
             ctx.fillRect(dxb + 15 * 5, dyb + 6 * 5 + 2, 10, 3);
           }
